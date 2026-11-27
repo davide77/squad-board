@@ -168,7 +168,12 @@ export function MatchDetailsFields() {
               </button>
             ))}
           </div>
-          {match.surface && <p className="text-sm is-dim has-mt-2">{MESSAGE.surfaceLine[match.surface]}</p>}
+          {match.surface ? (
+            <p className="text-sm is-dim has-mt-2">{MESSAGE.surfaceLine[match.surface]}</p>
+          ) : (
+            // Home is the same pitch every week. Away is a new one, so the boots line is worth a reminder.
+            match.venue === "away" && <p className="text-sm has-mt-2">{MESSAGE.surfaceAwayNudge}</p>
+          )}
         </div>
         <div>
           <label htmlFor={`${id}-address`} className={LABEL}>

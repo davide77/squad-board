@@ -525,6 +525,8 @@ export const MESSAGE = {
   ],
   /** Under the kit in the message: the boots to bring. */
   surfaceLine: { grass: "Grass pitch: studs or moulds.", astro: "Astro pitch: moulds or astro boots, no metal studs." },
+  /** Under the surface choice for an away match with none picked: a new ground every week, so the boots are not a given. */
+  surfaceAwayNudge: "Away match? Pick grass or astro, so the parents know which boots to bring.",
   addressLabel: "Address",
   addressPlaceholder: "Ground name, street, postcode",
   addressHint: "Parents get a Google Maps link with it.",
