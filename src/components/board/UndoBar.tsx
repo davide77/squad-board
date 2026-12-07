@@ -36,7 +36,7 @@ export function UndoBar() {
       {undo && undo.id !== goneId && (
         <motion.div
           key={undo.id}
-          className="undo-bar is-flex is-align-center has-gap-4 has-py-2 has-pl-4 has-pr-2 has-radius-field"
+          className="undo-bar is-flex is-align-center has-gap-4 has-py-2 has-pl-4 has-pr-2 has-radius-sheet"
           style={TIMER}
           initial={{ opacity: 0, y: from }}
           animate={{ opacity: 1, y: 0 }}
@@ -44,7 +44,7 @@ export function UndoBar() {
           transition={MOTION.toast}
         >
           <span className="text-md has-font-semibold is-truncate">{undo.text}</span>
-          <button type="button" className="undo-bar__button is-inline-flex is-align-center has-gap-2 has-radius-field has-px-4 has-font-bold text-md"
+          <button type="button" className="undo-bar__button is-inline-flex is-align-center has-gap-2 has-radius-sm has-px-4 has-font-bold text-md"
             onClick={() => act({ type: "undo" })}
           >
             <Icon name="undo" size="button" />

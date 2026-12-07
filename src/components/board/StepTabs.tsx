@@ -38,7 +38,7 @@ export function StepTabs() {
       ref={listRef}
       role="tablist"
       aria-label={STEPS.label}
-      className="step-tabs is-flex has-gap-1 has-p-1 has-radius-field"
+      className="step-tabs is-flex has-gap-1 has-p-1 has-radius-panel"
       onKeyDown={onKeyDown}
     >
       {STEPS.items.map((s) => {
@@ -53,7 +53,7 @@ export function StepTabs() {
             aria-controls={STEP_PANEL_ID}
             tabIndex={on ? 0 : -1}
             className={cx(
-              "step-tabs__tab is-flex is-flex-1 is-align-center is-justify-center has-gap-2 has-px-4 has-radius-field has-font-bold text-md",
+              "step-tabs__tab is-flex is-flex-1 is-align-center is-justify-center has-gap-2 has-px-4 has-radius-sm has-font-bold text-md",
               on && "step-tabs__tab--on",
             )}
             onClick={() => act({ type: "setStep", step: s.key })}

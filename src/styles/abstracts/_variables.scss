@@ -28,6 +28,7 @@ $z-index: (
 }
 
 // Border radius. The board is soft cornered: fields and buttons, panels, the picker sheet.
+// Nested corners are concentric: inner = outer - gap. Exact pairs: panel/sm at 4px, sheet/panel at 4px, sheet/sm at 8px.
 $radius-none: 0;
 $radius-sm: 6px;
 $radius-field: 8px;
