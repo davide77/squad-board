@@ -189,6 +189,8 @@ export const SQUAD = {
   addNumberPlaceholder: "No.",
   addNameLabel: "Player name",
   addNamePlaceholder: "Player name",
+  /** Add pressed with the name empty. */
+  addNameMissing: "Type the player's name, then press Add.",
   add: "Add",
   warnDupes: (nums: readonly string[]) =>
     `Shirt ${nums.join(" and ")} ${nums.length > 1 ? "are each on two players." : "is on two players."}`,

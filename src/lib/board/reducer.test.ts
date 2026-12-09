@@ -133,6 +133,30 @@ describe("undo", () => {
     expect(s1.ui.undo).toBeNull();
     expect(play(s1, [{ type: "undo" }, 3000])).toBe(s1);
   });
+
+  it("brings back a deleted saved line-up", () => {
+    const s0 = board();
+    const s1 = play(s0, [{ type: "saveNamed", name: "Plan A" }, 1000], [{ type: "deleteNamed", index: 0 }, 2000]);
+    expect(s1.data.lineups).toHaveLength(0);
+    expect(s1.ui.undo?.text).toContain("Plan A");
+
+    const s2 = play(s1, [{ type: "undo" }, 3000]);
+    expect(s2.data.lineups.map((l) => l.name)).toEqual(["Plan A"]);
+  });
+
+  it("brings back the strongest side a new save replaced", () => {
+    const s0 = play(board(), [{ type: "setStrongest" }, 1000]);
+    const first = s0.data.preset;
+    const s1 = play(
+      s0,
+      [{ type: "drop", pid: idOf(s0, "Keeper"), target: { kind: "bench" } }, 2000],
+      [{ type: "setStrongest" }, 3000],
+    );
+    expect(s1.data.preset).not.toEqual(first);
+
+    const s2 = play(s1, [{ type: "undo" }, 4000]);
+    expect(s2.data.preset).toEqual(first);
+  });
 });
 
 describe("formats", () => {

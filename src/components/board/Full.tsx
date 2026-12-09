@@ -33,7 +33,10 @@ export function FullKinds() {
           return (
             <label key={k.key} className={cx("send-kind is-flex is-flex-column has-gap-1 has-p-4 has-radius-panel", on && "send-kind--on")}>
               <input type="radio" name={name} className="sr-only" checked={on} onChange={() => act({ type: "setSendKind", kind: k.key })} />
-              <span className={cx("has-font-headline has-font-bold text-sm tracking-caps uppercase", on ? "is-kit" : "is-dim")}>{k.when}</span>
+              <span className="is-flex is-align-center is-justify-between has-gap-2">
+                <span className={cx("has-font-headline has-font-bold text-sm tracking-caps uppercase", on ? "is-kit" : "is-dim")}>{k.when}</span>
+                {on && <Icon name="check" size="small" className="is-kit" />}
+              </span>
               <span className="text-lg has-font-bold">{k.title}</span>
               <span className="text-base is-dim leading-snug">{k.body}</span>
             </label>

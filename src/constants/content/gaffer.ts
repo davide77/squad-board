@@ -68,6 +68,8 @@ export interface GafferLines {
   readonly trainingCleared: (n: string) => string;
   readonly cantPickTraining: (n: string) => string;
   readonly loaded: (name: string) => string;
+  /** A saved line-up deleted. The undo bar carries it, so it can come straight back. */
+  readonly deleted: (name: string) => string;
   readonly shapeReset: string;
   readonly copied: string;
   readonly copyFailed: string;
@@ -155,6 +157,7 @@ export const GAFFER: Readonly<Record<VoiceKey, GafferLines>> = {
     trainingCleared: (n) => `${n}'s cleared. Tick the box.`,
     cantPickTraining: (n) => `${n} missed training. Not this week.`,
     loaded: (name) => `${name} loaded.`,
+    deleted: (name) => `${name} deleted.`,
     shapeReset: "Shape reset.",
     copied: "Copied. Send it.",
     copyFailed: "This browser won't copy. Not you. Try another.",
@@ -231,6 +234,7 @@ export const GAFFER: Readonly<Record<VoiceKey, GafferLines>> = {
     trainingCleared: (n) => `${n}'s back in contention. Tick the box to call them up.`,
     cantPickTraining: (n) => `${n} missed training this week. Pick someone else.`,
     loaded: (name) => `${name} loaded. Let's have a look.`,
+    deleted: (name) => `${name} deleted. Undo if that was a slip.`,
     shapeReset: "Shape reset to 4-3-3 spacing.",
     copied: "Copied. Go on, send it.",
     copyFailed: "This browser won't let us copy. Not your fault. Try another browser.",

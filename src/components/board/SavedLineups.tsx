@@ -45,7 +45,7 @@ export function SavedLineups() {
         )}
       </div>
       <form className="is-flex is-flex-wrap has-gap-2 has-mt-3" onSubmit={save}>
-        <label htmlFor={nameId} className="sr-only">
+        <label htmlFor={nameId} className="is-block is-w-full has-font-headline text-xs tracking-caps uppercase is-dim">
           {SAVED.nameLabel}
         </label>
         <input

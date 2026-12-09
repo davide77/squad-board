@@ -97,6 +97,9 @@ export function SquadPanel() {
   const numRef = useRef<HTMLInputElement>(null);
   const numId = useId();
   const nameId = useId();
+  const nameErrorId = useId();
+  // Add pressed with no name: say what to do, rather than only moving the cursor.
+  const [nameMissing, setNameMissing] = useState(false);
   const headingId = useId();
 
   const { dupes: dupeList, noPosition } = squadChecks(state.data);
@@ -115,9 +118,11 @@ export function SquadPanel() {
     const fields = new FormData(form);
     const name = String(fields.get("name") ?? "").trim();
     if (!name) {
+      setNameMissing(true);
       form.querySelector<HTMLInputElement>("[name=name]")?.focus();
       return;
     }
+    setNameMissing(false);
     act({ type: "addPlayer", id: crypto.randomUUID(), num: String(fields.get("num") ?? ""), name });
     form.reset();
     numRef.current?.focus();
@@ -234,10 +239,18 @@ export function SquadPanel() {
           className="field field--grow has-radius-field has-py-2 has-px-3"
           placeholder={SQUAD.addNamePlaceholder}
           autoComplete="off"
+          aria-invalid={nameMissing || undefined}
+          aria-describedby={nameMissing ? nameErrorId : undefined}
+          onChange={() => setNameMissing(false)}
         />
         <Button type="submit" variant="primary">
           {SQUAD.add}
         </Button>
+        {nameMissing && (
+          <p id={nameErrorId} role="alert" className="is-w-full text-sm is-out">
+            {SQUAD.addNameMissing}
+          </p>
+        )}
       </form>
       <RemovedList />
       <SetPositionsSheet open={positioning !== null} ids={positioning ?? []} close={() => setPositioning(null)} />

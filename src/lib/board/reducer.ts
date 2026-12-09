@@ -402,6 +402,8 @@ const UNDOABLE: ReadonlySet<Action["type"]> = new Set([
   "setFormat",
   "setFormation",
   "backToStrongest",
+  "setStrongest",
+  "deleteNamed",
   "clearPitch",
   "newMatchday",
   "bringOn",
@@ -1078,9 +1080,12 @@ function reduce(state: BoardState, action: StampedAction): BoardState {
       return next;
     }
 
-    case "deleteNamed":
-      d.lineups.splice(action.index, 1);
+    case "deleteNamed": {
+      const [gone] = d.lineups.splice(action.index, 1);
+      if (!gone) return state;
+      note(say.deleted(gone.name));
       return next;
+    }
 
     case "toggleCover":
       d.showCover = !d.showCover;

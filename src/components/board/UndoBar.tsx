@@ -34,8 +34,10 @@ export function UndoBar() {
   return (
     <AnimatePresence>
       {undo && undo.id !== goneId && (
+        // One bar for a run of changes: it comes in once and then only its text and timer change,
+        // so moving player after player does not replay the entrance every time.
         <motion.div
-          key={undo.id}
+          key="undo"
           className="undo-bar is-flex is-align-center has-gap-4 has-py-2 has-pl-4 has-pr-2 has-radius-sheet"
           style={TIMER}
           initial={{ opacity: 0, y: from }}
@@ -50,7 +52,8 @@ export function UndoBar() {
             <Icon name="undo" size="button" />
             {UNDO.button}
           </button>
-          <span className="undo-bar__timer" aria-hidden="true" />
+          {/* Keyed, so the drain starts again from full with each change. */}
+          <span key={undo.id} className="undo-bar__timer" aria-hidden="true" />
         </motion.div>
       )}
     </AnimatePresence>
