@@ -14,7 +14,8 @@ export const PAGE_SHELL = {
 /** The club waitlist line in the footer. The site speaks Hairdryer; the field and button stay straight. */
 export const WAITLIST = {
   prompt: "Running a club?",
-  cta: "Join the waitlist.",
+  /** The price is stated so the club list measures who would pay it, as MORE_TEAMS does for coaches. */
+  cta: "From £149 a season for up to 15 teams. Join the waitlist.",
   label: "Email address for the club waitlist",
   placeholder: "Your email",
   button: "Join",
