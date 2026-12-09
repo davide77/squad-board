@@ -5,6 +5,7 @@ import { ANALYTICS_EVENTS, BOARD_CONFIG } from "@/constants/config";
 import { MATCH, NO_NUMBER, SUBS } from "@/constants/content/board";
 import { GAFFER } from "@/constants/content/gaffer";
 import { trackBoard } from "@/lib/analytics";
+import { countFullTime } from "@/lib/board/full-times";
 import { firstName } from "@/lib/board/names";
 import { blocked, byId, elapsed, fmtClock, playedMinutes, playedMs, positionCodes, started, where } from "@/lib/board/queries";
 import type { BoardData, Player } from "@/lib/board/types";
@@ -47,6 +48,7 @@ export function MatchClockCard() {
 
   function fullTime() {
     trackBoard(ANALYTICS_EVENTS.fullTime, data);
+    countFullTime();
     act({ type: "fullTime" });
   }
 

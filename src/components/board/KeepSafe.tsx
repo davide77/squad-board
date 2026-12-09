@@ -7,6 +7,7 @@ import { GAFFER } from "@/constants/content/gaffer";
 import { trackBoard } from "@/lib/analytics";
 import type { BoardData } from "@/lib/board/types";
 import { exportSquadFile } from "@/lib/board/files";
+import { readFullTimes } from "@/lib/board/full-times";
 import { useInstallPrompt, useIsInstalled, useIsTouch, useStoredFlag } from "@/lib/hooks";
 import { ClubWaitlist } from "@/components/landing/ClubWaitlist";
 import { Button } from "../Button";
@@ -94,14 +95,17 @@ export function KeepSafe() {
   const [openedAt] = useState(Date.now);
   // Also read once: a clock stopped at half-time mid-session must not bring the card up.
   const [matchPlayed] = useState(() => !data.clock.running && data.clock.base >= KEEP_CONFIG.matchPlayedMs);
+  // Read once too, so the founding card comes up on the next visit after the second full time, not at the whistle.
+  const [fullTimes] = useState(readFullTimes);
 
   if (data.example || !data.players.length) return null;
   const since = data.createdAt ? openedAt - data.createdAt : Infinity;
 
   // Never during a match: the clock is running, or the coach is on the match step.
   const early = data.createdAt < FOUNDING_CONFIG.before;
+  const ready = fullTimes >= FOUNDING_CONFIG.afterFullTimes;
   const showFounding =
-    early && hidden !== "founding" && (thanked || (!foundingClosed && !data.clock.running && state.ui.step !== "match"));
+    early && ready && hidden !== "founding" && (thanked || (!foundingClosed && !data.clock.running && state.ui.step !== "match"));
   if (showFounding) {
     return (
       <FoundingCard

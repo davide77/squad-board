@@ -179,6 +179,13 @@ export const FOUNDING_CONFIG = {
   before: Date.UTC(2026, 9, 15, 23),
   /** Remembers, on this device only, that the card was closed or the coach joined. */
   closedKey: "gafferboard:founding-card-closed",
+  /**
+   * The card waits for this many matches played to the end, because a coach who has run two knows what
+   * the board is worth. Shown before that, it reached 3 coaches in six weeks and none joined.
+   */
+  afterFullTimes: 2,
+  /** How many times full time has been called on this device. Only the count, never the match. */
+  fullTimesKey: "gafferboard:full-times",
 } as const;
 
 /**
