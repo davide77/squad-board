@@ -9,7 +9,7 @@ import { MOTION } from "@/constants/motion";
 import { byId } from "@/lib/board/queries";
 import type { DropTarget } from "@/lib/board/types";
 import { prefersReducedMotion } from "@/lib/hooks";
-import { velocityOf } from "@/lib/motion";
+import { rubberBand, velocityOf } from "@/lib/motion";
 import { useBoard } from "./BoardProvider";
 
 interface Sample {
@@ -36,9 +36,43 @@ interface PlayerSession {
   ghost: HTMLElement | null;
 }
 
+interface MarkerSession {
+  kind: "marker";
+  index: number;
+  pointerId: number;
+  /** The marker, which carries its give past the edge as --pull-x and --pull-y. */
+  el: HTMLElement;
+  pullX: number;
+  pullY: number;
+}
+
+function setPull(el: HTMLElement, x: number, y: number) {
+  el.style.setProperty("--pull-x", `${x}px`);
+  el.style.setProperty("--pull-y", `${y}px`);
+}
+
+/** Let go past the edge, the marker springs back inside it. Straight back with reduced motion. */
+function springBack(s: MarkerSession) {
+  const { el } = s;
+  const clear = () => {
+    el.style.removeProperty("--pull-x");
+    el.style.removeProperty("--pull-y");
+  };
+  if (!s.pullX && !s.pullY) return clear();
+  if (prefersReducedMotion()) return clear();
+  let x = s.pullX;
+  let y = s.pullY;
+  let settled = 0;
+  const settle = () => {
+    if (++settled === 2) clear();
+  };
+  animate(s.pullX, 0, { ...MOTION.markerReturn, onUpdate: (v) => setPull(el, (x = v), y), onComplete: settle });
+  animate(s.pullY, 0, { ...MOTION.markerReturn, onUpdate: (v) => setPull(el, x, (y = v)), onComplete: settle });
+}
+
 type Session =
   | PlayerSession
-  | { kind: "marker"; index: number; pointerId: number }
+  | MarkerSession
   | { kind: "row"; id: string; pointerId: number; list: HTMLElement };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -187,14 +221,13 @@ export function useBoardDrag(rootRef: RefObject<HTMLElement | null>) {
       if (!pitch?.width || !pitch.height) return;
       e.preventDefault();
       const b = CUSTOM_BOUNDS;
-      act({
-        type: "moveCustom",
-        index: s.index,
-        point: {
-          x: clamp(((e.clientX - pitch.left) / pitch.width) * 100, b.minX, b.maxX),
-          y: clamp(100 - ((e.clientY - pitch.top) / pitch.height) * 100, b.minY, b.maxY),
-        },
-      });
+      const raw = { x: ((e.clientX - pitch.left) / pitch.width) * 100, y: 100 - ((e.clientY - pitch.top) / pitch.height) * 100 };
+      const point = { x: clamp(raw.x, b.minX, b.maxX), y: clamp(raw.y, b.minY, b.maxY) };
+      act({ type: "moveCustom", index: s.index, point });
+      // The board keeps the marker inside the bounds. Past them, the finger still pulls it a little way.
+      s.pullX = rubberBand(((raw.x - point.x) / 100) * pitch.width, pitch.width);
+      s.pullY = rubberBand(((point.y - raw.y) / 100) * pitch.height, pitch.height);
+      setPull(s.el, s.pullX, s.pullY);
       return;
     }
 
@@ -219,6 +252,7 @@ export function useBoardDrag(rootRef: RefObject<HTMLElement | null>) {
     session.current = null;
     stopEdgeScroll();
     if (s.kind === "row") act({ type: "rowDrag", id: null });
+    if (s.kind === "marker") springBack(s);
     if (s.kind !== "player" || !s.moved) return;
 
     // The click that follows a drag is not a tap.
@@ -234,6 +268,7 @@ export function useBoardDrag(rootRef: RefObject<HTMLElement | null>) {
     session.current = null;
     stopEdgeScroll();
     if (s?.kind === "player") s.ghost?.remove();
+    if (s?.kind === "marker") springBack(s);
     act({ type: "dragOver", target: null });
     act({ type: "rowDrag", id: null });
   });
@@ -270,7 +305,7 @@ export function useBoardDrag(rootRef: RefObject<HTMLElement | null>) {
     const slot = t.closest<HTMLElement>("[data-slot]");
     if (state.ui.posMode && state.data.formation === CUSTOM_FORMATION && slot?.dataset.slot) {
       const index = Number(slot.dataset.slot.split("#")[1]);
-      session.current = { kind: "marker", index, pointerId: e.pointerId };
+      session.current = { kind: "marker", index, pointerId: e.pointerId, el: slot, pullX: 0, pullY: 0 };
       return;
     }
 

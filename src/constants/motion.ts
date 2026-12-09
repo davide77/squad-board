@@ -33,6 +33,13 @@ export const MOTION = {
   ghostScale: 1.06,
   /** The dragged player flying into their new place on release, starting at the finger's speed. */
   ghostLand: { type: "spring", bounce: 0, duration: 0.3 },
+  /**
+   * A marker in a custom shape pulled past the edge of where it can go gives a little instead of stopping dead.
+   * Apple's rubber-band constant: the further past, the less it follows.
+   */
+  rubberBand: 0.55,
+  /** Let go past the edge, the marker springs back inside it. */
+  markerReturn: { type: "spring", bounce: 0, duration: 0.3 },
   /** Rows in the squad list sliding out of the way of a row being dragged. */
   reorder: { type: "spring", bounce: 0, duration: 0.25 },
   /** The homepage story. The words slide in the way the story is going, one line after another. */

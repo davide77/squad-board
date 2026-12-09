@@ -46,7 +46,8 @@ $pitch-tight: 300px;
   border: 0;
   color: inherit;
   cursor: pointer;
-  translate: calc(var(--x) * 1cqi - 50%) calc(var(--y) * #{math.div($pitch-long, $pitch-wide)}cqi - 50%);
+  // --pull-x and --pull-y are the give of a custom marker dragged past its edge (useBoardDrag), 0 otherwise.
+  translate: calc(var(--x) * 1cqi - 50% + var(--pull-x, 0px)) calc(var(--y) * #{math.div($pitch-long, $pitch-wide)}cqi - 50% + var(--pull-y, 0px));
   touch-action: none;
 
   &__disc {

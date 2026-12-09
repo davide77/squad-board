@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { BoardStep } from "@/lib/board/types";
 import { cx } from "../cx";
 import Image from "next/image";
@@ -91,13 +91,35 @@ export function BoardView({ top }: BoardViewProps) {
   const barRef = useRef<HTMLDivElement>(null);
   useStickyTop(centreRef, barRef, BOARD_CONFIG.stickyGapPx, step);
 
-  // A new step starts at the top, not wherever the last one was scrolled to. Skipped on the first
-  // render, so opening the board never jumps.
+  // Each step remembers where the coach was in it. Back on Pick the team from Matchday, the squad list
+  // is where they left it. A step not visited yet starts at the top of the board, not wherever the last
+  // one was scrolled to. Inside the example sheet the sheet scrolls, not the page.
   const shownStep = useRef(step);
+  const scrolled = useRef<Partial<Record<BoardStep, number>>>({});
   useEffect(() => {
+    const scroller = rootRef.current?.closest<HTMLElement>("[data-scroller]") ?? null;
+    const target = scroller ?? window;
+    // Kept as the coach scrolls, because by the time the step changes the new one may already have
+    // pulled the page shorter.
+    const keep = () => {
+      scrolled.current[shownStep.current] = scroller ? scroller.scrollTop : window.scrollY;
+    };
+    target.addEventListener("scroll", keep, { passive: true });
+    return () => target.removeEventListener("scroll", keep);
+  }, []);
+  // Before paint, so the new step never shows at the old one's place first. Skipped on the first render,
+  // so opening the board never jumps.
+  useLayoutEffect(() => {
     if (shownStep.current === step) return;
     shownStep.current = step;
-    rootRef.current?.scrollIntoView({ block: "start" });
+    const back = scrolled.current[step];
+    if (back === undefined) {
+      rootRef.current?.scrollIntoView({ block: "start" });
+      return;
+    }
+    const scroller = rootRef.current?.closest<HTMLElement>("[data-scroller]");
+    if (scroller) scroller.scrollTo({ top: back });
+    else window.scrollTo({ top: back });
   }, [step]);
 
   return (

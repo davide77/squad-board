@@ -8,6 +8,16 @@ export function project(velocity: number, rate: number = MOTION.deceleration): n
   return ((velocity / 1000) * rate) / (1 - rate);
 }
 
+/**
+ * How far something pulled `overshoot` px past an edge actually moves: Apple's rubber band. Nearly one for one
+ * at first, then less and less, never more than `dimension`.
+ */
+export function rubberBand(overshoot: number, dimension: number, c: number = MOTION.rubberBand): number {
+  if (!overshoot || dimension <= 0) return 0;
+  const give = (1 - 1 / ((Math.abs(overshoot) * c) / dimension + 1)) * dimension;
+  return Math.sign(overshoot) * give;
+}
+
 interface Sample {
   readonly x: number;
   readonly y: number;
