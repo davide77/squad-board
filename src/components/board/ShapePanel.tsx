@@ -68,6 +68,10 @@ export function ShapePanel() {
             </>
           )}
           <LineupsMenu />
+          {/* Sending the plan to another coach sits out in the open, beside the line-ups it comes from. */}
+          <Button variant="outline" className="has-py-3" icon="send" aria-haspopup="dialog" onClick={() => act({ type: "openSharePlan", which: "board" })}>
+            {SHAPE.sendToCoach}
+          </Button>
           {anyPositions && (
             <Button variant="quiet" className="has-py-3" icon="bench" aria-pressed={data.showCover} onClick={() => act({ type: "toggleCover" })}>
               {data.showCover ? SHAPE.hideCover : SHAPE.showCover}

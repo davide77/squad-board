@@ -56,6 +56,8 @@ export const STRIP_COLOUR_KEYS = Object.keys(STRIP_COLOURS) as StripColour[];
 export const BOARD_PALETTE = {
   board: "#0A0A0A",
   chalk: "#F6F6F3",
+  /** Raised surfaces: the coach's note box on the plan picture. */
+  board2: "#141414",
   dim: "#96968F",
   dimmer: "#7E7E76",
   keeperEdge: "#C9C9C3",

@@ -790,6 +790,11 @@ $gaffer-tail: spacer(2);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+// What the markers show on a plan for another coach: positions, initials or names, in one row.
+.plan-labels {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 // The call-up as the parents will read it: a sent message, kept short with its own scroll.
 .parents-preview {
   max-height: 220px;

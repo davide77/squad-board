@@ -44,6 +44,7 @@ import type {
   KitSide,
   Lineup,
   MatchTextField,
+  NamedLineup,
   Player,
   Point,
   SendKind,
@@ -120,6 +121,9 @@ export type Action =
   | { type: "saveNamed"; name: string }
   | { type: "loadNamed"; index: number }
   | { type: "deleteNamed"; index: number }
+  | { type: "openSharePlan"; which: number | "board" }
+  | { type: "closeSharePlan" }
+  | { type: "importPlan"; plan: NamedLineup }
   | { type: "toggleCover" }
   | { type: "clearPitch" }
   | { type: "backedUp" }
@@ -149,6 +153,7 @@ const INITIAL_UI: UiState = {
   clubOpen: false,
   teamsOpen: false,
   callUpOpen: false,
+  sharePlan: null,
   pickerSlot: null,
   posMode: false,
   dropTarget: null,
@@ -1083,7 +1088,27 @@ function reduce(state: BoardState, action: StampedAction): BoardState {
     case "deleteNamed": {
       const [gone] = d.lineups.splice(action.index, 1);
       if (!gone) return state;
+      // The sheet points at a line-up by its place in the list, which has just moved.
+      ui.sharePlan = null;
       note(say.deleted(gone.name));
+      return next;
+    }
+
+    case "openSharePlan":
+      ui.sharePlan = action.which;
+      return next;
+
+    case "closeSharePlan":
+      ui.sharePlan = null;
+      return next;
+
+    // A plan from another coach: the shape only, so it goes in as a saved line-up with nobody in it.
+    case "importPlan": {
+      if (!fitsFormat(action.plan, d)) return state;
+      d.lineups.unshift({ ...structuredClone(action.plan), xi: {}, bench: [] });
+      d.lineups = d.lineups.slice(0, BOARD_CONFIG.maxSavedLineups);
+      ui.sharePlan = null;
+      note(say.planAdded(action.plan.name));
       return next;
     }
 

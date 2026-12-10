@@ -24,6 +24,7 @@ import { ShapePanel } from "./ShapePanel";
 import { TeamsSheet } from "./TeamsSheet";
 import { FullActions, FullKinds, FullPreview } from "./Full";
 import { CallUpSheet } from "./CallUpSheet";
+import { SharePlanSheet } from "./SharePlanSheet";
 import { NewMatchday, PickBar } from "./PickActions";
 import { BenchTray, ChangeBar, MatchBench, MatchClockCard, MatchLog } from "./Matchday";
 import { Pitch, PITCH_ID } from "./Pitch";
@@ -166,6 +167,7 @@ export function BoardView({ top }: BoardViewProps) {
       <ClubSheet />
       {!sandbox && <TeamsSheet />}
       <CallUpSheet />
+      <SharePlanSheet />
       <PlayerDrawer />
       <UndoBar />
       <Toast />

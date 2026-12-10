@@ -108,6 +108,21 @@ export const KEEP_CONFIG = {
 
 // The line-up picture shared from the team sheet panel. Portrait 4:5, the shape
 // WhatsApp and Instagram show without cropping.
+/**
+ * A plan sent to another coach in a link: the shape, the plan's name, the note and the team. No players.
+ * Like the squad link it rides after the #, so it never reaches a server.
+ */
+export const PLAN_LINK_CONFIG = {
+  /** The name in the address: /board#plan=... */
+  param: "plan",
+  /** The coach's note and the plan's name are cut to these lengths, on the way out and on the way in. */
+  noteMax: 120,
+  nameMax: 40,
+  teamMax: 40,
+  /** The preview picture redraws this long after the coach stops typing the note. */
+  previewDelayMs: 300,
+} as const;
+
 export const PICTURE_CONFIG = {
   width: 1080,
   height: 1350,
@@ -119,6 +134,8 @@ export const PICTURE_CONFIG = {
   benchLines: 2,
   /** Substitutions listed on the picture, most recent last. */
   subsShown: 5,
+  /** The coach's note on the plan picture wraps onto at most this many lines. */
+  noteLines: 2,
 } as const;
 
 // The toast fades in, holds and fades out over this time. The SCSS animation
@@ -302,6 +319,10 @@ export const ANALYTICS_EVENTS = {
   /** A squad sent to another device by link or QR code, and one opened from it. */
   squadSent: "Squad sent",
   squadReceived: "Squad received",
+  /** A plan sent to another coach, as a picture or a link, with how; and one added from a link. */
+  planShared: "Plan shared",
+  planLinkShared: "Plan link shared",
+  planAdded: "Plan added",
   /** Add a team opened, with where from: how many coaches want a second team, before it is built. */
   teamsOpened: "Teams opened",
   /** The founding coach card, with what happened: shown, joined or closed. */

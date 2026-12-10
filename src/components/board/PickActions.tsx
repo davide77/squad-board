@@ -80,8 +80,9 @@ export function LineupsMenu() {
           </section>
           <section className="drawer__section has-pt-4">
             <h3 className={MENU_HEADING}>{SAVED.heading}</h3>
-            <SavedLineups />
+            <SavedLineups onSend={close} />
           </section>
+
         </>
       )}
     </Popover>

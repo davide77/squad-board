@@ -254,3 +254,29 @@ describe("moving a custom marker from the keyboard", () => {
     expect(nudgePoint({ x: 8, y: 4 }, -10, -10)).toEqual({ x: 7, y: 3 });
   });
 });
+
+describe("plans from another coach", () => {
+  const plan = { name: "Press high", formation: "4-4-2", custom: [], xi: { "4-4-2#0": "x9" }, bench: ["x8"], note: "Full-backs stay home." };
+
+  it("goes into Line-ups with nobody in it and the note kept", () => {
+    const s = play(board(), [{ type: "importPlan", plan }, 0]);
+    expect(s.data.lineups[0]).toEqual({ ...plan, xi: {}, bench: [] });
+    expect(s.data.formation).toBe(board().data.formation);
+  });
+
+  it("is turned away when it was made for another format", () => {
+    const s0 = board();
+    expect(play(s0, [{ type: "importPlan", plan: { ...plan, formation: "3-2-3" } }, 0])).toBe(s0);
+  });
+
+  it("loads with the coach's own players left to pick", () => {
+    const s = play(board(), [{ type: "importPlan", plan }, 0], [{ type: "loadNamed", index: 0 }, 0]);
+    expect(s.data.formation).toBe("4-4-2");
+    expect(Object.keys(s.data.xi)).toHaveLength(0);
+  });
+
+  it("keeps a saved line-up's note through a save and reload", () => {
+    const s = play(board(), [{ type: "importPlan", plan }, 0]);
+    expect(readSynced(storedJSON(s.data), 0).lineups[0]?.note).toBe("Full-backs stay home.");
+  });
+});

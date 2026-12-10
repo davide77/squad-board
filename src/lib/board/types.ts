@@ -45,6 +45,8 @@ export interface Lineup {
 
 export interface NamedLineup extends Lineup {
   name: string;
+  /** The coach's line about the plan. Comes with a plan from another coach, and goes out with one sent. */
+  note?: string;
 }
 
 /** The team as it stood at kick-off, so the coach can take the match back to before it started. */
@@ -229,6 +231,8 @@ export interface UiState {
   teamsOpen: boolean;
   /** The Send call-up sheet: this week's match, the message as the parents read it, and the send buttons. */
   callUpOpen: boolean;
+  /** The Send to a coach sheet: a saved line-up by its place in the list, or what is on the board now. */
+  sharePlan: number | "board" | null;
   pickerSlot: string | null;
   posMode: boolean;
   dropTarget: DropTarget | null;

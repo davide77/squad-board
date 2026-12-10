@@ -8,6 +8,7 @@ import { trackBoardOpened } from "@/lib/analytics";
 import { BoardProvider, useBoard } from "./BoardProvider";
 import { kitColours } from "@/lib/board/kit";
 import { BoardView } from "./BoardView";
+import { IncomingPlan } from "./IncomingPlan";
 import { IncomingSquad } from "./IncomingSquad";
 import { StartScreen } from "./StartScreen";
 import { Toast } from "./Toast";
@@ -43,6 +44,7 @@ function Board() {
   return (
     <>
       <IncomingSquad />
+      <IncomingPlan />
       {state.data.players.length ? (
         <BoardView />
       ) : (

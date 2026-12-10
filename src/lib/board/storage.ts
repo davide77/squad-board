@@ -199,7 +199,9 @@ function readKickoff(v: unknown): Kickoff | null {
 
 function readNamedLineup(v: unknown): NamedLineup | null {
   const l = readLineup(v);
-  return l && isRec(v) ? { ...l, name: str(v.name) } : null;
+  if (!l || !isRec(v)) return null;
+  const note = str(v.note);
+  return note ? { ...l, name: str(v.name), note } : { ...l, name: str(v.name) };
 }
 
 function readSub(v: unknown): Sub | null {

@@ -65,6 +65,8 @@ export const SHAPE = {
   movePositions: "Move positions",
   doneMoving: "Done moving",
   resetShape: "Reset shape",
+  /** In the toolbar above the pitch: sends what is on the pitch now to another coach. */
+  sendToCoach: "Send to a coach",
   hint: "Tap a position to see who can play there and swap them in. Drag works too.",
   moveHint: "Drag the markers anywhere on the pitch, or tab to one and use the arrow keys. Each one takes its role from where it sits.",
   /** Names the area round the pitch for a screen reader, as it has no visible heading. */
@@ -397,6 +399,53 @@ export const SAVED = {
   load: "Load",
   delete: (name: string) => `Delete ${name}`,
   defaultName: (formation: string) => `${formation} line-up`,
+  /** Beside each saved line-up: sends that plan to another coach. */
+  share: (name: string) => `Send ${name} to a coach`,
+} as const;
+
+/** What the markers show on a plan sent to another coach. Positions keeps the children's names at home. */
+export type PlanLabels = "roles" | "initials" | "names";
+
+export const PLAN_LABELS: readonly { readonly key: PlanLabels; readonly label: string; readonly hint: string }[] = [
+  { key: "roles", label: "Positions", hint: "Best for a coach at another club. No names leave your phone." },
+  { key: "initials", label: "Initials", hint: "For your own club's coaches. Initials only." },
+  { key: "names", label: "Names", hint: "Only for your assistant or your own club's coaches." },
+];
+
+/** The Send to a coach sheet: a plan as a picture or a link, for another coach and never the parents. */
+export const SHARE_PLAN = {
+  heading: "Send to a coach",
+  hint: (name: string) => `${name}. The shape and your note. For a coach, never the parents.`,
+  close: "Close",
+  labelsHeading: "On the markers",
+  noteLabel: "A line for the other coach",
+  notePlaceholder: "e.g. Press high. Full-backs stay home.",
+  previewAlt: "The plan picture, as the other coach will see it.",
+  making: "Drawing the picture",
+  share: "Share the picture",
+  whatsapp: "Send on WhatsApp",
+  copy: "Copy",
+  linkHint: "Comes with a link to the plan. No players go with it.",
+  /** The WhatsApp message: the plan in bold, the shape and format, the note, then the link. */
+  messageFrom: (team: string) => `A plan from ${team}`,
+  messageOpen: "Open it on Gafferboard:",
+  unsupported: "This browser can't make the link. Send the picture instead.",
+  makingLink: "Making the link",
+  /** The picture's file name ends with this. */
+  fileSuffix: "-plan.png",
+} as const;
+
+/** A plan link opened on a board: the plan from another coach, and what to do with it. */
+export const INCOMING_PLAN = {
+  heading: "A plan from another coach",
+  from: (team: string) => `A plan from ${team}`,
+  fits: (format: string) => `${format} · fits your board`,
+  wrongFormat: (format: string, mine: string) => `Made for ${format}. Your board is ${mine}, so it won't load here.`,
+  body: "The shape only. Your squad stays as it is: load the plan from Line-ups and put your own players in.",
+  waiting: (name: string) => `${name} is waiting. Set up your squad first, then add it to Line-ups.`,
+  add: "Add to my line-ups",
+  notNow: "Not now",
+  ok: "OK",
 } as const;
 
 export const SHEET = {
@@ -410,6 +459,8 @@ export const SHEET = {
   fallbackTitle: "Matchday",
   bench: "Bench",
   subs: "Substitutions",
+  /** Heads the coach's line on the plan picture. */
+  noteLabel: "Coach's note",
 } as const;
 
 /** The Full time step: the result for the parents, or the picture for the coaches. */

@@ -8,8 +8,13 @@ import { Button } from "../Button";
 import { useBoard } from "./BoardProvider";
 import { Icon } from "../Icon";
 
+interface SavedLineupsProps {
+  /** Closes the menu the list sits in, before a sheet opens over the board. */
+  readonly onSend?: () => void;
+}
+
 /** The saved plans, under the strongest side in the Line-ups menu. */
-export function SavedLineups() {
+export function SavedLineups({ onSend }: SavedLineupsProps) {
   const { state, act } = useBoard();
   const { lineups, formation } = state.data;
   // Plans made for another format stay saved, and come back if the format does.
@@ -34,6 +39,17 @@ export function SavedLineups() {
               <span className="has-font-headline text-sm is-dim">{l.formation}</span>
               <Button size="tiny" onClick={() => act({ type: "loadNamed", index: i })}>
                 {SAVED.load}
+              </Button>
+              <Button
+                size="tiny"
+                variant="quiet"
+                aria-label={SAVED.share(l.name)}
+                onClick={() => {
+                  onSend?.();
+                  act({ type: "openSharePlan", which: i });
+                }}
+              >
+                <Icon name="send" size="small" />
               </Button>
               <Button size="tiny" variant="quiet" aria-label={SAVED.delete(l.name)} onClick={() => act({ type: "deleteNamed", index: i })}>
                 <Icon name="close" size="small" />
