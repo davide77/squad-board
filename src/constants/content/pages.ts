@@ -15,7 +15,7 @@ export const PAGE_SHELL = {
 export const WAITLIST = {
   prompt: "Running a club?",
   /** The price is stated so the club list measures who would pay it, as MORE_TEAMS does for coaches. */
-  cta: "From £149 a season for up to 15 teams. Join the waitlist.",
+  cta: "From £149 a season, including VAT, for up to 15 teams. Join the waitlist.",
   label: "Email address for the club waitlist",
   placeholder: "Your email",
   button: "Join",
@@ -23,6 +23,13 @@ export const WAITLIST = {
   joined: "Noted. We'll be in touch when clubs are ready.",
   invalid: "That email doesn't look right. Check it and go again.",
   failed: "That didn't go through. Try again in a minute.",
+} as const;
+
+/** The founding club offer under the club waitlist. The price includes VAT, as UK prices to the public must. */
+export const FOUNDING_CLUB_OFFER = {
+  prompt: "Founding clubs:",
+  body: (places: number) => `£99 for the 2027-28 season, including VAT, for the first ${places} clubs.`,
+  cta: "Pay now",
 } as const;
 
 export const FOOTER_LINKS = {
@@ -53,7 +60,22 @@ export const MAKER = {
    */
   bio: "A grassroots coach who took one team from under 9s at Cheam Sports FC and now manages the under 15s at Ayat. Holds coaching badges and safeguarding training. Grew up in football, learning the game from a dad who played it.",
   role: "Grassroots football manager",
+  /**
+   * The company that sells Gafferboard, as filed at Companies House (Origin Social Club project, brand.ts).
+   * VAT number confirmed by Davide from an Origin Social invoice on 10 December 2026. The registered office
+   * is the company's public address: never swap in a home address.
+   */
+  company: {
+    legalName: "Origin Social Ltd",
+    number: "16944657",
+    vat: "GB 520 364 132",
+    jurisdiction: "England and Wales",
+    registeredOffice: "3rd Floor, 86-90 Paul Street, London EC2A 4NE",
+  },
 } as const;
+
+/** The legal line a UK company selling online must show: name, registration, VAT number and office. */
+const COMPANY_DISCLOSURE = `${MAKER.company.legalName}, trading as Gafferboard. Registered in ${MAKER.company.jurisdiction}, company no. ${MAKER.company.number}. VAT no. ${MAKER.company.vat}. Registered office: ${MAKER.company.registeredOffice}.`;
 
 /** The board's events, in words, for the privacy page. Keep in step with ANALYTICS_EVENTS in config.ts. */
 const EVENTS_COUNTED =
@@ -126,6 +148,14 @@ export const PRIVACY = {
       ],
     },
     {
+      heading: "Paying for the club plan",
+      body: [
+        "Payments are taken by Stripe, on Stripe's own page. When a club pays, Stripe collects the payer's name, email address, club name, billing address and card details. It passes us everything except the card details, which we never see.",
+        "We keep these records because the law says we must keep accounts and VAT records, for six years. We use the email address to set up your club and to book the call that comes with a founding place. It is never shared or sold.",
+        "Stripe also uses payment details to prevent fraud, under its own privacy policy at stripe.com/privacy.",
+      ],
+    },
+    {
       heading: "Most squads are children",
       body: [
         "Treat the board like any team list. Use first names or initials where you can. The Shape panel can show players by initials, and the line-up picture follows it.",
@@ -142,7 +172,8 @@ export const PRIVACY = {
     {
       heading: "Who looks after your data",
       body: [
-        `Gafferboard is made and run by ${MAKER.name}, who decides what is kept and why. That makes ${MAKER.name} responsible for the email addresses held for sign-in, the club waitlist and founding coaches.`,
+        `Gafferboard is made by ${MAKER.name} and run by ${MAKER.company.legalName}, which decides what is kept and why. That makes ${MAKER.company.legalName} responsible for the email addresses held for sign-in, the club waitlist and founding coaches, and for payment records.`,
+        COMPANY_DISCLOSURE,
         "Nothing on your board is held by us in a form we can read. If you use sync, the locked copy is deleted when you turn sync off, or get in touch and we delete it.",
       ],
     },
@@ -176,7 +207,7 @@ export const TERMS = {
   sections: [
     {
       heading: "Who we are",
-      body: [`Gafferboard is made and run by ${MAKER.name}. Get in touch at ${MAKER.email}.`],
+      body: [`Gafferboard is made by ${MAKER.name} and run by ${COMPANY_DISCLOSURE}`, `Get in touch at ${MAKER.email}.`],
     },
     {
       heading: "What Gafferboard is",
@@ -216,7 +247,7 @@ export const TERMS = {
     {
       heading: "Paid extras",
       body: [
-        "Gafferboard is free for one team. Some extras, such as the club plan, are paid once a season. The price and what it covers are shown before you pay. Payments are taken by Stripe, and we never see your card details.",
+        "Gafferboard is free for one team. Some extras, such as the club plan, are paid once a season. The price and what it covers are shown before you pay, and prices include VAT. Payments are taken by Stripe, and we never see your card details.",
         `Changed your mind? Email ${MAKER.email} within 14 days of paying and we refund you in full, no questions asked.`,
         "If we stop the service during a season you have paid for, we refund the part of the season that is left.",
         "None of this affects your rights under UK consumer law.",

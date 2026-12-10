@@ -3,7 +3,8 @@ import { FOOTER_SIGN_IN } from "@/constants/content/account";
 import { FAQ, PRIVATE_MORE, PRIVATE_ROWS, PROBLEM_SECTION } from "@/constants/content/landing";
 import { FORMAT_PAGES } from "@/constants/content/formats";
 import { GUIDES, GUIDE_PAGE } from "@/constants/content/guides";
-import { FOOTER_LINKS, MAKER } from "@/constants/content/pages";
+import { FOOTER_LINKS, FOUNDING_CLUB_OFFER, MAKER } from "@/constants/content/pages";
+import { FOUNDING_CLUB } from "@/constants/config";
 import { FORMATS } from "@/constants/football";
 import { ROUTES, formatPagePath, guidePath } from "@/constants/routes";
 import { SITE, SOCIAL } from "@/constants/site";
@@ -92,6 +93,13 @@ export function LandingFooter() {
     <footer className="landing-section">
       <div className="container has-pt-6">
         <ClubWaitlist />
+        <p className="text-md has-mt-3">
+          <span className="is-chalk has-font-semibold">{FOUNDING_CLUB_OFFER.prompt}</span>{" "}
+          <span className="is-dim">{FOUNDING_CLUB_OFFER.body(FOUNDING_CLUB.places)}</span>{" "}
+          <a href={FOUNDING_CLUB.payUrl} className="is-chalk has-font-semibold hit-area" rel="noopener">
+            {FOUNDING_CLUB_OFFER.cta}
+          </a>
+        </p>
       </div>
       <div className="container is-flex is-flex-wrap is-justify-between has-gap-3 has-py-6 text-sm is-dimmer">
         <span translate="no">{SITE.name}</span>

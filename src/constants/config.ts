@@ -377,3 +377,13 @@ export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[keyof typeof ANALYTICS_EV
 /** How a call-up, result or picture went out. */
 export const SENT_HOW = { whatsapp: "WhatsApp", copy: "Copied", shared: "Shared", downloaded: "Downloaded" } as const;
 export type SentHow = (typeof SENT_HOW)[keyof typeof SENT_HOW];
+
+/**
+ * The founding club offer: the club plan for the 2027-28 season at £99 including VAT, for the first 20 clubs.
+ * A Stripe payment link on Origin Social Ltd's live account, created 10 December 2026. Stripe closes it by
+ * itself after `places` payments, so the site never has to count.
+ */
+export const FOUNDING_CLUB = {
+  payUrl: "https://buy.stripe.com/5kQeVea6V2KCftO1c4eZ200",
+  places: 20,
+} as const;
