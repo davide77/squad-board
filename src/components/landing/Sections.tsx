@@ -90,7 +90,7 @@ export function EndSection() {
 
 export function LandingFooter() {
   return (
-    <footer className="landing-section">
+    <footer className="landing-section landing-footer">
       <div className="container has-pt-6">
         <ClubWaitlist />
         <p className="text-md has-mt-3">
@@ -101,55 +101,60 @@ export function LandingFooter() {
           </a>
         </p>
       </div>
-      <div className="container is-flex is-flex-wrap is-justify-between has-gap-3 has-py-6 text-sm is-dimmer">
-        <span translate="no">{SITE.name}</span>
-        <nav aria-label={FOOTER_LINKS.formats} className="is-flex is-flex-wrap has-gap-6">
-          {FORMAT_PAGES.map((f) => (
-            <Link key={f.slug} href={formatPagePath(f.slug)} className="hit-area">
-              {FORMATS[f.format].label}
+      <p className="landing-footer__word" aria-hidden="true" translate="no">
+        {SITE.name}
+      </p>
+      <div className="landing-footer__glass">
+        <div className="landing-footer__body container is-flex is-flex-wrap is-justify-between has-gap-3 has-pb-6 text-sm is-dimmer">
+          <span translate="no">{SITE.name}</span>
+          <nav aria-label={FOOTER_LINKS.formats} className="is-flex is-flex-wrap has-gap-6">
+            {FORMAT_PAGES.map((f) => (
+              <Link key={f.slug} href={formatPagePath(f.slug)} className="hit-area">
+                {FORMATS[f.format].label}
+              </Link>
+            ))}
+          </nav>
+          <nav aria-label={GUIDE_PAGE.footer} className="is-flex is-flex-wrap has-gap-6">
+            {GUIDES.map((g) => (
+              <Link key={g.slug} href={guidePath(g.slug)} className="hit-area">
+                {g.short}
+              </Link>
+            ))}
+          </nav>
+          <nav aria-label={FOOTER_LINKS.label} className="is-flex is-flex-wrap has-gap-6">
+            <Link href={ROUTES.account} className="hit-area">
+              {FOOTER_SIGN_IN}
             </Link>
-          ))}
-        </nav>
-        <nav aria-label={GUIDE_PAGE.footer} className="is-flex is-flex-wrap has-gap-6">
-          {GUIDES.map((g) => (
-            <Link key={g.slug} href={guidePath(g.slug)} className="hit-area">
-              {g.short}
+            <Link href={ROUTES.privacy} className="hit-area">
+              {FOOTER_LINKS.privacy}
             </Link>
-          ))}
-        </nav>
-        <nav aria-label={FOOTER_LINKS.label} className="is-flex is-flex-wrap has-gap-6">
-          <Link href={ROUTES.account} className="hit-area">
-            {FOOTER_SIGN_IN}
-          </Link>
-          <Link href={ROUTES.privacy} className="hit-area">
-            {FOOTER_LINKS.privacy}
-          </Link>
-          <Link href={ROUTES.terms} className="hit-area">
-            {FOOTER_LINKS.terms}
-          </Link>
-          <Link href={ROUTES.credits} className="hit-area">
-            {FOOTER_LINKS.credits}
-          </Link>
-          <a href={`mailto:${MAKER.email}`} className="hit-area">
-            {FOOTER_LINKS.contact}
-          </a>
-          <a
-            href={SOCIAL.instagram.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hit-area is-inline-flex is-align-center has-gap-2"
-          >
-            <InstagramIcon />
-            <span className="sr-only">{SOCIAL.instagram.label}</span>
-            <span translate="no">{SOCIAL.instagram.handle}</span>
-          </a>
-        </nav>
-        <p>
-          {FOOTER_LINKS.madeBy} {MAKER.name} {FOOTER_LINKS.at}{" "}
-          <a href={MAKER.url} className="hit-area is-dim has-font-semibold">
-            {MAKER.studio}
-          </a>
-        </p>
+            <Link href={ROUTES.terms} className="hit-area">
+              {FOOTER_LINKS.terms}
+            </Link>
+            <Link href={ROUTES.credits} className="hit-area">
+              {FOOTER_LINKS.credits}
+            </Link>
+            <a href={`mailto:${MAKER.email}`} className="hit-area">
+              {FOOTER_LINKS.contact}
+            </a>
+            <a
+              href={SOCIAL.instagram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hit-area is-inline-flex is-align-center has-gap-2"
+            >
+              <InstagramIcon />
+              <span className="sr-only">{SOCIAL.instagram.label}</span>
+              <span translate="no">{SOCIAL.instagram.handle}</span>
+            </a>
+          </nav>
+          <p>
+            {FOOTER_LINKS.madeBy} {MAKER.name} {FOOTER_LINKS.at}{" "}
+            <a href={MAKER.url} className="hit-area is-dim has-font-semibold">
+              {MAKER.studio}
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );

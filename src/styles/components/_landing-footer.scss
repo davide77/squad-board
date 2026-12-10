@@ -1,0 +1,142 @@
+@use '../abstracts' as *;
+
+// The site footer: a huge wordmark half behind a frosted panel, whose top edge is the halfway line.
+// The centre circle sits on that line round the middle of the word, with the centre spot in the
+// visor yellow of the logo's disc. As the footer scrolls in, the line draws out from the spot and
+// the word rises into place. Pure CSS: a browser without scroll-driven animations shows it settled.
+// Layout, spacing and type size of the links stay in the JSX.
+
+.landing-footer {
+  // The centre circle's diameter. The link row starts below its bottom half.
+  $circle: max(18cqi, #{spacer(11)});
+
+  container: landing-footer / inline-size;
+  // The word is as wide as the footer; nothing it does may widen the page.
+  overflow-x: clip;
+
+  // The word. Sized to the footer, so it fills the width on every screen without wrapping.
+  &__word {
+    display: block;
+    margin: 0;
+    padding-top: spacer(10);
+    font-family: $font-family-headline;
+    font-weight: font-weight(bold);
+    // About 5.6em wide in Saira Condensed caps: 17cqi leaves the panel's padding either side.
+    font-size: 17cqi;
+    line-height: line-height(display);
+    letter-spacing: tracking(display);
+    text-transform: uppercase;
+    text-align: center;
+    white-space: nowrap;
+    color: color(chalk);
+    user-select: none;
+  }
+
+  // The frosted panel. Pulled up over the bottom half of the word, so the blur covers that half.
+  &__glass {
+    position: relative;
+    // 0.42 of the word's 17cqi: the panel's edge crosses the word just below its middle.
+    margin-top: -7cqi;
+    background-color: tint(board, 72%);
+    // Softer on a phone, where the word is small enough for a strong blur to wipe it out.
+    backdrop-filter: blur(clamp(6px, 1cqi, 14px));
+
+    @media (prefers-reduced-transparency: reduce) {
+      background-color: color(board);
+      backdrop-filter: none;
+    }
+
+    // The halfway line, chalked across the top edge.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 2px;
+      background-color: tint(chalk, 55%);
+      transform-origin: center;
+    }
+
+    // The centre circle, straddling the line, with the centre spot in the middle.
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: $circle;
+      aspect-ratio: 1;
+      border: 2px solid tint(chalk, 55%);
+      border-radius: 50%;
+      background: radial-gradient(circle, color(visor) 0 spacer(1), transparent calc(#{spacer(1)} + 1px));
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+  }
+
+  // The link row starts clear of the circle's bottom half and paints above it.
+  &__body {
+    position: relative;
+    z-index: z(raised);
+    padding-top: calc(#{$circle} / 2 + #{spacer(6)});
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .landing-footer__word {
+      animation: landing-footer-rise linear both;
+      animation-timeline: view();
+      // Ends once the word is fully in view: the page stops before "cover" would finish.
+      animation-range: entry 0% entry 100%;
+    }
+
+    .landing-footer__glass::before {
+      animation: landing-footer-line linear both;
+      animation-timeline: --landing-footer-glass;
+      animation-range: entry 0% entry 80%;
+    }
+
+    .landing-footer__glass::after {
+      animation: landing-footer-circle linear both;
+      animation-timeline: --landing-footer-glass;
+      animation-range: entry 10% entry 90%;
+    }
+
+    .landing-footer__glass {
+      view-timeline: --landing-footer-glass block;
+    }
+  }
+}
+
+@keyframes landing-footer-rise {
+  from {
+    opacity: 0;
+    transform: translateY(45%);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes landing-footer-line {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes landing-footer-circle {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
