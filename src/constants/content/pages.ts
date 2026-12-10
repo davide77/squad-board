@@ -216,7 +216,10 @@ export const TERMS = {
     {
       heading: "Paid extras",
       body: [
-        "Gafferboard is free. If a paid season pass comes, its price and terms will be shown before anyone pays.",
+        "Gafferboard is free for one team. Some extras, such as the club plan, are paid once a season. The price and what it covers are shown before you pay. Payments are taken by Stripe, and we never see your card details.",
+        `Changed your mind? Email ${MAKER.email} within 14 days of paying and we refund you in full, no questions asked.`,
+        "If we stop the service during a season you have paid for, we refund the part of the season that is left.",
+        "None of this affects your rights under UK consumer law.",
       ],
     },
     {

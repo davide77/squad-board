@@ -30,7 +30,7 @@ export const PAGE_UPDATED = {
   guides: "2026-11-03",
   privacy: "2026-12-10",
   credits: "2026-11-03",
-  terms: "2026-11-03",
+  terms: "2026-12-10",
 } as const;
 
 /** The square logo search engines and AI answers show beside the name. */
