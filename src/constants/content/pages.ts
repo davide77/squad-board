@@ -151,7 +151,7 @@ export const PRIVACY = {
       heading: "Paying for the club plan",
       body: [
         "Payments are taken by Stripe, on Stripe's own page. When a club pays, Stripe collects the payer's name, email address, club name, billing address and card details. It passes us everything except the card details, which we never see.",
-        "We keep these records because the law says we must keep accounts and VAT records, for six years. We use the email address to set up your club and to book the call that comes with a founding place. It is never shared or sold.",
+        "We keep these records because the law says we must keep accounts and VAT records, for six years. We use the email address to set up your club plan and to tell you about it. It is never shared or sold.",
         "Stripe also uses payment details to prevent fraud, under its own privacy policy at stripe.com/privacy.",
       ],
     },
