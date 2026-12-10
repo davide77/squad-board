@@ -193,8 +193,8 @@ export const STORY: readonly StoryChapter[] = [
     tab: "The Gaffer",
     kicker: "The Gaffer",
     // Says what it is first. On a phone this is all a coach sees before deciding to scroll.
-    title: "Pick the team on the touchline.",
-    body: "A matchday board for grassroots coaches. Squad, shape, bench, subs and the message to the parents, on your phone. I tell you what's next.",
+    title: "Pick the team. Keep the minutes fair.",
+    body: "A free matchday board for grassroots coaches. Squad, shape, subs and the call-up to the parents, on your phone. I tell you what's next.",
     media: { webm: "/film/gafferboard-teaser.webm", mp4: "/film/gafferboard-teaser.mp4", poster: "/film/gafferboard-film-poster.webp" },
   },
   {
@@ -257,7 +257,7 @@ export const STORY: readonly StoryChapter[] = [
 
 export const STORY_UI = {
   /** The page's one h1, fixed while the chapters turn. The positioning line, then what it is in the words coaches search with. */
-  heading: "Pick the team on the touchline. Line-ups and team sheets for grassroots football.",
+  heading: "Pick the team. Keep the minutes fair. Line-ups and team sheets for grassroots football.",
   label: "How Gafferboard works",
   chapters: "Chapters",
   count: (n: number, total: number) => `${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
@@ -269,6 +269,28 @@ export const STORY_UI = {
   ageLine: (label: string, phase: Phase) =>
     phase === "development" ? `${label}. Everyone gets a go. I'll keep an eye on minutes.` : `${label}. Results count now. So do your decisions.`,
 } as const;
+
+/**
+ * Between the story and the demo: the week a coach has before the board, in their terms. Written in the
+ * second person, never as quotes, because no coach said these words to us.
+ */
+export const PROBLEM_SECTION = {
+  heading: "Saturday starts on Thursday night.",
+  rows: [
+    {
+      title: "Chasing who's available",
+      body: "In the WhatsApp group until Friday night. Then someone drops out at nine on Saturday.",
+    },
+    {
+      title: "The team lives in your head",
+      body: "The magnets blow over, the notes app is three weeks old, and your assistant has no idea.",
+    },
+    {
+      title: "Someone got ten minutes. Again.",
+      body: "You find out on the drive home. A parent noticed first.",
+    },
+  ],
+} as const satisfies { readonly heading: string; readonly rows: readonly { readonly title: string; readonly body: string }[] };
 
 export const TRY_SECTION = {
   kicker: "Your turn",

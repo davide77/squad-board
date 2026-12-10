@@ -43,7 +43,7 @@ export const OG_IMAGE = {
   width: 1200,
   height: 630,
   alt: "Gafferboard - line-ups and team sheets for grassroots football",
-  headline: "Pick the team on the touchline.",
+  headline: "Pick the team. Keep the minutes fair.",
   sub: "Squad, call-ups, shape, bench and subs. One screen, on your phone.",
   domain: "gafferboard.com",
   /** Where the headline font is fetched from at build time. The css2 API serves TTF to a plain user agent. */

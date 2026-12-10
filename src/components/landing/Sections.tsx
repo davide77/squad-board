@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FOOTER_SIGN_IN } from "@/constants/content/account";
-import { FAQ, PRIVATE_MORE, PRIVATE_ROWS } from "@/constants/content/landing";
+import { FAQ, PRIVATE_MORE, PRIVATE_ROWS, PROBLEM_SECTION } from "@/constants/content/landing";
 import { FORMAT_PAGES } from "@/constants/content/formats";
 import { GUIDES, GUIDE_PAGE } from "@/constants/content/guides";
 import { FOOTER_LINKS, MAKER } from "@/constants/content/pages";
@@ -10,6 +10,25 @@ import { SITE, SOCIAL } from "@/constants/site";
 import { InstagramIcon } from "../InstagramIcon";
 import { ClubWaitlist } from "./ClubWaitlist";
 import { VoiceCta, VoiceText } from "./VoiceText";
+
+/** The week before the board, between the story and the demo, so a coach has a reason to scroll on. */
+export function ProblemSection() {
+  return (
+    <section id="week" className="landing-section">
+      <div className="container landing-split is-grid has-gap-8 landing-section__pad">
+        <h2 className="landing-display landing-display--section">{PROBLEM_SECTION.heading}</h2>
+        <ul className="landing-rows is-flex is-flex-column">
+          {PROBLEM_SECTION.rows.map((r) => (
+            <li key={r.title} className="is-flex is-flex-column has-gap-1 has-py-4">
+              <span className="has-font-semibold text-lg">{r.title}</span>
+              <span className="text-md is-dim">{r.body}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
 
 export function PrivateSection() {
   return (

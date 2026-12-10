@@ -3,7 +3,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { HeroCarousel } from "@/components/landing/HeroCarousel";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { LandingProvider } from "@/components/landing/LandingProvider";
-import { EndSection, FaqSection, LandingFooter, PrivateSection } from "@/components/landing/Sections";
+import { EndSection, FaqSection, LandingFooter, PrivateSection, ProblemSection } from "@/components/landing/Sections";
 import { SheetSection } from "@/components/landing/SheetSection";
 import { TrySection } from "@/components/landing/TrySection";
 import { LANDING_META } from "@/constants/content/landing";
@@ -24,6 +24,7 @@ export default function Home() {
       <LandingHeader />
       <main id="main">
         <HeroCarousel />
+        <ProblemSection />
         <TrySection />
         <SheetSection />
         <PrivateSection />
