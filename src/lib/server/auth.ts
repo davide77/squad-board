@@ -74,6 +74,12 @@ function signedOutKey(email: string, key: string): string {
   return AUTH_CONFIG.signedOutKey + createHmac("sha256", key).update(email).digest("base64url");
 }
 
+/** A keyed hash of an address, for store keys that must never hold the address itself. Null without a secret. */
+export function addressKey(prefix: string, email: string): string | null {
+  const key = secret();
+  return key ? prefix + createHmac("sha256", key).update(email).digest("base64url") : null;
+}
+
 export const makeLinkToken = (email: string, now: number) => make("link", email, LINK_MS, now, randomUUID());
 
 export type LinkCheck = { readonly ok: true; readonly email: string } | { readonly ok: false; readonly reason: "expired" | "invalid" };

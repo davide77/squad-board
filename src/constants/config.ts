@@ -215,6 +215,39 @@ export const AUTH_CONFIG = {
   trapField: "website",
 } as const;
 
+/**
+ * Sync between a coach's own devices. The board is locked on the device with a key the server never
+ * sees, and only the locked copy is stored, under a keyed hash of the signed-in address. A new device
+ * gets the key from a link or QR code made on a device that has it, after the #, which never reaches us.
+ */
+export const SYNC_CONFIG = {
+  /** This device's key and how far it has synced. Never sent anywhere. */
+  localKey: "gafferboard:sync",
+  /** The board this device had before a newer one from another device replaced it. Kept here only. */
+  previousKey: "gafferboard:sync:previous",
+  /** The route handler that keeps the locked copy. */
+  endpoint: "/api/sync",
+  /** Store key for an address's locked board, followed by a keyed hash of the address. */
+  storeKey: "gb:sync:",
+  /** A locked board left untouched this long is dropped. Refreshed on every save. About 13 months. */
+  storeTtlS: 400 * 86_400,
+  /** Wait after the board saves on this device before sending the locked copy. */
+  pushDebounceMs: 2_000,
+  /** While the board is open and in view, look for a newer copy this often. */
+  pollMs: 60_000,
+  /** A locked board longer than this is refused. Well above a full squad with a badge. */
+  maxBlobChars: 800_000,
+  /** Where the key sits in the pairing link's #. */
+  keyParam: "k",
+  /** AES-GCM with a 256-bit key and a 96-bit nonce, as Web Crypto names them. */
+  keyBytes: 32,
+  ivBytes: 12,
+  /** The board is squeezed before it is locked: the same compression the squad link uses. */
+  compression: "gzip",
+  /** How many characters of the key's fingerprint the server keeps, to tell keys apart. */
+  keyIdChars: 16,
+} as const;
+
 /** Screens laid out as a phone: below the md breakpoint (900px, see _breakpoints.scss). Change both together. */
 export const PHONE_QUERY = "(max-width: 899.98px)";
 

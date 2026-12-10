@@ -4,6 +4,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useReducer, useRef
 import { BOARD_CONFIG, STORAGE_KEY } from "@/constants/config";
 import { boardReducer, initBoard, initSandbox, type Action, type StampedAction } from "@/lib/board/reducer";
 import { keepStored, readStoredRaw, readSynced, writeStored } from "@/lib/board/storage";
+import { useBoardSync } from "./useBoardSync";
 import type { BoardData, BoardState } from "@/lib/board/types";
 
 interface BoardContextValue {
@@ -67,6 +68,17 @@ export function BoardProvider({ children, sandbox }: BoardProviderProps) {
     [],
   );
 
+  // A newer board from the coach's other device is taken the way a change from another tab is:
+  // stored here, then adopted, with anything done on this screen since played on top.
+  const takeSynced = useCallback(
+    (json: string) => {
+      const written = writeStored(readSynced(json, Date.now()));
+      if (written) adopt(written);
+    },
+    [adopt],
+  );
+  const syncSaved = useBoardSync(inMemory, takeSynced);
+
   // Writes to localStorage a moment after the last change, unless another tab saved first.
   const { data } = state;
   useEffect(() => {
@@ -79,9 +91,10 @@ export function BoardProvider({ children, sandbox }: BoardProviderProps) {
       seen.current = written;
       pending.current = [];
       savedUi.current = latest.current.ui;
+      syncSaved();
     }, BOARD_CONFIG.saveDebounceMs);
     return () => clearTimeout(timer);
-  }, [data, act, adopt, inMemory]);
+  }, [data, act, adopt, inMemory, syncSaved]);
 
   // Another tab saved or cleared the board.
   useEffect(() => {

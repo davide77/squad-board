@@ -62,11 +62,11 @@ const EVENTS_COUNTED =
 export const PRIVACY = {
   title: "Privacy and safety",
   description:
-    "How Gafferboard looks after your squad: it stays in the browser on your device and is never sent to us. No adverts, and an account only if you want one.",
+    "How Gafferboard looks after your squad: it stays in the browser on your device, and sync locks it before it leaves. No adverts, and an account only if you want one.",
   /** Takes the date from PAGE_UPDATED.privacy in seo.ts, so the page and the sitemap agree. */
   updated: (date: string) => `Last updated ${date}`,
   intro:
-    "Gafferboard keeps no database of squads. Your squad lives in the browser on your device, and nothing about your players is sent to us. Signing in is optional, and only tells us your email address.",
+    "Gafferboard keeps no database of squads. Your squad lives in the browser on your device, and nothing about your players reaches us in a form we can read. Signing in is optional, and only tells us your email address. If you turn on sync, a locked copy of the board is kept so your devices can share it, and only your devices hold the key.",
   sections: [
     {
       heading: "What is stored, and where",
@@ -80,7 +80,7 @@ export const PRIVACY = {
       heading: "What we do not collect",
       body: [
         "You do not need an account. No email address, unless you choose to sign in, join the club waitlist or become a founding coach. No advertising and no trackers that follow you to other sites. The only cookie is the one that keeps you signed in, and only if you sign in. The fonts are served from gafferboard.com, so the page does not call out to anyone else.",
-        "Like any website, our host, Vercel, sees what every browser sends when a page loads, such as your IP address, and keeps it briefly in its logs for security. What is on your board is never part of that.",
+        "Like any website, our host, Vercel, sees what every browser sends when a page loads, such as your IP address, and keeps it briefly in its logs for security. What is on your board is never part of that, and with sync on it travels locked.",
       ],
     },
     {
@@ -99,7 +99,16 @@ export const PRIVACY = {
         "Signing in is optional. You give your email address and we email you a link through Brevo, the service we send email with. The link works for 15 minutes.",
         "Tap it, press Sign in, and this browser keeps one cookie that says which email address is signed in, for up to six months. It is needed to keep you signed in, so it needs no banner. It holds nothing else, and it is signed so it cannot be changed.",
         "We keep no account database. So that each link works only once, and signing out really signs you out, we keep two small notes with Upstash, the service we store them with: that a link was used, for 15 minutes, and when you last signed out, for six months. Neither holds your email address, only a scrambled code made from it.",
-        "Your squad is not sent anywhere when you sign in: it stays on this device. Sign out on the account page and the cookie is deleted, and you are signed out on every device that used your address.",
+        "Signing in on its own sends nothing from your board: it stays on this device. Sign out on the account page and the cookie is deleted, and you are signed out on every device that used your address.",
+      ],
+    },
+    {
+      heading: "Sync between your devices",
+      body: [
+        "Sync is off until you turn it on, on the account page, and it needs you to be signed in.",
+        "When it is on, the board is locked on your device before it is sent, with AES-256 encryption and a key made on your device. The key never comes to us. It moves to another of your devices only in the link or QR code you make on the account page, in the part after the #, which browsers never send to a website. That link carries the key, so send it only to yourself.",
+        "We keep the locked copy with Upstash, under a scrambled code made from your email address, with a short fingerprint of the key so your devices know they have the right one. We cannot read the board, and neither can Upstash. A locked copy nobody has saved for about 13 months is deleted.",
+        "Turn off sync on the account page and the locked copy is deleted from our server straight away. Each device keeps the board it has.",
       ],
     },
     {
@@ -134,7 +143,7 @@ export const PRIVACY = {
       heading: "Who looks after your data",
       body: [
         `Gafferboard is made and run by ${MAKER.name}, who decides what is kept and why. That makes ${MAKER.name} responsible for the email addresses held for sign-in, the club waitlist and founding coaches.`,
-        "Nothing on your board is held by us, so there is nothing of it to hand over or delete on our side.",
+        "Nothing on your board is held by us in a form we can read. If you use sync, the locked copy is deleted when you turn sync off, or get in touch and we delete it.",
       ],
     },
     {

@@ -8,6 +8,8 @@ export const ROUTES = {
   account: "/account",
   /** Where the sign-in email's link lands. A route handler, not a page. */
   signInLink: "/account/link",
+  /** Where a pairing link lands: takes the sync key from the # and opens the board. */
+  syncPair: "/account/pair",
 } as const;
 
 /** The board, opened on a format: /board?format=7v7. */

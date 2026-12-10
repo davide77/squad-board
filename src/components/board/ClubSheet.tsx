@@ -1,13 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useId, useState, type CSSProperties } from "react";
 import { KIT_COLOURS } from "@/constants/brand";
-import { MORE_TEAMS } from "@/constants/content/account";
+import { MORE_TEAMS, SYNC } from "@/constants/content/account";
+import { ROUTES } from "@/constants/routes";
 import { CLUB, CONFIRM, KIT } from "@/constants/content/board";
 import { GAFFER } from "@/constants/content/gaffer";
 import { VOICES, type VoiceKey } from "@/constants/content/landing";
 import { AGE_GROUPS, FORMAT_KEYS, FORMATS, type AgeKey, type FormatKey } from "@/constants/football";
 import { exportSquadFile } from "@/lib/board/files";
+import { readSyncLocal } from "@/lib/board/sync";
 import { clearStored, emptyData } from "@/lib/board/storage";
 import type { KitSide } from "@/lib/board/types";
 import { writeVoicePref } from "@/lib/voice";
@@ -22,12 +25,14 @@ import { SendSquad } from "./SendSquad";
 import { ControlRow } from "./Panel";
 import { SideSheet } from "./SideSheet";
 
-/** What is set once a season: age group, gaffer, colours, kits, badge, more teams and the backup. */
+/** What is set once a season: age group, gaffer, colours, kits, badge, more teams, sync and the backup. */
 function ClubSettings() {
   const { state, act, sandbox } = useBoard();
   const { data } = state;
   const ageId = useId();
   const formatId = useId();
+  // The board only renders in the browser, so this device's sync key can be read once here.
+  const [syncOn] = useState(() => readSyncLocal() !== null);
 
   function exportFile() {
     exportSquadFile(data, Date.now());
@@ -141,6 +146,14 @@ function ClubSettings() {
             </Button>
           </ControlRow>
           <SendSquad />
+          <ControlRow label={SYNC.board.label}>
+            <Link
+              href={ROUTES.account}
+              className="button button--default is-inline-flex is-align-center is-justify-center has-font-body has-font-medium leading-snug has-py-1 has-px-2 text-sm has-radius-sm"
+            >
+              {syncOn ? SYNC.board.on : SYNC.board.off}
+            </Link>
+          </ControlRow>
           <ControlRow label={CLUB.backupLabel}>
             <Button size="tiny" onClick={exportFile}>
               {CLUB.export}

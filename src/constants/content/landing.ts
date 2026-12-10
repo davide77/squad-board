@@ -367,7 +367,7 @@ export const FAQ = {
     },
     {
       q: "Where is my data kept?",
-      a: "In the browser on your own phone or laptop, and nowhere else. Nothing about your players is sent to us. To move the board to another device, export a squad file and open it there.",
+      a: "In the browser on your own phone or laptop. Nothing about your players is sent to us unless you sign in and turn on sync, and then it is locked on your device first, with a key only your devices have. Sync keeps the board the same on your phone and laptop. Without it, export a squad file to move the board.",
     },
     {
       q: "Which formats does it support?",
@@ -395,11 +395,11 @@ export const FAQ = {
 export const PRIVATE_ROWS: readonly { readonly title: string; readonly body: string }[] = [
   {
     title: "Stays on your device",
-    body: "The board is saved in the browser on your phone. You don't need an account, and your squad is never sent to us.",
+    body: "The board is saved in the browser on your phone. You don't need an account. Turn on sync and it is locked before it leaves, with a key only your devices have.",
   },
   {
-    title: "Move it with a file",
-    body: "Export a squad file to move the board to another phone or laptop, or to keep a copy.",
+    title: "On your phone and laptop",
+    body: "Sign in and turn on sync, and the board follows you. Or export a squad file to move it, or to keep a copy.",
   },
   {
     title: "Delete means deleted",

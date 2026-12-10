@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SignInForm } from "@/components/account/SignInForm";
 import { SignOutButton } from "@/components/account/SignOutButton";
+import { SyncPanel } from "@/components/account/SyncPanel";
 import { PageShell } from "@/components/landing/PageShell";
 import { AUTH_CONFIG } from "@/constants/config";
 import { ACCOUNT } from "@/constants/content/account";
@@ -59,6 +60,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
           <SignOutButton />
         </div>
         <p className="text-sm is-dim has-mt-3">{copy.signOutNote}</p>
+        <SyncPanel />
       </PageShell>
     );
   }
