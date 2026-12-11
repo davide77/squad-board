@@ -121,17 +121,15 @@ export async function readPlanCode(code: string): Promise<IncomingPlan | null> {
 }
 
 /**
- * The plan as a message for WhatsApp or a paste: who it is from, the plan in bold with its shape and
- * format, the coach's note, and the link that opens it. No players.
+ * The line that goes under the plan picture in WhatsApp: the plan in bold with its shape and format, then
+ * who made it and where. The note is on the picture already. No players.
  */
-export function planMessage(d: BoardData, plan: NamedLineup, note: string, link: string): string {
+export function planCaption(d: BoardData, plan: NamedLineup): string {
   const team = d.team.trim();
-  const lines = [
-    team ? SHARE_PLAN.messageFrom(team) : "",
+  return [
     `*${plan.name.trim() || plan.formation}*${SHEET.pictureJoin}${plan.formation}${SHEET.pictureJoin}${FORMATS[d.format].label}`,
-    note.trim(),
     "",
-    `${SHARE_PLAN.messageOpen} ${link}`,
-  ];
-  return lines.filter((l, i) => l || (i === 3 && lines.slice(0, 3).some(Boolean))).join("\n");
+    team ? SHARE_PLAN.captionBy(team) : SHARE_PLAN.captionPlain,
+    SHARE_PLAN.captionSite,
+  ].join("\n");
 }

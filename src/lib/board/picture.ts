@@ -405,11 +405,11 @@ export async function planPicture(d: BoardData, { plan, labels, note }: PlanPict
 export type ShareResult = "shared" | "cancelled" | "downloaded";
 
 /** Hands the picture to the phone's share sheet, or downloads it where files cannot be shared. */
-export async function sharePicture(blob: Blob, fileName: string, title: string): Promise<ShareResult> {
+export async function sharePicture(blob: Blob, fileName: string, title: string, text?: string): Promise<ShareResult> {
   const file = new File([blob], fileName, { type: PICTURE_CONFIG.type });
   if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title });
+      await navigator.share(text ? { files: [file], title, text } : { files: [file], title });
       return "shared";
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return "cancelled";

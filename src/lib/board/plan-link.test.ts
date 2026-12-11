@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CUSTOM_FORMATION } from "@/constants/football";
 import { toBase64Url } from "./handoff";
-import { boardWithPlan, planLink, planMessage, readPlanCode, readPlanParam } from "./plan-link";
+import { boardWithPlan, planCaption, planLink, readPlanCode, readPlanParam } from "./plan-link";
 import { emptyData } from "./storage";
 import type { BoardData, NamedLineup } from "./types";
 
@@ -108,22 +108,20 @@ describe("plan links", () => {
   });
 });
 
-describe("plan messages", () => {
-  const LINK = "https://gafferboard.com/board#plan=abc";
-
-  it("says who it is from, the plan, the note and the link", () => {
-    expect(planMessage(board(), plan(), " Press high. ", LINK)).toBe(
-      ["A plan from Ayat U10", "*Plan A* · 3-2-3 · 9-a-side", "Press high.", "", `Open it on Gafferboard: ${LINK}`].join("\n"),
+describe("plan captions", () => {
+  it("names the plan, its shape and format, and who made it", () => {
+    expect(planCaption(board(), plan())).toBe(
+      ["*Plan A* · 3-2-3 · 9-a-side", "", "Made with Gafferboard by Ayat U10", "gafferboard.com"].join("\n"),
     );
   });
 
-  it("leaves out what the coach left empty", () => {
-    expect(planMessage({ ...board(), team: "" }, plan({ name: "" }), "", LINK)).toBe(
-      ["*3-2-3* · 3-2-3 · 9-a-side", "", `Open it on Gafferboard: ${LINK}`].join("\n"),
+  it("falls back to the shape and plain words when names are empty", () => {
+    expect(planCaption({ ...board(), team: "" }, plan({ name: "" }))).toBe(
+      ["*3-2-3* · 3-2-3 · 9-a-side", "", "Made with Gafferboard", "gafferboard.com"].join("\n"),
     );
   });
 
   it("never names a player", () => {
-    expect(planMessage(board(), plan(), "", LINK)).not.toContain("Luca");
+    expect(planCaption(board(), plan())).not.toContain("Luca");
   });
 });

@@ -1,20 +1,17 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { ANALYTICS_EVENTS, MESSAGE_CONFIG, PLAN_LINK_CONFIG, SENT_HOW } from "@/constants/config";
+import { ANALYTICS_EVENTS, PLAN_LINK_CONFIG, SENT_HOW } from "@/constants/config";
 import { CLUB, PLAN_LABELS, SAVED, SHARE_PLAN, SHEET, type PlanLabels } from "@/constants/content/board";
 import { GAFFER } from "@/constants/content/gaffer";
 import { trackSend } from "@/lib/analytics";
 import { copyText } from "@/lib/clipboard";
-import { canHandOff } from "@/lib/board/handoff";
 import { teamSlug } from "@/lib/board/names";
 import { planPicture, sharePicture } from "@/lib/board/picture";
-import { sendPlanBadge } from "@/lib/board/plan-badge";
-import { planLink, planMessage } from "@/lib/board/plan-link";
+import { planCaption } from "@/lib/board/plan-link";
 import { captureLineup } from "@/lib/board/queries";
 import type { BoardData, NamedLineup } from "@/lib/board/types";
 import { Button } from "../Button";
-import { Icon } from "../Icon";
 import { useBoard } from "./BoardProvider";
 import { SideSheet } from "./SideSheet";
 
@@ -66,25 +63,22 @@ interface Choices {
   readonly note: string;
 }
 
-/** The plan picture as an image the sheet can show. Nothing is drawn while the sheet is shut. */
-function usePreview(d: BoardData, c: Choices | null): string | null {
-  return useSettled(
-    c ? `${c.which}|${c.labels}|${c.note}|${d.updatedAt}` : "",
-    c ? () => planPicture(d, c).then((blob) => URL.createObjectURL(blob)) : null,
-    (url) => URL.revokeObjectURL(url),
-  );
+/** The plan picture, drawn: the file to send and an address the sheet can show it at. */
+interface Picture {
+  readonly blob: Blob;
+  readonly url: string;
 }
 
 /**
- * The plan link, ready before the coach taps, so WhatsApp opens straight from the tap. With a badge on
- * the board, a copy goes to the server first so the preview can show it; the link waits for that.
+ * The plan picture, drawn ahead of the tap so the share sheet opens straight away, as a phone only lets
+ * a page share right after a tap. Nothing is drawn while the sheet is shut.
  */
-function useLink(d: BoardData, c: Choices | null): string | null {
-  const sending = Boolean(c && d.badge && canHandOff());
-  const sent = useSettled(sending ? d.badge : "", sending ? () => sendPlanBadge(d.badge) : null);
-  const badge = d.badge ? sent : "";
-  const make = c && canHandOff() && badge !== null ? () => planLink(d, c.plan, c.note, window.location.origin, badge) : null;
-  return useSettled(c && badge !== null ? `${c.which}|${c.note}|${d.updatedAt}|${badge}` : "", make);
+function usePicture(d: BoardData, c: Choices | null): Picture | null {
+  return useSettled(
+    c ? `${c.which}|${c.labels}|${c.note}|${d.updatedAt}` : "",
+    c ? () => planPicture(d, c).then((blob) => ({ blob, url: URL.createObjectURL(blob) })) : null,
+    (p) => URL.revokeObjectURL(p.url),
+  );
 }
 
 /** The preview, what goes on the markers and the note. */
@@ -150,78 +144,59 @@ function Fields({ choices, preview, onLabels, onNote }: {
 }
 
 /**
- * Send on WhatsApp and Copy, as on the call-up: the plan as a message with its link. The picture goes
- * through the phone's share sheet below them, since a link into WhatsApp can carry text only.
+ * Send on WhatsApp hands the plan picture to the phone's share sheet with a short line under it; on a
+ * laptop it downloads the picture. Copy has the same line, for when WhatsApp leaves it off.
  */
-function SendButtons({ choices, link }: { readonly choices: Choices; readonly link: string | null }) {
+function SendButtons({ choices, picture }: { readonly choices: Choices; readonly picture: Picture | null }) {
   const { state, act } = useBoard();
   const { data } = state;
   const say = GAFFER[data.voice];
-  const [making, setMaking] = useState(false);
-  const message = link ? planMessage(data, choices.plan, choices.note, link) : null;
+  const caption = planCaption(data, choices.plan);
 
   async function copy() {
-    if (!message) return;
-    const ok = await copyText(message);
-    if (ok) trackSend(ANALYTICS_EVENTS.planLinkShared, data, SENT_HOW.copy);
+    const ok = await copyText(caption);
     act({ type: "notify", text: ok ? say.copied : say.copyFailed });
   }
 
-  async function sharePic() {
-    setMaking(true);
+  async function send() {
+    if (!picture) return;
+    // The line goes to the clipboard as well, since some phones drop the text that comes with a picture.
+    // Not waited for: the share sheet has to open while the tap still counts.
+    void copyText(caption);
     try {
-      const blob = await planPicture(data, choices);
       const file = teamSlug(`${data.team} ${choices.plan.name}`, CLUB.fileFallback) + SHARE_PLAN.fileSuffix;
-      const result = await sharePicture(blob, file, choices.plan.name || SHEET.fallbackTitle);
-      if (result !== "cancelled") {
-        trackSend(ANALYTICS_EVENTS.planShared, data, result === "downloaded" ? SENT_HOW.downloaded : SENT_HOW.shared);
-      }
+      const result = await sharePicture(picture.blob, file, choices.plan.name || SHEET.fallbackTitle, caption);
+      if (result === "cancelled") return;
+      trackSend(ANALYTICS_EVENTS.planShared, data, result === "downloaded" ? SENT_HOW.downloaded : SENT_HOW.shared);
       if (result === "downloaded") act({ type: "notify", text: say.planPictureSaved });
     } catch {
       act({ type: "notify", text: say.pictureFailed });
-    } finally {
-      setMaking(false);
     }
   }
 
   return (
     <div className="is-flex is-flex-column has-gap-2">
-      {canHandOff() ? (
-        <>
-          <div className="is-flex has-gap-2">
-            {message ? (
-              <a
-                href={MESSAGE_CONFIG.whatsappUrl + encodeURIComponent(message)}
-                target="_blank"
-                rel="noopener"
-                onClick={() => trackSend(ANALYTICS_EVENTS.planLinkShared, data, SENT_HOW.whatsapp)}
-                className="button button--primary is-flex is-flex-1 is-align-center is-justify-center has-gap-2 has-py-3 text-md has-radius-field has-font-bold"
-              >
-                <Icon name="send" size="button" />
-                {SHARE_PLAN.whatsapp}
-              </a>
-            ) : (
-              <Button variant="primary" className="is-flex-1 has-py-3 text-md" disabled aria-busy>
-                {SHARE_PLAN.makingLink}
-              </Button>
-            )}
-            <Button className="has-py-3 has-px-5" icon="copy" disabled={!message} onClick={copy}>
-              {SHARE_PLAN.copy}
-            </Button>
-          </div>
-          <p className="text-sm is-dim">{SHARE_PLAN.linkHint}</p>
-        </>
-      ) : (
-        <p className="text-sm is-dim">{SHARE_PLAN.unsupported}</p>
-      )}
-      <Button icon="exportFile" className="has-py-3" onClick={sharePic} disabled={making} aria-busy={making}>
-        {SHARE_PLAN.share}
-      </Button>
+      <div className="is-flex has-gap-2">
+        <Button
+          variant="primary"
+          icon="send"
+          className="is-flex-1 has-py-3 text-md"
+          onClick={send}
+          disabled={!picture}
+          aria-busy={!picture}
+        >
+          {picture ? SHARE_PLAN.whatsapp : SHARE_PLAN.making}
+        </Button>
+        <Button className="has-py-3 has-px-5" icon="copy" onClick={copy}>
+          {SHARE_PLAN.copy}
+        </Button>
+      </div>
+      <p className="text-sm is-dim">{SHARE_PLAN.captionHint}</p>
     </div>
   );
 }
 
-/** Send to a coach: a plan as a WhatsApp message with its link, or as a picture. For a coach, never the parents. */
+/** Send to a coach: a plan as a picture with a short line under it. For a coach, never the parents. */
 export function SharePlanSheet() {
   const { state, act } = useBoard();
   const { data } = state;
@@ -238,8 +213,7 @@ export function SharePlanSheet() {
   }
 
   const choices: Choices | null = plan && which !== null ? { which, plan, labels, note } : null;
-  const preview = usePreview(data, choices);
-  const link = useLink(data, choices);
+  const picture = usePicture(data, choices);
 
   return (
     <SideSheet
@@ -248,9 +222,9 @@ export function SharePlanSheet() {
       title={SHARE_PLAN.heading}
       hint={plan ? SHARE_PLAN.hint(plan.name) : undefined}
       closeLabel={SHARE_PLAN.close}
-      foot={choices && <SendButtons choices={choices} link={link} />}
+      foot={choices && <SendButtons choices={choices} picture={picture} />}
     >
-      {choices && <Fields choices={choices} preview={preview} onLabels={setLabels} onNote={setNote} />}
+      {choices && <Fields choices={choices} preview={picture?.url ?? null} onLabels={setLabels} onNote={setNote} />}
     </SideSheet>
   );
 }

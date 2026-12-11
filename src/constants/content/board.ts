@@ -427,15 +427,13 @@ export const SHARE_PLAN = {
   notePlaceholder: "e.g. Press high. Full-backs stay home.",
   previewAlt: "The plan picture, as the other coach will see it.",
   making: "Drawing the picture",
-  share: "Share the picture",
   whatsapp: "Send on WhatsApp",
   copy: "Copy",
-  linkHint: "Comes with a link to the plan. No players go with it.",
-  /** The WhatsApp message: the plan in bold, the shape and format, the note, then the link. */
-  messageFrom: (team: string) => `A plan from ${team}`,
-  messageOpen: "Open it on Gafferboard:",
-  unsupported: "This browser can't make the link. Send the picture instead.",
-  makingLink: "Making the link",
+  captionHint: "The picture goes with a short line under it. Copy has the same line, in case WhatsApp leaves it off.",
+  /** The line under the picture: the plan in bold with its shape and format, then who made it. */
+  captionBy: (team: string) => `Made with Gafferboard by ${team}`,
+  captionPlain: "Made with Gafferboard",
+  captionSite: "gafferboard.com",
   /** The picture's file name ends with this. */
   fileSuffix: "-plan.png",
 } as const;

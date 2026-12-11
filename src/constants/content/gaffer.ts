@@ -88,7 +88,7 @@ export interface GafferLines {
   /** A plan from another coach, added to Line-ups, or turned away because it is for another format. */
   readonly planAdded: (name: string) => string;
   readonly planWrongFormat: (format: string) => string;
-  /** The plan picture downloaded on a laptop, where it cannot go to a share sheet. */
+  /** The plan picture downloaded on a laptop, where it cannot go to a share sheet. The caption is copied too. */
   readonly planPictureSaved: string;
 
   // Fair time, under 11s and younger, once the clock has started
@@ -178,7 +178,7 @@ export const GAFFER: Readonly<Record<VoiceKey, GafferLines>> = {
     badgeWrongTeam: (team) => `That badge is for ${team}. Open their board first.`,
     planAdded: (name) => `${name} is in Line-ups.`,
     planWrongFormat: (format) => `That plan's for ${format}. Not this board.`,
-    planPictureSaved: "Picture saved. Send it to the coach.",
+    planPictureSaved: "Picture saved, line copied. Send both to the coach.",
 
     waiting: (first, more) => (more ? `${first} and ${more} more haven't been on.` : `${first} hasn't been on yet.`),
     everyonePlayed: "Everyone's played. Good.",
@@ -258,7 +258,7 @@ export const GAFFER: Readonly<Record<VoiceKey, GafferLines>> = {
     badgeWrongTeam: (team) => `That badge belongs to ${team}. Open that team's board, then scan it again.`,
     planAdded: (name) => `${name} is in your Line-ups. Load it and put your players in.`,
     planWrongFormat: (format) => `That plan was made for ${format}, so it won't fit this board. Worth a look all the same.`,
-    planPictureSaved: "Plan picture downloaded. Ready for the other coach.",
+    planPictureSaved: "Plan picture downloaded and the line under it copied. Ready for the other coach.",
 
     waiting: (first, more) =>
       more ? `${first} and ${more} more are still waiting for a go.` : `${first}'s still waiting for a go.`,
