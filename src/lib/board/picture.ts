@@ -20,9 +20,8 @@ const L = {
   shapeSize: 44,
   pitchTop: 212,
   pitchHeight: 800,
-  /** The plan picture has no bench, so its pitch runs longer: shorter when the coach's note sits under it. */
+  /** The room the 1080x1350 picture leaves for the plan's pitch. A 3:4 pitch, as on the board, needs more, so the picture grows. */
   planPitch: 1000,
-  planPitchWithNote: 860,
   notePad: 24,
   noteRadius: 14,
   pitchRadius: 24,
@@ -362,8 +361,8 @@ export interface PlanPictureOptions {
 
 /**
  * A plan for another coach: the shape with each player's number and name on their marker, the coach's
- * note under it, then the subs. An empty position shows its role. The pitch gives up height for the note
- * and the subs, so everything sits above the footer.
+ * note under it, then the subs. An empty position shows its role. The pitch is 3:4, as on the board, and
+ * the picture grows downwards to fit the note and the subs above the footer.
  */
 export async function planPicture(d: BoardData, { plan, note }: PlanPictureOptions): Promise<Blob> {
   const paint = await prepare(d);
@@ -371,18 +370,26 @@ export async function planPicture(d: BoardData, { plan, note }: PlanPictureOptio
   const inner = PICTURE_CONFIG.width - L.pad * 2;
   const sub = [d.team.trim(), FORMATS[d.format].label].filter(Boolean).join(SHEET.pictureJoin);
 
-  // The subs go under the pitch and the note, and the picture grows to make room, so the pitch keeps its size.
+  // The pitch keeps the board's 3:4, and the picture grows to fit it, the note and the subs.
+  const ph = Math.round((inner * BOX.h) / BOX.w);
+  const text = note.trim();
   ctx.font = `500 ${L.listSize}px ${body}`;
+  const noteLines = text ? wrapWords(ctx, text, inner - L.notePad * 2, PICTURE_CONFIG.noteLines) : [];
+  const noteH = noteLines.length ? L.notePad * 2 + L.labelSize + noteLines.length * L.listLeading : 0;
   const subs = plan.bench
     .map((id) => byId(d, id))
     .filter((p) => p !== null)
     .map((p) => `${p.num ? `${p.num} ` : ""}${shirtName(p, d.nameStyle, d.players)}`);
   const subLines = wrap(ctx, subs, inner, PICTURE_CONFIG.benchLines);
-  grow(paint, subLines.length ? L.blockGap * 2 + L.labelSize + subLines.length * L.listLeading : 0);
+  grow(
+    paint,
+    ph - L.planPitch +
+      (noteH ? L.blockGap + noteH : 0) +
+      (subLines.length ? L.blockGap * 2 + L.labelSize + subLines.length * L.listLeading : 0),
+  );
   drawHeader(paint, d.team, plan.name || SHEET.fallbackTitle, sub, plan.formation);
 
-  const text = note.trim();
-  const box = { px: L.pad, py: L.pitchTop, pw: inner, ph: text ? L.planPitchWithNote : L.planPitch };
+  const box = { px: L.pad, py: L.pitchTop, pw: inner, ph };
   drawPitch(paint, box);
 
   for (const s of slotsFor(plan.formation, plan.custom)) {
@@ -392,18 +399,16 @@ export async function planPicture(d: BoardData, { plan, note }: PlanPictureOptio
       drawEmpty(paint, s, x, y);
       continue;
     }
-    drawDisc(paint, s, x, y, p.num || NO_NUMBER);
+    // No number, a plain shirt: the name under it says who it is.
+    drawDisc(paint, s, x, y, p.num);
     drawNameTag(paint, x, y, shirtName(p, d.nameStyle, d.players), box.pw / 4.4);
   }
   // The coach's note, in a raised box under the pitch.
   let bottom = box.py + box.ph;
-  if (text) {
-    const top = box.py + box.ph + L.blockGap;
+  if (noteH) {
+    const top = bottom + L.blockGap;
     const pad = L.notePad;
-    ctx.font = `500 ${L.listSize}px ${body}`;
-    const lines = wrapWords(ctx, text, inner - pad * 2, PICTURE_CONFIG.noteLines);
-    const h = pad * 2 + L.labelSize + lines.length * L.listLeading;
-    roundRect(ctx, L.pad, top, inner, h, L.noteRadius);
+    roundRect(ctx, L.pad, top, inner, noteH, L.noteRadius);
     ctx.fillStyle = BOARD_PALETTE.board2;
     ctx.fill();
     ctx.textAlign = "left";
@@ -412,8 +417,8 @@ export async function planPicture(d: BoardData, { plan, note }: PlanPictureOptio
     ctx.fillText(SHEET.noteLabel.toUpperCase(), L.pad + pad, top + pad + L.labelSize * 0.8);
     ctx.fillStyle = BOARD_PALETTE.chalk;
     ctx.font = `500 ${L.listSize}px ${body}`;
-    lines.forEach((line, i) => ctx.fillText(line, L.pad + pad, top + pad + L.labelSize + (i + 1) * L.listLeading - 8));
-    bottom = top + h;
+    noteLines.forEach((line, i) => ctx.fillText(line, L.pad + pad, top + pad + L.labelSize + (i + 1) * L.listLeading - 8));
+    bottom = top + noteH;
   }
 
   // The subs, by number and name, above the footer.
