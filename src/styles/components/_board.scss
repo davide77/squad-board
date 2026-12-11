@@ -24,22 +24,15 @@ $pick-bar-room: spacer(11) + spacer(4);
 $phone-pitch-headroom: spacer(11) * 5;
 
 // On a laptop, everything on Pick the team above and below the pitch when the board first opens: the top
-// bar, the team header, the shape toolbar, and the bar along the foot. The pitch is sized so the keeper
-// shows above that bar without scrolling.
+// bar, the team header, the shape toolbar, and the bar along the foot. Until usePitchRoom has measured,
+// the pitch is sized from this.
 $pick-first-view: spacer(11) * 4 + spacer(9);
-
-// The narrowest the pitch on Pick the team gets on a short laptop screen. Above that it keeps the shape of
-// a real pitch, 3:4, sized to the height there is.
-$pick-pitch-min-width: 300px;
-
-// The shortest the pitch on Pick the team gets on a short laptop screen: the closest rows of a shape sit
-// a shirt and a name apart. Shorter than this would overlap them, so the page scrolls a little instead.
-$pick-pitch-min-height: 300px;
 
 // A laptop window this short or shorter drops the hint under the pitch on Pick the team, for the room.
 $short-screen: 760px;
 
-// The shortest a phone squeezes the pitch, for the same reason. Below this the page scrolls a little.
+// The shortest a phone squeezes the pitch: the closest rows of a shape still sit a shirt and a name
+// apart. Below this the page scrolls a little.
 $pitch-phone-min-height: 260px;
 
 // The narrowest the pitch gets on a short screen: four names and their bench cover on a line still
@@ -150,11 +143,10 @@ $pitch-min-width: 440px;
     }
   }
 
-  // Pick the team keeps the bar along the foot, so the pitch is sized to fit between the header and that
-  // bar when the board opens, keeper included. The toolbar keeps the width it needs for its one row, and
-  // the panel is never narrower than that, so on a short screen the pitch sits under a toolbar a little
-  // wider than it. Both sit against the squad list, and the spare width falls on the outer right, where
-  // the picker docks.
+  // Pick the team: the pitch keeps the 3:4 shape of a real pitch and is never narrower than the bench
+  // cover names need, so it stays big. A tall screen grows it to fill the height above the bar along the
+  // foot; a short one keeps it at that size and the page scrolls to the keeper. The toolbar and the pitch
+  // sit against the squad list, and the spare width falls on the outer right, where the picker docks.
   @include min(bp(md)) {
     &--pick &__centre {
       .shape-panel {
@@ -163,10 +155,9 @@ $pitch-min-width: 440px;
       }
 
       // --pitch-room is measured by usePitchRoom. The fallback is the usual header and bar, for the moment
-      // before it is. Only a very short screen squeezes it squarer, rather than running under the bar.
+      // before it is.
       .pitch {
-        max-width: max(#{$pick-pitch-min-width}, calc(var(--pitch-room, 100dvh - #{$pick-first-view}) * 3 / 4));
-        max-height: max(#{$pick-pitch-min-height}, var(--pitch-room, 100dvh - #{$pick-first-view}));
+        max-width: max(#{$pitch-min-width}, calc(var(--pitch-room, 100dvh - #{$pick-first-view}) * 3 / 4));
         margin-inline: 0;
       }
 
