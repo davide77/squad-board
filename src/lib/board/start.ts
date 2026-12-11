@@ -1,7 +1,6 @@
 import { KIT_COLOURS } from "@/constants/brand";
 import { BOARD_CONFIG } from "@/constants/config";
 import { EXAMPLE } from "@/constants/content/board";
-import { DEMO_BENCH, DEMO_SHAPES, DEMO_XI } from "@/constants/content/landing";
 import {
   AGE_GROUPS,
   FORMATS,
@@ -163,10 +162,10 @@ export function buildBoard(
   return d;
 }
 
-/** The made-up team from the landing page, in the shape it shows there. */
+/** The made-up team, Ashford Juniors: a 9-a-side under 12s squad in EXAMPLE in content/board.ts. */
 export function exampleBoard(newId: () => string): BoardData {
-  const squad = [...DEMO_XI, ...DEMO_BENCH].map((p) => ({ num: String(p.num), name: p.name, pos: p.pos }));
-  const d = buildBoard(EXAMPLE.team, squad, newId, EXAMPLE.age, DEMO_SHAPES[0]);
+  const squad = EXAMPLE.squad.map((p) => ({ num: String(p.num), name: p.name, pos: p.pos }));
+  const d = buildBoard(EXAMPLE.team, squad, newId, EXAMPLE.age, EXAMPLE.shape);
   d.fixture = EXAMPLE.fixture;
   d.match.competition = EXAMPLE.competition;
   d.match = { ...d.match, ...EXAMPLE.match };

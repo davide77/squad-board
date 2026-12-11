@@ -209,10 +209,17 @@ $pitch-short: 400px; // Matches BOARD_CONFIG.pitchShortPx, which hides the bench
     display: none;
   }
 
-  // The keeper's name goes under the shirt like everyone's, down on the goal line, so the shirt stays
-  // clear of the back four's names.
+  // The keeper stands on the goal line with the name tucked up against the shirt, so the whole stack is
+  // a little shorter and the shirt sits clear of the back four's names.
   .pitch-slot--keeper {
-    --foot-inset: 0px;
+    gap: 0;
+    translate:
+      calc(var(--x) * 1cqi - 50% + var(--pull-x, 0px))
+      calc(100cqb - 100% + var(--pull-y, 0px));
+
+    .pitch-slot__label {
+      margin-top: (-(spacer(1)));
+    }
   }
 }
 

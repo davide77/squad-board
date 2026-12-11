@@ -40,7 +40,7 @@ export function SquadBar({ open, onOpen }: SquadBarProps) {
     >
       <Icon name="squad" size="button" />
       <span className="is-flex is-flex-column is-flex-1 is-min-w-0 leading-snug">
-        <span className="has-font-semibold">{SQUAD.heading}</span>
+        <span className="has-font-headline has-font-bold text-lg">{SQUAD.heading}</span>
         <span className="text-sm is-dim is-truncate">{SQUAD_BAR.label(on, bench, out)}</span>
       </span>
       <Icon

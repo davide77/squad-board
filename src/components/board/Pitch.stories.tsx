@@ -39,7 +39,7 @@ type Story = StoryObj<typeof meta>;
 export const PickingTheTeam: Story = {
   play: async ({ canvas, canvasElement }) => {
     const markers = canvasElement.querySelectorAll("[data-slot]");
-    await expect(markers).toHaveLength(11);
+    await expect(markers).toHaveLength(Object.keys(example.xi).length);
     await expect(canvasElement.querySelectorAll(".pitch-slot--keeper")).toHaveLength(1);
     // Each marker names the player and the position for a screen reader.
     await expect(canvas.getByRole("button", { name: /^1 Alex, GK/ })).toBeVisible();
@@ -50,7 +50,7 @@ export const PickingTheTeam: Story = {
 export const Matchday: Story = {
   args: { setup: [{ type: "clockToggle" }, { type: "setStep", step: "match" }] },
   play: async ({ canvas }) => {
-    await expect(await canvas.findAllByText("0' played")).toHaveLength(11);
+    await expect(await canvas.findAllByText("0' played")).toHaveLength(Object.keys(example.xi).length);
   },
 };
 

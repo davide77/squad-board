@@ -28,12 +28,15 @@ import {
   positionCodes,
   slotById,
   slotOf,
+  squadChecks,
+  where,
 } from "@/lib/board/queries";
 import type { BoardData, Player } from "@/lib/board/types";
 import { Button } from "../Button";
 import { cx } from "../cx";
 import { useBoard } from "./BoardProvider";
 import { useSheetDrag } from "./useSheetDrag";
+import { RosterGroup } from "./SquadPanel";
 import { Icon } from "../Icon";
 
 // On a wider screen the picker grows out of the tapped position, and shrinks back into it.
@@ -80,7 +83,8 @@ function Choice({ player: p, role, from, push = false }: ChoiceProps) {
           </span>
         )}
       </span>
-      <span className="text-sm is-dim is-shrink-0">{from}</span>
+      {/* Free to wrap onto two lines, so a long position name never squeezes the player's name. */}
+      <span className="picker-option__from text-sm is-dim text-right leading-snug">{from}</span>
     </button>
   );
 }
@@ -114,7 +118,7 @@ function choicesFor(d: BoardData, role: Role, except: string | null) {
     const at = slotOf(d, p.id);
     const atSlot = at ? slotById(d, at) : null;
     return atSlot
-      ? PICKER.swapFrom(atSlot.role)
+      ? PICKER.swapFrom(ROLE_NAMES[atSlot.role])
       : onBench(d, p.id)
         ? PICKER.fromBench
         : PICKER.fromSquad;
@@ -229,8 +233,8 @@ function PickerBody({
 }
 
 /**
- * Docks a panel to the right of the pitch: level with the toolbar above it, down to the pitch's foot or
- * the bar along the foot if that comes first, and never over a bar that stays at the top while the page
+ * Docks a panel to the right of the pitch: level with its top, down to the bar along the foot, and
+ * never over a bar that stays at the top while the page
  * scrolls, such as the example team's. Written to custom properties on the panel. `originY`, in the
  * window, is where it grows from: the tapped position. Returns false where the window has no room.
  */
@@ -250,7 +254,8 @@ function dockBeside(panel: HTMLElement, pitchEl: HTMLElement | null, originY: nu
   const toolbar = pitchEl.closest("[data-shape-panel]")?.getBoundingClientRect();
   const nearEdge = Math.max(pitch.right, toolbar?.right ?? pitch.right);
   const width = Math.min(w, boardRight - nearEdge - gap);
-  const top = Math.max(toolbar?.top ?? pitch.top, ceilingFor(pitchEl));
+  // Level with the pitch's own top, not the toolbar's, so the panel reads as part of the pitch.
+  const top = Math.max(pitch.top, ceilingFor(pitchEl));
   // Down to the bar along the foot, where the pitch and the squad list fade out too, so all three columns
   // end on one line, and a short window still gets a list of more than one row.
   const bottom = floorFor();
@@ -360,7 +365,9 @@ export function BenchRest() {
   const { state } = useBoard();
   const phone = useMediaQuery(PHONE_QUERY);
   const panelRef = useRef<HTMLElement>(null);
-  const on = !phone && !state.ui.pickerSlot;
+  // Kept in place under the picker while a position is open, so the squad list beside the pitch never
+  // jumps between showing its own Bench group and not.
+  const on = !phone;
   usePlaced(
     () => {
       const panel = panelRef.current;
@@ -372,40 +379,27 @@ export function BenchRest() {
     state.data.bench.length,
   );
   if (!on) return null;
-  const bench = state.data.bench.map((id) => byId(state.data, id)).filter((p): p is Player => !!p);
+  const { data } = state;
+  // In squad order, as the squad list has them, so reordering here moves them there too.
+  const bench = data.players.filter((p) => !p.out && where(data, p.id) === "bench");
+  const dupes = new Set(squadChecks(data).dupes);
 
   return (
     <aside
       ref={panelRef}
       aria-label={REST.title}
+      data-covered={!!state.ui.pickerSlot}
       className="bench-rest is-flex is-flex-column has-gap-2 bg-board-2 has-pt-4 has-px-4"
     >
       <div className="is-flex is-align-baseline is-justify-between has-gap-2">
         <h3 className="text-2xl leading-tight">{REST.title}</h3>
         <span className="text-sm is-dim is-tabular">{REST.count(bench.length)}</span>
       </div>
-      {bench.length ? (
-        <ul className="picker__list">
-          {bench.map((p) => (
-            <li key={p.id} className="picker-option is-flex is-align-center has-gap-3 has-py-2 has-px-2">
-              <span
-                className="picker-option__chip picker-option__chip--rest is-flex is-align-center is-justify-center is-shrink-0 has-radius-pill has-font-headline has-font-bold text-md is-tabular"
-                aria-hidden="true"
-              >
-                {p.num || monogram(p.name)}
-              </span>
-              <span className="is-flex is-flex-column is-flex-1 is-min-w-0">
-                <span className="has-font-medium is-truncate">{p.name}</span>
-                {p.pos.length > 0 && (
-                  <span className="has-font-headline text-xs tracking-tag is-dim">{positionCodes(p).join(" · ")}</span>
-                )}
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-base is-dim has-py-2">{GAFFER[state.data.voice].benchEmpty}</p>
-      )}
+      {/* The squad list's own Bench rows, moved here: tap one to open the player, drag one by its grip,
+          or drop a player off the pitch onto them. */}
+      <div className="bench-rest__list">
+        <RosterGroup group="bench" label={REST.title} rows={bench} dupes={dupes} bare />
+      </div>
     </aside>
   );
 }

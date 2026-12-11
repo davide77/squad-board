@@ -76,10 +76,11 @@
     min-height: spacer(11) * 2;
     margin-inline: (-(spacer(4)));
     padding-inline: spacer(4);
-    padding-bottom: spacer(6);
+    padding-bottom: spacer(9);
     overflow: auto;
     overscroll-behavior: contain;
-    mask-image: linear-gradient(to bottom, black calc(100% - #{spacer(6)}), transparent);
+    // Half a row deep, so a row cut at the foot reads as fading on, not as broken.
+    mask-image: linear-gradient(to bottom, black calc(100% - #{spacer(9)}), transparent);
   }
 
   &__actions {
@@ -95,8 +96,10 @@
   left: var(--pick-left);
   z-index: z(raised);
   width: var(--pick-w, 320px);
-  height: var(--pick-max-h);
-  padding-bottom: spacer(4);
+  // As tall as its rows, so a short bench leaves no empty card; a long one stops at the bar along the foot
+  // and scrolls.
+  max-height: var(--pick-max-h);
+  padding-bottom: spacer(2);
   border: 1px solid $edge;
   border-radius: $radius-sheet;
 
@@ -104,9 +107,28 @@
     display: none;
   }
 
-  .picker-option {
-    cursor: default;
+  // Under the picker while a position is open: still there, so the squad list keeps its shape.
+  &[data-covered='true'] {
+    visibility: hidden;
   }
+
+  // Fades at the foot where it runs past the bar along the foot, as the picker's list does, so a cut row
+  // reads as one more to scroll to.
+  &__list {
+    min-height: 0;
+    margin-inline: (-(spacer(4)));
+    padding-inline: spacer(4);
+    padding-bottom: spacer(9);
+    overflow: auto;
+    overscroll-behavior: contain;
+    mask-image: linear-gradient(to bottom, black calc(100% - #{spacer(9)}), transparent);
+  }
+}
+
+// Where the bench panel shows beside the pitch, its rows are the squad list's Bench rows, so the list
+// leaves them out rather than show the same players twice.
+.board:has(.bench-rest[data-docked='true']) .board-step__left .roster-group--bench {
+  display: none;
 }
 
 .picker-group {
@@ -158,6 +180,12 @@
     border: 1px solid tint(kit, 50%);
   }
 
+  // Where they would come from: wraps onto a second line rather than squeeze the player's name.
+  &__from {
+    flex: 0 1 auto;
+    max-width: 45%;
+  }
+
   // The player's number or initials, in the kit colour like their marker. At a push, the ring alone.
   &__chip {
     width: spacer(8);
@@ -169,13 +197,6 @@
       color: color(kit);
       background-color: transparent;
       border: 1.5px solid color(kit);
-    }
-
-    // Resting on the bench, not playing yet: the number in the kit colour on a quiet disc, so the eleven
-    // on the pitch stay the only solid shirts, and the ring still means At a push.
-    &--rest {
-      color: color(kit);
-      background-color: color(board-3);
     }
   }
 }

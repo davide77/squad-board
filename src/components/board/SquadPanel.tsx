@@ -88,6 +88,60 @@ const DROP_ZONE: Readonly<Record<string, "bench" | "pool" | undefined>> = {
   rest: "pool",
 };
 
+interface RosterGroupProps {
+  readonly group: string;
+  readonly label: string;
+  readonly rows: readonly Player[];
+  /** Shirt numbers used twice in the squad. */
+  readonly dupes: ReadonlySet<string>;
+  /** Hides the heading, where the place it sits in already names the group. */
+  readonly bare?: boolean;
+  readonly className?: string;
+}
+
+/**
+ * One group of the squad: Starting, Bench or Not called up. The same rows wherever the group shows, so a
+ * player opens, ticks, reorders and takes a drop the same way in the squad list and in the bench panel.
+ */
+export function RosterGroup({ group, label, rows, dupes, bare, className }: RosterGroupProps) {
+  const { state } = useBoard();
+  const { players } = state.data;
+  const zone = DROP_ZONE[group];
+  return (
+    <section
+      aria-label={label || undefined}
+      data-zone={zone}
+      className={cx(className, zone && state.ui.dropTarget?.kind === zone && "roster-group--drop")}
+    >
+      {label && !bare && (
+        <h3 className="roster-divider is-flex is-align-center has-gap-2 has-font-headline text-sm tracking-group is-dim has-pt-3 has-pb-1 has-pl-3">
+          {label}
+          <span className="is-tabular">{rows.length}</span>
+        </h3>
+      )}
+      {!rows.length && (
+        <p className="text-base is-dim has-py-2">
+          {GAFFER[state.data.voice].benchEmpty}
+        </p>
+      )}
+      {/* Each group is its own list, so a dragged row stays in its group. */}
+      <ul className="roster" data-roster>
+        {rows.map((p, i) => (
+          <RosterRow
+            key={p.id}
+            player={p}
+            moves={{
+              up: i > 0 ? players.indexOf(rows[i - 1]) : null,
+              down: i < rows.length - 1 ? players.indexOf(rows[i + 1]) : null,
+            }}
+            dupe={!!p.num && dupes.has(p.num)}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function SquadPanel() {
   const { state, act } = useBoard();
   const { players } = state.data;
@@ -206,45 +260,14 @@ export function SquadPanel() {
           // The bench shows even when empty: it is where a player dragged off the pitch goes.
           .filter((g) => g.rows.length || g.key === "bench")
           .map((g) => (
-            <section
+            <RosterGroup
               key={g.key}
-              aria-label={g.label || undefined}
-              data-zone={DROP_ZONE[g.key]}
-              className={cx(
-                DROP_ZONE[g.key] &&
-                  state.ui.dropTarget?.kind === DROP_ZONE[g.key] &&
-                  "roster-group--drop",
-              )}
-            >
-              {g.label && (
-                <h3 className="roster-divider is-flex is-align-center has-gap-2 has-font-headline text-sm tracking-group is-dim has-pt-3 has-pb-1 has-pl-3">
-                  {g.label}
-                  <span className="is-tabular">{g.rows.length}</span>
-                </h3>
-              )}
-              {!g.rows.length && (
-                <p className="text-base is-dim has-py-2">
-                  {GAFFER[state.data.voice].benchEmpty}
-                </p>
-              )}
-              {/* Each group is its own list, so a dragged row stays in its group. */}
-              <ul className="roster" data-roster>
-                {g.rows.map((p, i) => (
-                  <RosterRow
-                    key={p.id}
-                    player={p}
-                    moves={{
-                      up: i > 0 ? players.indexOf(g.rows[i - 1]) : null,
-                      down:
-                        i < g.rows.length - 1
-                          ? players.indexOf(g.rows[i + 1])
-                          : null,
-                    }}
-                    dupe={!!p.num && dupes.has(p.num)}
-                  />
-                ))}
-              </ul>
-            </section>
+              group={g.key}
+              label={g.label}
+              rows={g.rows}
+              dupes={dupes}
+              className={g.key === "bench" ? "roster-group--bench" : undefined}
+            />
           ))
       ) : (
         <ul className="roster">

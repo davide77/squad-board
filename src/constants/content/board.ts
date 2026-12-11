@@ -319,8 +319,28 @@ export const FOUNDING = {
 /** The made-up team a coach can try the board with. The players come from the landing demo. */
 export const EXAMPLE = {
   team: "Ashford Juniors",
-  /** Eleven players in the example, so an 11-a-side age group. */
-  age: "U14",
+  /** Under 12s play 9-a-side, the format most junior coaches have, so the example plays it too. */
+  age: "U12",
+  /** A shape from FORMATS["9v9"].shapes in football.ts. */
+  shape: "3-2-3",
+  /** The made-up squad, starters first in the order they fill the shape, then the bench. */
+  squad: [
+    { num: 1, name: "Alex", pos: ["GK"] },
+    { num: 5, name: "Riley", pos: ["CB"] },
+    { num: 4, name: "Jamie", pos: ["CB"] },
+    { num: 2, name: "Charlie", pos: ["CB", "FB"] },
+    { num: 6, name: "Frankie", pos: ["CM", "CDM"] },
+    { num: 8, name: "Robin", pos: ["CM"] },
+    { num: 7, name: "Remi", pos: ["W"] },
+    { num: 9, name: "Taylor", pos: ["ST"] },
+    { num: 11, name: "Nico", pos: ["W"] },
+    { num: 12, name: "Morgan", pos: ["W"] },
+    { num: 14, name: "Jordan", pos: ["CM"] },
+    { num: 15, name: "Sol", pos: ["CB"] },
+    { num: 16, name: "Kit", pos: ["ST"] },
+    { num: 17, name: "Ash", pos: ["FB", "CB"] },
+    { num: 18, name: "Rowan", pos: ["GK"] },
+  ],
   fixture: "v Northgate",
   competition: "league",
   /** Times and kit for the example's squad message. No address: a made-up team has no ground. */
@@ -738,7 +758,8 @@ export const PICKER = {
   /** Where each choice is now, on the right of the row. */
   fromBench: "Bench",
   fromSquad: "Squad",
-  swapFrom: (role: string) => `Swap from ${role}`,
+  /** Takes the position's full name, ROLE_NAMES in football.ts, not its code: "Swap from left centre-back". */
+  swapFrom: (role: string) => `Swap from ${role.charAt(0).toLowerCase()}${role.slice(1)}`,
   putIn: (name: string, role: string) => `Put ${name} in at ${role}`,
   /** The first thing a tapped player offers, by name: "Bench Toby". */
   toBench: (first: string) => `Bench ${first}`,
