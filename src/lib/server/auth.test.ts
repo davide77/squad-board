@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { AUTH_CONFIG } from "@/constants/config";
 import { endSessions, makeLinkToken, peekLink, redeemLink, sessionEmail } from "./auth";
 import { memoryStore, type AuthStore } from "./store";
@@ -24,6 +24,7 @@ const broken: AuthStore = {
   claim: () => Promise.reject(new Error("down")),
   put: () => Promise.reject(new Error("down")),
   read: () => Promise.reject(new Error("down")),
+  count: () => Promise.reject(new Error("down")),
 };
 
 describe("the emailed link", () => {
@@ -89,5 +90,17 @@ describe("signing out", () => {
   it("lets nobody in on the cookie alone when the store is down", async () => {
     const session = await signIn(memoryStore());
     expect(await sessionEmail(session, T, broken)).toBeNull();
+  });
+});
+
+describe("the sign-in email count", () => {
+  it("goes up by one each time and starts over after its window", async () => {
+    vi.useFakeTimers();
+    const store = memoryStore();
+    expect(await store.count("k", 60)).toBe(1);
+    expect(await store.count("k", 60)).toBe(2);
+    vi.advanceTimersByTime(61_000);
+    expect(await store.count("k", 60)).toBe(1);
+    vi.useRealTimers();
   });
 });

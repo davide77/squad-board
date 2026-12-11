@@ -1,5 +1,5 @@
 // What the server remembers about signing in, and nothing else: which emailed links have been used,
-// and when each address last signed out. It lives in Upstash Redis, through its REST API, as short
+// when each address last signed out, and how many links were asked for lately. It lives in Upstash Redis, through its REST API, as short
 // keys that expire on their own. Squads are never here. Server only.
 
 export interface AuthStore {
@@ -8,7 +8,16 @@ export interface AuthStore {
   put(key: string, value: number, ttlS: number): Promise<void>;
   /** The number kept under a key, or null when there is none. */
   read(key: string): Promise<number | null>;
+  /** Adds one to a count that starts over every `windowS`, and returns it. */
+  count(key: string, windowS: number): Promise<number>;
 }
+
+// INCR and the expiry in one step, so a count can never be left without one.
+const COUNT_SCRIPT = `
+local n = redis.call('INCR', KEYS[1])
+if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
+return n
+`;
 
 const toNumber = (v: unknown): number | null => {
   const n = typeof v === "string" || typeof v === "number" ? Number(v) : NaN;
@@ -32,6 +41,7 @@ function upstash(url: string, token: string): AuthStore {
       await run(["SET", key, String(value), "EX", ttlS]);
     },
     read: async (key) => toNumber(await run(["GET", key])),
+    count: async (key, windowS) => toNumber(await run(["EVAL", COUNT_SCRIPT, 1, key, windowS])) ?? Infinity,
   };
 }
 
@@ -53,6 +63,12 @@ export function memoryStore(): AuthStore {
       keys.set(key, { value: String(value), until: Date.now() + ttlS * 1000 });
     },
     read: async (key) => toNumber(live(key)?.value),
+    count: async (key, windowS) => {
+      const n = (toNumber(live(key)?.value) ?? 0) + 1;
+      const until = live(key)?.until ?? Date.now() + windowS * 1000;
+      keys.set(key, { value: String(n), until });
+      return n;
+    },
   };
 }
 

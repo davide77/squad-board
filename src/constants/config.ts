@@ -253,6 +253,17 @@ export const AUTH_CONFIG = {
   signedOutKey: "gb:out:",
   maxEmail: 254,
   trapField: "website",
+  /**
+   * Sign-in emails, so nobody can use the form to flood someone's inbox or spend the Brevo quota.
+   * Counted per address and per connection, each under a keyed hash, never the address or IP itself.
+   */
+  rate: {
+    toKey: "gb:rate:to:",
+    fromKey: "gb:rate:from:",
+    perAddress: 5,
+    perConnection: 20,
+    windowS: 60 * 60,
+  },
 } as const;
 
 /**
