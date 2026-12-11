@@ -172,7 +172,8 @@ function one(y: number, role: Role): SlotSpec[] {
   return [{ band: role === "ST" ? 5 : 4, y, x: 50, role }];
 }
 
-const GK: SlotSpec[] = [{ band: 0, y: 8, x: 50, role: "GK" }];
+// Far enough off the goal line that the keeper's name clears the foot of the pitch.
+const GK: SlotSpec[] = [{ band: 0, y: 10, x: 50, role: "GK" }];
 const D3 = line(1, 27, X3, ["LCB", "CB", "RCB"]);
 const D4 = line(1, 26, X4, ["LB", "LCB", "RCB", "RB"]);
 const D5 = line(1, 26, X5, ["LWB", "LCB", "CB", "RCB", "RWB"]);

@@ -28,12 +28,14 @@ $phone-pitch-headroom: spacer(11) * 5;
 // shows above that bar without scrolling.
 $pick-first-view: spacer(11) * 4 + spacer(9);
 
-// The narrowest the pitch on Pick the team gets on a short laptop screen. The toolbar keeps its own
-// width above it, so only the bench cover names set this floor.
-$pick-pitch-min-width: 300px;
+// The shortest the pitch on Pick the team gets on a short laptop screen. Below this the page scrolls.
+$pick-pitch-min-height: 280px;
 
-// The narrowest a phone squeezes the pitch on a very short screen.
-$pitch-phone-min-width: 240px;
+// A laptop window this short or shorter drops the hint under the pitch on Pick the team, for the room.
+$short-screen: 760px;
+
+// The shortest a phone squeezes the pitch on a very short screen. Below this the page scrolls instead.
+$pitch-phone-min-height: 240px;
 
 // The narrowest the pitch is squeezed to fit a short screen. Below this the shape controls stack into a
 // column and the bench cover names collide, so a short laptop window scrolls the pitch instead.
@@ -134,31 +136,41 @@ $pitch-min-width: 440px;
     }
   }
 
-  // A phone fits the whole pitch on the screen between the header and the bar along the foot, so the
-  // coach sees the keeper and the strikers at once. It never runs narrower than the bench cover needs.
+  // A phone fits the whole pitch between the toolbar and the bar along the foot, so the coach sees the
+  // keeper and the strikers at once. It keeps the full width and gives up length instead, so the pitch
+  // turns a little squarer on a short screen rather than narrowing, and the names keep room either side.
   @include max(bp(md)) {
     &--pick &__centre .pitch {
-      max-width: max(#{$pitch-phone-min-width}, calc(var(--pitch-room, 100dvh - #{$phone-pitch-headroom}) * 3 / 4));
-      margin-inline: auto;
+      max-height: max(#{$pitch-phone-min-height}, var(--pitch-room, 100dvh - #{$phone-pitch-headroom}));
     }
   }
 
   // Pick the team keeps the bar along the foot, so the pitch is sized to fit between the header and that
   // bar when the board opens, keeper included. The toolbar keeps the width it needs for its one row, and
-  // the panel is never narrower than that, so on a short screen the pitch sits centred under a toolbar a
-  // little wider than it.
+  // the panel is never narrower than that, so on a short screen the pitch sits under a toolbar a little
+  // wider than it. Both sit against the squad list rather than centred, so a short screen does not open
+  // a gap between the list and the pitch.
   @include min(bp(md)) {
     &--pick &__centre {
       .shape-panel {
         max-width: max(#{$pitch-min-width}, calc(var(--pitch-room, 100dvh - #{$pick-first-view}) * 3 / 4));
-        margin-inline: auto;
+        margin-inline: 0;
       }
 
       // --pitch-room is measured by usePitchRoom. The fallback is the usual header and bar, for the moment
-      // before it is.
+      // before it is. On a short screen the pitch keeps the width the bench cover names need, side by side,
+      // and gives up length instead, so it turns squarer rather than running under the bar along the foot.
       .pitch {
-        max-width: max(#{$pick-pitch-min-width}, calc(var(--pitch-room, 100dvh - #{$pick-first-view}) * 3 / 4));
-        margin-inline: auto;
+        max-width: max(#{$pitch-min-width}, calc(var(--pitch-room, 100dvh - #{$pick-first-view}) * 3 / 4));
+        max-height: max(#{$pick-pitch-min-height}, var(--pitch-room, 100dvh - #{$pick-first-view}));
+        margin-inline: 0;
+      }
+
+      // A short screen gives the hint's line to the pitch. usePitchRoom only counts the hint while it shows.
+      @media (max-height: #{$short-screen}) {
+        .shape-panel__hint {
+          display: none;
+        }
       }
     }
   }

@@ -76,8 +76,9 @@ export function ShapePanel() {
       <Pitch />
       {/* The pitch leaves room for this line on a laptop (usePitchRoom). On a phone the bar along the foot
           would cover it, so the bench icon under each player carries bench cover there; only the moving
-          positions hint, which the coach needs, shows on a phone. */}
-      <p className={cx("text-sm is-dim has-mt-3", !ui.posMode && "is-hidden is-md-block")} data-below-pitch>
+          positions hint, which the coach needs, shows on a phone. A short laptop screen drops the other
+          hints too, so the whole pitch fits above the bar. */}
+      <p className={cx("text-sm is-dim has-mt-3", !ui.posMode && "shape-panel__hint is-hidden is-md-block")} data-below-pitch>
         {ui.posMode ? SHAPE.moveHint : anyPositions && data.showCover ? SHAPE.coverHint : SHAPE.hint}
       </p>
     </section>

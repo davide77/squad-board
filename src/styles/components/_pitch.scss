@@ -1,4 +1,3 @@
-@use 'sass:math';
 @use '../abstracts' as *;
 
 // The pitch is 3 wide by 4 long.
@@ -8,9 +7,14 @@ $pitch-long: 4;
 // Below this width the rows of a shape sit closer than a full size marker is tall.
 $pitch-tight: 300px;
 
+// Below this length the rows of a shape sit closer than a full size marker is tall.
+$pitch-short: 400px;
+
 .pitch {
   position: relative;
-  container: pitch / inline-size;
+  // A size container, so a marker is placed by the pitch's own length (cqb) as well as its width (cqi).
+  // A phone stretches the pitch to its full width and caps its length, so the shape is not always 3:4.
+  container: pitch / size;
   aspect-ratio: #{$pitch-wide} / #{$pitch-long};
   overflow: hidden;
   background: linear-gradient(175deg, color(pitch-top), color(pitch-bottom) 66%);
@@ -35,7 +39,7 @@ $pitch-tight: 300px;
 // A marker on the pitch, placed by --x and --y from the formation: unitless shares of the pitch's width and
 // length. Placed with `translate` in container units rather than left and top, so a change of shape glides on
 // the compositor instead of laying the page out again every frame. 1cqi is a hundredth of the pitch's width,
-// and the pitch is long by $pitch-long / $pitch-wide of that.
+// 1cqb a hundredth of its length.
 .pitch-slot {
   position: absolute;
   left: 0;
@@ -47,7 +51,11 @@ $pitch-tight: 300px;
   color: inherit;
   cursor: pointer;
   // --pull-x and --pull-y are the give of a custom marker dragged past its edge (useBoardDrag), 0 otherwise.
-  translate: calc(var(--x) * 1cqi - 50% + var(--pull-x, 0px)) calc(var(--y) * #{math.div($pitch-long, $pitch-wide)}cqi - 50% + var(--pull-y, 0px));
+  // The length is clamped so the whole marker, cover name included, stays on a short pitch: 100% is the
+  // marker's own height, so the keeper's stack stops at the goal line rather than running off it.
+  translate:
+    calc(var(--x) * 1cqi - 50% + var(--pull-x, 0px))
+    calc(clamp(0px, var(--y) * 1cqb - 50%, 100cqb - 100%) + var(--pull-y, 0px));
   touch-action: none;
 
   &__disc {
@@ -178,9 +186,9 @@ $pitch-tight: 300px;
   }
 }
 
-// A pitch this narrow (a small phone) gets smaller shirts, so each row keeps
-// clear of the names on the row behind it. The marker is still over 44px tall.
-@container pitch (max-width: #{$pitch-tight}) {
+// A pitch this narrow, or this short (a phone with little room under the toolbar), gets smaller shirts,
+// so each row keeps clear of the names on the row behind it. The marker is still over 44px tall.
+@container pitch (max-width: #{$pitch-tight}) or (max-height: #{$pitch-short}) {
   .pitch-slot__disc {
     width: spacer(7) + spacer(1);
     height: spacer(7) + spacer(1);
