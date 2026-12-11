@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { KEEP_CONFIG } from "@/constants/config";
 import { NAME_FIRST } from "@/constants/content/board";
-import { useStoredFlag } from "@/lib/hooks";
+import { prefersReducedMotion, useStoredFlag } from "@/lib/hooks";
 import { Button } from "../Button";
 import { useBoard } from "./BoardProvider";
 
@@ -68,8 +68,10 @@ export function useNameFirst() {
     markAsked();
     setStage("naming");
     const field = teamNameField();
-    field?.scrollIntoView({ block: "center" });
-    field?.focus();
+    // Glides up to the name, so the coach sees where it is on the board, unless they have asked for less
+    // motion. The focus stays put while it glides: letting it scroll as well would cut the glide short.
+    field?.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "instant" : "smooth" });
+    field?.focus({ preventScroll: true });
   };
 
   // Leaving the name field with a name in it turns the prompt into "Named. Send it."

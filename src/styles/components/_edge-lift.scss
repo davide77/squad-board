@@ -1,0 +1,20 @@
+@use '../abstracts' as *;
+
+// How far a pinned bar stands off what scrolls under it: 0 flat, 1 lifted. Read by the edge-lift
+// mixins in abstracts/_mixins.scss. Registered so it can be animated and eased; it starts at 0, which
+// is what a bar with nothing under it keeps.
+@property --edge-lift {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes edge-lift {
+  from {
+    --edge-lift: 0;
+  }
+
+  to {
+    --edge-lift: 1;
+  }
+}

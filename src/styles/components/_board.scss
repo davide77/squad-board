@@ -571,7 +571,8 @@ $pitch-min-width: 440px;
     padding-bottom: calc(#{spacer(5)} + env(safe-area-inset-bottom));
     margin-bottom: calc(-1 * (#{spacer(5)} + env(safe-area-inset-bottom)));
     background-color: color(board-2);
-    border-top: 1px solid $edge;
+    // Lifts off the body while there is more of it underneath, and sits flat once the coach reaches the end.
+    @include edge-lift-scroll(top);
   }
 
   &__confirm {
@@ -795,12 +796,64 @@ $gaffer-tail: spacer(2);
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+// How tall the call-up preview's edge fade is: about two lines, so the cut-off line reads as more to come.
+$preview-fade: spacer(8);
+
 // The call-up as the parents will read it: a sent message, kept short with its own scroll.
 .parents-preview {
   max-height: 220px;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   margin-inline-start: 0;
   max-width: 100%;
+
+  // The message fades out at the foot while there is more of it below, and at the top once it has been
+  // scrolled, so the coach can see it carries on. None at all when it fits, because a box that cannot
+  // scroll has no timeline and the fades keep their 0px start. It follows the scroll, so it stays under
+  // reduced motion. Without scroll-driven animations the message is cut off plain, as before.
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      color(black) var(--preview-fade-top),
+      color(black) calc(100% - var(--preview-fade-foot)),
+      transparent
+    );
+    animation: parents-preview-fade linear both;
+    animation-timeline: scroll(self block);
+  }
+}
+
+// Registered so the fade heights can be animated. They start at 0px, which is what a message that fits keeps.
+@property --preview-fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --preview-fade-foot {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+// Over the first tenth of the scroll the top fades in; over the last tenth the foot clears.
+@keyframes parents-preview-fade {
+  from {
+    --preview-fade-top: 0px;
+    --preview-fade-foot: #{$preview-fade};
+  }
+
+  10%,
+  90% {
+    --preview-fade-top: #{$preview-fade};
+    --preview-fade-foot: #{$preview-fade};
+  }
+
+  to {
+    --preview-fade-top: #{$preview-fade};
+    --preview-fade-foot: 0px;
+  }
 }
 
 // ---------- Full time ----------
@@ -853,6 +906,36 @@ $gaffer-tail: spacer(2);
   margin-top: spacer(6);
   background-color: color(board);
   border-top: 1px solid $edge;
+
+  // While it is pinned over the squad it lifts off it, with a hairline and a short shadow; back in its
+  // place at the foot of the step it sits flat. The page scrolls, not the bar's own box, so it asks
+  // whether it is stuck rather than following a scroll. The lift is drawn on a ::before over the
+  // border, because a bar cannot query itself. Without scroll-state queries the hairline stays on.
+  @supports (container-type: scroll-state) {
+    container-type: scroll-state;
+    border-top-color: transparent;
+
+    &::before {
+      --edge-lift: 0;
+
+      content: '';
+      position: absolute;
+      inset: -1px 0 0;
+      pointer-events: none;
+
+      @include edge-lift-look(top);
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: --edge-lift $transition-base;
+      }
+    }
+
+    @container scroll-state(stuck: bottom) {
+      &::before {
+        --edge-lift: 1;
+      }
+    }
+  }
 
   &__check {
     display: inline-flex;

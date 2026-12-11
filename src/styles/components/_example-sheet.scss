@@ -42,7 +42,8 @@
     top: 0;
     z-index: z(raised);
     background-color: color(board);
-    border-bottom: 1px solid $edge;
+    // Flat over the top of the example, lifted once the coach scrolls it under the bar.
+    @include edge-lift-scroll(bottom);
   }
 
   // The sheet scrolls, not the page, and its bar would cover a pinned pitch. Here the centre

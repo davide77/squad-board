@@ -92,3 +92,41 @@
     }
   }
 }
+
+// A pinned bar's hairline, and a short shadow cast over whatever scrolls under it, shown only while
+// something is under it. $side is the edge the content passes under: top for a bar pinned to the foot,
+// bottom for one pinned to the top. --edge-lift runs from 0, nothing under it, to 1; it is registered,
+// and its keyframes kept, in components/_edge-lift.scss. A browser without @property keeps today's
+// plain hairline, because the fallback reads 1.
+@mixin edge-lift-look($side) {
+  $cast: 1;
+
+  @if $side == top {
+    $cast: -1;
+  }
+
+  border-#{$side}: 1px solid tint(edge, calc(var(--edge-lift, 1) * 100%));
+  box-shadow: 0 ($cast * spacer(2)) spacer(4) tint(black, calc(var(--edge-lift, 0) * 45%));
+}
+
+// The same, worked by the bar's own scroll box: the hairline lifts in over the first spacer(4) of scroll
+// for a bar at the top, and settles over the last spacer(4) for a bar at the foot. A box that cannot
+// scroll has no timeline, so --edge-lift stays at 0 and the bar sits flat. Without scroll-driven
+// animations, the hairline stays on, as before. It follows the scroll, so it stays under reduced motion.
+@mixin edge-lift-scroll($side) {
+  border-#{$side}: 1px solid $edge;
+
+  @supports (animation-timeline: scroll()) {
+    @include edge-lift-look($side);
+
+    animation: edge-lift linear both;
+    animation-timeline: scroll(nearest block);
+
+    @if $side == top {
+      animation-direction: reverse;
+      animation-range: calc(100% - #{spacer(4)}) 100%;
+    } @else {
+      animation-range: 0 spacer(4);
+    }
+  }
+}
