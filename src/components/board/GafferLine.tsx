@@ -10,8 +10,8 @@ import { cx } from "../cx";
 import { useBoard } from "./BoardProvider";
 
 /**
- * The Gaffer's round avatar. The ring says which gaffer the coach picked under Customise your club:
- * the logo's yellow for Hairdryer, chalk for Pat on the back.
+ * The Gaffer's round avatar. A chalk ring says the coach picked Pat on the back under Customise your
+ * club; Hairdryer has no ring.
  */
 export function GafferAvatar() {
   const { state } = useBoard();

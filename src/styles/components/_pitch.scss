@@ -10,6 +10,12 @@ $pitch-tight: 300px;
 // Below this length the rows of a shape sit closer than a full size marker is tall.
 $pitch-short: 400px;
 
+// The widest the bench cover gets beside the name on a short pitch, so neighbours in a row stay apart.
+$pitch-cover-inline: 44px;
+
+// The widest a name gets beside its bench cover on a short pitch.
+$pitch-name-inline: 52px;
+
 .pitch {
   position: relative;
   // A size container, so a marker is placed by the pitch's own length (cqb) as well as its width (cqi).
@@ -193,5 +199,51 @@ $pitch-short: 400px;
     width: spacer(7) + spacer(1);
     height: spacer(7) + spacer(1);
     font-size: font-size(lg);
+  }
+}
+
+// A short pitch has no room for the bench cover under the name, so it sits beside it on one line, and
+// each row keeps clear of the next.
+@container pitch (max-height: #{$pitch-short}) {
+  // The marker sizes to its one line rather than the usual fixed width, and stays centred on its spot.
+  .pitch-slot {
+    width: max-content;
+  }
+
+  // Capped, so four on a line still clear each other: a long name ends in an ellipsis.
+  .pitch-slot__name {
+    display: block;
+    max-width: $pitch-name-inline;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .pitch-slot__label {
+    flex-direction: row;
+    gap: spacer(1);
+  }
+
+  // The names alone are capped, not the bench icon beside them.
+  .pitch-slot__cover {
+    max-width: none;
+  }
+
+  .pitch-slot__cover-names {
+    max-width: $pitch-cover-inline;
+  }
+
+  // The keeper has the row to themself, so the name hangs beside the shirt. The marker is then only the
+  // shirt, which stays on its spot in the goal area, clear of the back line.
+  .pitch-slot--keeper .pitch-slot__label {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    margin-left: spacer(1);
+    translate: 0 -50%;
+  }
+
+  // Nothing else on the keeper's line, so the name runs full length.
+  .pitch-slot--keeper .pitch-slot__name {
+    max-width: none;
   }
 }

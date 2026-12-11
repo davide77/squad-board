@@ -100,24 +100,27 @@ function PitchSlot({ slot, now, dupes, onNudge }: PitchSlotProps) {
         {p ? p.num || monogram(p.name) : ""}
         {p && p.id === data.captain && <CaptainMark className="pitch-slot__captain" />}
       </span>
-      {p ? (
-        <span className="pitch-slot__name text-2xs leading-snug text-center has-radius-sm">
-          {shirtName(p, data.nameStyle, data.players)}
-        </span>
-      ) : (
-        <span className="has-font-headline text-xs tracking-group is-dim">{slot.role}</span>
-      )}
-      {matchday && p ? (
-        <span className="text-xs is-dim is-tabular">{MATCH.played(playedMinutes(data, p.id, now))}</span>
-      ) : (
-        // The same bench icon as the toggle above the pitch, so the names read as bench cover.
-        cover && (
-          <span className="pitch-slot__cover is-inline-flex is-align-center has-gap-1 text-xs is-dim">
-            <Icon name="bench" size="tiny" />
-            <span className="is-truncate is-min-w-0">{cover}</span>
+      {/* The name and what goes under it. A short pitch sets them on one line (_pitch.scss). */}
+      <span className="pitch-slot__label is-flex is-flex-column is-align-center has-gap-1">
+        {p ? (
+          <span className="pitch-slot__name text-2xs leading-snug text-center has-radius-sm">
+            {shirtName(p, data.nameStyle, data.players)}
           </span>
-        )
-      )}
+        ) : (
+          <span className="has-font-headline text-xs tracking-group is-dim">{slot.role}</span>
+        )}
+        {matchday && p ? (
+          <span className="text-xs is-dim is-tabular">{MATCH.played(playedMinutes(data, p.id, now))}</span>
+        ) : (
+          // The same bench icon as the toggle above the pitch, so the names read as bench cover.
+          cover && (
+            <span className="pitch-slot__cover is-inline-flex is-align-center has-gap-1 text-xs is-dim">
+              <Icon name="bench" size="tiny" />
+              <span className="pitch-slot__cover-names is-truncate is-min-w-0">{cover}</span>
+            </span>
+          )
+        )}
+      </span>
     </button>
   );
 }

@@ -32,7 +32,7 @@ export const STEPS = {
   label: "Matchday steps",
   items: [
     { key: "pick", n: "1", label: "Pick the team", short: "Pick" },
-    { key: "match", n: "2", label: "Matchday", short: "Match" },
+    { key: "match", n: "2", label: "Matchday", short: "Matchday" },
     { key: "full", n: "3", label: "Full time", short: "Full time" },
   ],
   /** The Matchday tab while the clock runs, so the way back to the match is never lost. */
@@ -87,7 +87,7 @@ export const SHAPE = {
   cover: "Bench cover",
   showCover: "Show bench cover",
   /** Under the pitch while bench cover is on: the usual hint, then what the small names under each player are. */
-  coverHint: "Tap a position to see who can play there. The small names under each player are who on the bench can step in.",
+  coverHint: "Tap a position to see who can play there. The small names are bench cover: who can step in.",
   /** Added to a position's label while bench cover is on. */
   coverNote: (names: string) => `, bench cover ${names}`,
   slotEmpty: (role: string) => `${role}, empty`,

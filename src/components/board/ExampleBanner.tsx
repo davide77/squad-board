@@ -18,7 +18,7 @@ export function ExampleBanner() {
   return (
     <div className="is-flex is-flex-wrap is-align-center is-justify-between has-gap-3 bg-board-2 has-radius-panel has-py-3 has-px-4 has-mb-4">
       <p className="text-base is-dim">{EXAMPLE.note}</p>
-      <Button variant="primary" onClick={startOwn}>
+      <Button onClick={startOwn}>
         {EXAMPLE.ownTeam}
       </Button>
     </div>

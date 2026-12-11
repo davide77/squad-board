@@ -44,6 +44,15 @@
       box-shadow: 0 spacer(4) spacer(10) tint(black, 60%);
       transform-origin: center left;
     }
+
+    // Docked beside the pitch: it takes the full height of the column, so the list shows as many players
+    // as fit rather than one, and reads as a panel rather than a popup over the board.
+    .picker__card[data-docked='true'] {
+      width: var(--pick-w, 320px);
+      height: var(--pick-max-h);
+      box-shadow: none;
+      transform-origin: top left;
+    }
   }
 
   &__close {

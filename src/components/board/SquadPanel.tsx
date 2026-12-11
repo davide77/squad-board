@@ -33,7 +33,7 @@ function RemovedList() {
   const doomed = removed.find((p) => p.id === asking);
   return (
     <div className="has-mt-5">
-      <h3 className="has-font-headline text-sm tracking-caps uppercase is-dim has-mb-2">
+      <h3 className="has-font-headline text-sm tracking-group is-dim has-mb-2">
         {ZONES.removed}
       </h3>
       <ul className="is-flex is-flex-wrap has-gap-2">
@@ -217,7 +217,7 @@ export function SquadPanel() {
               )}
             >
               {g.label && (
-                <h3 className="roster-divider is-flex is-align-center has-gap-2 has-font-headline text-xs tracking-caps uppercase is-dim has-pt-3 has-pb-1 has-pl-3">
+                <h3 className="roster-divider is-flex is-align-center has-gap-2 has-font-headline text-sm tracking-group is-dim has-pt-3 has-pb-1 has-pl-3">
                   {g.label}
                   <span className="is-tabular">{g.rows.length}</span>
                 </h3>

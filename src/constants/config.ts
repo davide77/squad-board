@@ -78,6 +78,8 @@ export const BADGE_CONFIG = {
 /** The position picker beside a tapped position on a wider screen. Its width is mirrored in _picker.scss. */
 export const PICKER_CONFIG = {
   widthPx: 320,
+  /** Docked beside the pitch, the panel fills the room to the board's edge, but no narrower than this. */
+  dockedMinPx: 280,
   /** Between the tapped position and the picker. */
   gapPx: 12,
   /** Kept clear of the window's edges. */

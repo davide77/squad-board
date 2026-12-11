@@ -29,17 +29,17 @@ $phone-pitch-headroom: spacer(11) * 5;
 $pick-first-view: spacer(11) * 4 + spacer(9);
 
 // The shortest the pitch on Pick the team gets on a short laptop screen. Below this the page scrolls.
-$pick-pitch-min-height: 280px;
+$pick-pitch-min-height: 220px;
 
 // A laptop window this short or shorter drops the hint under the pitch on Pick the team, for the room.
 $short-screen: 760px;
 
 // The shortest a phone squeezes the pitch on a very short screen. Below this the page scrolls instead.
-$pitch-phone-min-height: 240px;
+$pitch-phone-min-height: 220px;
 
-// The narrowest the pitch is squeezed to fit a short screen. Below this the shape controls stack into a
-// column and the bench cover names collide, so a short laptop window scrolls the pitch instead.
-$pitch-min-width: 440px;
+// The narrowest the pitch gets on a short screen. A short pitch sets each bench cover beside its name,
+// and four of those on a line need this much width to stay clear of each other.
+$pitch-min-width: 480px;
 
 // Headings on the board, and in the sheets over it, are chalk. Yellow is kept for what the coach acts on:
 // Send call-up, ticked boxes, the step showing and the shirts on the pitch. :where keeps this at the
@@ -389,6 +389,15 @@ $pitch-min-width: 440px;
 
 // Bench cover, when on: a quiet wash of the kit colour rather than a filled button, so the pitch stays
 // the bright thing on the page.
+// On a phone Line-ups takes the slack in the toolbar row, so the gaps between the controls stay even
+// and Start over still sits on the pitch's right edge.
+.lineups-trigger {
+  @include max(bp(md)) {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
 .cover-toggle[aria-pressed='true'] {
   color: color(chalk);
   background-color: color(kit-soft);
@@ -717,8 +726,8 @@ $pitch-min-width: 440px;
 
 // ---------- The Gaffer's line ----------
 
-// The Gaffer: a round avatar, its ring in his colours, and a bubble whose tail touches it, so the two
-// read as one person speaking. Light and small: he is commentary, and the pitch stays the strongest thing.
+// The Gaffer: a round avatar, and a bubble whose tail touches it, so the two read as one person
+// speaking. Light and small: he is commentary, and the pitch stays the strongest thing.
 $gaffer-avatar-size: spacer(8);
 $gaffer-tail: spacer(2);
 
@@ -726,8 +735,9 @@ $gaffer-tail: spacer(2);
   width: $gaffer-avatar-size;
   height: $gaffer-avatar-size;
   background-color: color(board-2);
-  border: 2px solid color(visor);
+  border: 2px solid transparent;
 
+  // Pat on the back wears a chalk ring. Hairdryer has none: brand.md keeps yellow for the logo and the kit.
   &--arm {
     border-color: color(chalk);
   }

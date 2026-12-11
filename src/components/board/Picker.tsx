@@ -231,9 +231,11 @@ function PickerBody({
 }
 
 /**
- * Beside the tapped position on a wider screen: to its right, or its left where the window runs out, level
- * with it and kept inside the window. Written to custom properties on the panel, as the pitch sits still
- * while the picker is open but the window may be resized.
+ * On a wider screen the picker is a panel docked to the right of the pitch, from the top of the shape
+ * toolbar down to the bar along the foot, so the whole list has the height there is and the pitch stays
+ * in full view. Where the window has no room beside the pitch it sits beside the tapped position instead,
+ * over the pitch. Written to custom properties on the panel, as the pitch sits still while the picker is
+ * open but the window may be resized.
  */
 function usePlaceBeside(slotId: string | null, panelRef: RefObject<HTMLDivElement | null>, on: boolean) {
   useLayoutEffect(() => {
@@ -243,15 +245,34 @@ function usePlaceBeside(slotId: string | null, panelRef: RefObject<HTMLDivElemen
       const target = document.querySelector(`[data-slot="${CSS.escape(slotId)}"]`);
       if (!target) return;
       const r = target.getBoundingClientRect();
-      const { widthPx: w, gapPx: gap, edgePx: edge } = PICKER_CONFIG;
+      const { widthPx: w, dockedMinPx, gapPx: gap, edgePx: edge } = PICKER_CONFIG;
+      const pitchEl = target.closest<HTMLElement>("[data-pitch]");
+      const pitch = pitchEl?.getBoundingClientRect();
+      const foot = document.querySelector("[data-foot]")?.getBoundingClientRect();
+      const floor = Math.min(window.innerHeight - edge, (foot?.top ?? window.innerHeight) - gap);
+      // The board's own right edge, so a docked panel never runs past the board's frame.
+      const boardRight = Math.min(
+        window.innerWidth - edge,
+        pitchEl?.closest("[data-step]")?.getBoundingClientRect().right ?? window.innerWidth - edge,
+      );
+      const dockWidth = pitch ? Math.min(w, boardRight - pitch.right - gap) : 0;
+      const docked = !!pitch && dockWidth >= dockedMinPx;
+      panel.dataset.docked = String(docked);
+      if (docked && pitch) {
+        panel.style.setProperty("--pick-w", `${dockWidth}px`);
+        // Level with the toolbar above the pitch, and down to the bar: the panel takes the column's height.
+        const toolbar = pitchEl?.closest("[data-shape-panel]")?.getBoundingClientRect();
+        const top = Math.max(edge, toolbar?.top ?? pitch.top);
+        panel.style.setProperty("--pick-max-h", `${Math.max(0, floor - top)}px`);
+        panel.style.setProperty("--pick-left", `${pitch.right + gap}px`);
+        panel.style.setProperty("--pick-top", `${top}px`);
+        return;
+      }
       const right = r.right + gap;
       const left = right + w <= window.innerWidth - edge ? right : Math.max(edge, r.left - gap - w);
       // It stays over the pitch: no higher than the pitch's top, no lower than the bar along the foot, so the
       // toolbar and the send buttons stay in view. A longer list scrolls inside it.
-      const pitch = target.closest("[data-pitch]")?.getBoundingClientRect();
-      const foot = document.querySelector("[data-foot]")?.getBoundingClientRect();
       const ceiling = Math.max(edge, pitch?.top ?? edge);
-      const floor = Math.min(window.innerHeight - edge, (foot?.top ?? window.innerHeight) - gap);
       panel.style.setProperty("--pick-max-h", `${Math.max(0, floor - ceiling)}px`);
       const h = panel.offsetHeight;
       const top = Math.min(Math.max(ceiling, r.top + r.height / 2 - h / 2), Math.max(ceiling, floor - h));

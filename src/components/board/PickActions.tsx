@@ -44,7 +44,7 @@ export function LineupsMenu() {
   return (
     <Popover
       label={SAVED.button}
-      triggerClassName={TOOLBAR_BUTTON}
+      triggerClassName={`${TOOLBAR_BUTTON} lineups-trigger`}
       trigger={
         <>
           <Icon name="saveLineup" size="button" />
