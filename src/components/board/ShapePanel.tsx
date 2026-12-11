@@ -56,14 +56,15 @@ export function ShapePanel() {
             </>
           )}
           <LineupsMenu />
-          {/* On a phone the icon alone, named for a screen reader; aria-pressed says whether it is on. */}
+          {/* On a phone the icon alone, named for a screen reader; aria-pressed says whether it is on, so
+              the name stays the same either way. */}
           {anyPositions && (
             <Button
               variant="quiet"
               className="cover-toggle has-py-3"
               icon="bench"
               aria-pressed={data.showCover}
-              aria-label={SHAPE.showCover}
+              aria-label={SHAPE.cover}
               onClick={() => act({ type: "toggleCover" })}
             >
               <span className="is-hidden is-md-inline">{SHAPE.cover}</span>

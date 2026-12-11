@@ -83,9 +83,8 @@ export const SHAPE = {
   moveHint: "Drag the markers anywhere on the pitch, or tab to one and use the arrow keys. Each one takes its role from where it sits.",
   /** Names the area round the pitch for a screen reader, as it has no visible heading. */
   label: "Shape",
-  /** The toggle's words beside its icon; on a phone the icon alone, named by showCover and aria-pressed. */
+  /** The toggle's words beside its icon, and its name on a phone, where it shows the icon alone. */
   cover: "Bench cover",
-  showCover: "Show bench cover",
   /** Under the pitch while bench cover is on: the usual hint, then what the small names under each player are. */
   coverHint: "Tap a position to see who can play there. The small names are bench cover: who can step in.",
   /** Added to a position's label while bench cover is on. */

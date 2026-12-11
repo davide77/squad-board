@@ -40,7 +40,7 @@ $pick-pitch-min-height: 300px;
 $short-screen: 760px;
 
 // The shortest a phone squeezes the pitch, for the same reason. Below this the page scrolls a little.
-$pitch-phone-min-height: 300px;
+$pitch-phone-min-height: 260px;
 
 // The narrowest the pitch gets on a short screen: four names and their bench cover on a line still
 // clear each other at this width.
@@ -153,12 +153,13 @@ $pitch-min-width: 440px;
   // Pick the team keeps the bar along the foot, so the pitch is sized to fit between the header and that
   // bar when the board opens, keeper included. The toolbar keeps the width it needs for its one row, and
   // the panel is never narrower than that, so on a short screen the pitch sits under a toolbar a little
-  // wider than it. Both sit on the right of the column, and the picker docks into the room on their left.
+  // wider than it. Both sit against the squad list, and the spare width falls on the outer right, where
+  // the picker docks.
   @include min(bp(md)) {
     &--pick &__centre {
       .shape-panel {
         max-width: max(#{$pitch-min-width}, calc(var(--pitch-room, 100dvh - #{$pick-first-view}) * 3 / 4));
-        margin-inline: auto 0;
+        margin-inline: 0;
       }
 
       // --pitch-room is measured by usePitchRoom. The fallback is the usual header and bar, for the moment
@@ -166,7 +167,7 @@ $pitch-min-width: 440px;
       .pitch {
         max-width: max(#{$pick-pitch-min-width}, calc(var(--pitch-room, 100dvh - #{$pick-first-view}) * 3 / 4));
         max-height: max(#{$pick-pitch-min-height}, var(--pitch-room, 100dvh - #{$pick-first-view}));
-        margin-inline: auto 0;
+        margin-inline: 0;
       }
 
       // A short screen gives the hint's line to the pitch. usePitchRoom only counts the hint while it shows.
@@ -407,6 +408,12 @@ $pitch-min-width: 440px;
   @include min(bp(md)) {
     flex: 0 1 auto;
   }
+}
+
+// A pitch too short to show bench cover names (see $pitch-short in _pitch.scss) drops the toggle too, so
+// it never switches on and changes nothing. usePitchRoom sets data-pitch-short.
+[data-pitch-short='true'] .cover-toggle {
+  display: none;
 }
 
 .cover-toggle[aria-pressed='true'] {

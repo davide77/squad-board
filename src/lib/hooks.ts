@@ -127,12 +127,14 @@ export function useStickyTop(
  * the page at the top, down to the bar along the foot (and a phone's docked tabs). Written to `--pitch-room`
  * on the board, which the stylesheet turns into the pitch's width. Measured rather than guessed, so a banner,
  * a card or the example sheet's own bar above the board all count. The pitch's own size never moves its top,
- * so the value settles at once.
+ * so the value settles at once. It also marks the board `data-pitch-short` when the pitch is drawn at
+ * `shortPx` or shorter, too short for bench cover names.
  */
 export function usePitchRoom(
   rootRef: RefObject<HTMLElement | null>,
   footRef: RefObject<HTMLElement | null>,
   gap: number,
+  shortPx: number,
   active: boolean,
 ) {
   useLayoutEffect(() => {
@@ -168,18 +170,23 @@ export function usePitchRoom(
       const room = `${Math.max(0, Math.floor(viewHeight - top - under - (footRef.current?.offsetHeight ?? 0) - dock - gap))}px`;
       if (root.style.getPropertyValue("--pitch-room") !== room)
         root.style.setProperty("--pitch-room", room);
+      // Too short for bench cover names: the toggle goes too, rather than switching on to nothing.
+      root.dataset.pitchShort = String(pitch.offsetHeight <= shortPx);
     };
     place();
     const observer = new ResizeObserver(place);
     observer.observe(root);
+    const pitchEl = root.querySelector<HTMLElement>("[data-pitch]");
+    if (pitchEl) observer.observe(pitchEl);
     if (footRef.current) observer.observe(footRef.current);
     window.addEventListener("resize", place);
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", place);
       root.style.removeProperty("--pitch-room");
+      delete root.dataset.pitchShort;
     };
-  }, [rootRef, footRef, gap, active]);
+  }, [rootRef, footRef, gap, shortPx, active]);
 }
 
 let scrollLocks = 0;

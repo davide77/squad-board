@@ -108,7 +108,7 @@ export function BoardView({ top }: BoardViewProps) {
   const barRef = useRef<HTMLDivElement>(null);
   useStickyTop(centreRef, barRef, BOARD_CONFIG.stickyGapPx, step);
   // Pick the team sizes its pitch to show whole when the board opens, above the bar along the foot.
-  usePitchRoom(rootRef, barRef, BOARD_CONFIG.stickyGapPx, step === "pick");
+  usePitchRoom(rootRef, barRef, BOARD_CONFIG.stickyGapPx, BOARD_CONFIG.pitchShortPx, step === "pick");
 
   // Each step remembers where the coach was in it. Back on Pick the team from Matchday, the squad list
   // is where they left it. A step not visited yet starts at the top of the board, not wherever the last

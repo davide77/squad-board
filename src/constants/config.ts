@@ -43,6 +43,8 @@ export const BOARD_CONFIG = {
   gafferQuietMs: 6000,
   /** The gap above and below the pinned pitch column. Matches spacer(4) on .board-step__centre in _board.scss. */
   stickyGapPx: 16,
+  /** A pitch this short or shorter hides bench cover names, and the toggle with them. Matches $pitch-short in _pitch.scss. */
+  pitchShortPx: 400,
 } as const;
 
 // The club badge a coach can add. It is shrunk to a small square PNG in the browser,

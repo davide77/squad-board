@@ -51,7 +51,7 @@
       width: var(--pick-w, 320px);
       height: var(--pick-max-h);
       box-shadow: none;
-      transform-origin: top right;
+      transform-origin: left var(--pick-origin-y, top);
     }
   }
 

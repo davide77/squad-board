@@ -11,7 +11,7 @@ $pitch-line-inset: 2.5cqb;
 $pitch-tight: 300px;
 
 // Below this length the rows of a shape sit closer than a full size marker is tall.
-$pitch-short: 400px;
+$pitch-short: 400px; // Matches BOARD_CONFIG.pitchShortPx, which hides the bench cover toggle too.
 
 .pitch {
   position: relative;
