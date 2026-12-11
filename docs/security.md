@@ -11,11 +11,13 @@ Last checked against the code: 11 December 2026.
 | Where | What is accepted | Checked in |
 | --- | --- | --- |
 | Sign-in form | One email address, 254 characters at most. A hidden trap field catches bots. At most 5 emails per address and 20 per connection an hour | [signin.ts](../src/lib/server/signin.ts) |
-| Club waitlist and founding coach forms | One email address, 254 characters at most, and the same trap field. No rate limit yet (see open items) | [waitlist.ts](../src/lib/server/waitlist.ts) |
+| Club waitlist and founding coach forms | One email address, 254 characters at most, and the same trap field. At most 3 joins per address and 10 per connection an hour | [waitlist.ts](../src/lib/server/waitlist.ts), [rate.ts](../src/lib/server/rate.ts) |
 | `PUT /api/sync` | A signed-in session, a whole-number version, a key fingerprint of a fixed length and pattern, and a locked board of 800,000 characters at most in `nonce.ciphertext` form. Anything else gets a 400 | [api/sync/route.ts](../src/app/api/sync/route.ts) |
 | `/plan/<code>` and its preview picture | A plan code. The badge code inside it must match a fixed pattern, and a badge read from the store must be a PNG no bigger than 128 x 128 before it is drawn | [plan-link.ts](../src/lib/board/plan-link.ts), [plan-badge.ts](../src/lib/board/plan-badge.ts) |
 | Squad files, synced boards, shared squad links | Read in the browser. Every way in goes through `readBoard`, which rebuilds the board field by field and drops anything it does not know | [storage.ts](../src/lib/board/storage.ts) |
 | JSON-LD in the page head | Built from constants, with `</` escaped so it cannot close the script tag | [JsonLd.tsx](../src/components/JsonLd.tsx) |
+
+The rate limits need Upstash and `AUTH_SECRET`. If the store cannot answer, the sign-in and waitlist forms say the send failed rather than run without a limit.
 
 Server responses that carry anything private are sent `Cache-Control: no-store`. Errors are logged without the request body or who sent it.
 
@@ -56,7 +58,7 @@ The full public version is the [privacy page](../src/constants/content/pages.ts)
 | Synced board | Upstash, as an AES-GCM locked copy under a keyed hash of the address. The key stays on the coach's devices | Nobody at our end, Upstash included | Deleted when sync is turned off, or about 13 months after the last save |
 | Used sign-in link ids | Upstash | Server only | 16 minutes |
 | Last sign-out time | Upstash, under a keyed hash of the address | Server only | 180 days |
-| Sign-in email counts | Upstash, under keyed hashes of the address and the connection | Server only | 1 hour |
+| Sign-in and waitlist counts | Upstash, under keyed hashes of the address and the connection | Server only | 1 hour |
 | Club badges from plan links sent before 11 December 2026 | Upstash, under a hash of the picture | Anyone with an old plan link | 6 months after the last plan sent with it. Nothing new is kept |
 | Waitlist and founding coach addresses | Brevo contact lists | Us | Until the person asks us to delete them, or leaves the list |
 | Club plan payments | Stripe's hosted page. We receive name, email, club, billing address, never the card | Us and Stripe | 6 years, for accounts and VAT |
@@ -73,7 +75,7 @@ UK GDPR applies. Origin Social Ltd is the controller. Requests to see, correct o
 | Someone takes over a coach's sync by guessing or forging a session | Signed cookie, keyed store keys, one-time links, sign-out everywhere | Covered |
 | A stolen cookie is used | `httpOnly` keeps it from page scripts. Signing out on any device kills it | Covered, but a stolen cookie works until the coach signs out |
 | The sign-in form is used to flood someone's inbox or burn the Brevo quota | 5 per address, 20 per connection, an hour | Covered from 11 December 2026 |
-| Bots fill the waitlist with junk addresses | Trap field only | Open: add the same rate limit |
+| Bots fill the waitlist with junk addresses | Trap field, and 3 joins per address and 10 per connection an hour | Covered from 11 December 2026 |
 | The sync store is filled with junk | Needs a session. 800,000 characters per address. One record per address | Covered. Many fake addresses could still each store one; watch Upstash size |
 | Someone uploads files to the badge store | The upload route was removed on 11 December 2026. Only reads remain | Covered |
 | A forged plan link draws something harmful on the preview | Codes are pattern checked, badges are checked as small PNGs before drawing, text is drawn as text | Covered |
@@ -102,6 +104,5 @@ Run before any release that touches the server, sign-in, sync, payments, stored 
 
 ## Open items
 
-1. Add the sign-in rate limit to the waitlist and founding coach forms.
-2. Consider a `script-src` Content Security Policy, as a second wall against injected scripts.
-3. Get a penetration test before Gafferboard for clubs holds club data.
+1. Consider a `script-src` Content Security Policy, as a second wall against injected scripts.
+2. Get a penetration test before Gafferboard for clubs holds club data.

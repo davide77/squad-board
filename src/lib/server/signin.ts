@@ -6,7 +6,8 @@ import { AUTH_CONFIG } from "@/constants/config";
 import { SIGN_IN_EMAIL } from "@/constants/content/account";
 import { ROUTES } from "@/constants/routes";
 import { SITE_URL } from "@/constants/seo";
-import { addressKey, endSessions, makeLinkToken, redeemLink, sessionEmail, SESSION_COOKIE } from "./auth";
+import { endSessions, makeLinkToken, redeemLink, sessionEmail, SESSION_COOKIE } from "./auth";
+import { underLimit } from "./rate";
 import { authStore } from "./store";
 
 export type SignInStatus = "idle" | "sent" | "invalid" | "failed";
@@ -37,25 +38,6 @@ function emailHtml(link: string): string {
 }
 
 /**
- * True while this address and this connection are under their hourly limit of sign-in emails. False
- * when either is over it, or the store cannot say: a link could not be used without the store anyway.
- */
-async function underLimit(email: string): Promise<boolean> {
-  const { rate } = AUTH_CONFIG;
-  const store = authStore();
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const to = addressKey(rate.toKey, email);
-  const from = addressKey(rate.fromKey, ip);
-  if (!store || !to || !from) return false;
-  try {
-    const [toCount, fromCount] = await Promise.all([store.count(to, rate.windowS), store.count(from, rate.windowS)]);
-    return toCount <= rate.perAddress && fromCount <= rate.perConnection;
-  } catch {
-    return false;
-  }
-}
-
-/**
  * Where the link points. Always the live site in production, so a forged Host header can never put
  * someone else's address in the email. Locally, the dev server the request came to.
  */
@@ -80,7 +62,7 @@ export async function requestSignIn(_previous: SignInState, form: FormData): Pro
   const token = makeLinkToken(email, Date.now());
   if (!key || !from || !token) return { status: "failed" };
   // Over the limit reads as a failed send, the same for every address, so it tells nobody anything.
-  if (!(await underLimit(email))) return { status: "failed" };
+  if (!(await underLimit(AUTH_CONFIG.rate, email))) return { status: "failed" };
 
   const link = `${await origin()}${ROUTES.signInLink}?${AUTH_CONFIG.tokenParam}=${encodeURIComponent(token)}`;
   try {

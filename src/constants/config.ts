@@ -198,6 +198,14 @@ export const WAITLIST_CONFIG = {
     club: "BREVO_WAITLIST_LIST_ID",
     founding: "BREVO_FOUNDING_LIST_ID",
   },
+  /** Joins an hour, per address and per connection, so nobody can fill the lists with junk. */
+  rate: {
+    toKey: "gb:rate:join:to:",
+    fromKey: "gb:rate:join:from:",
+    perAddress: 3,
+    perConnection: 10,
+    windowS: 60 * 60,
+  },
 } as const;
 
 export type WaitlistList = keyof typeof WAITLIST_CONFIG.lists;

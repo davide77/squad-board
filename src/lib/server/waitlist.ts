@@ -1,6 +1,7 @@
 "use server";
 
 import { WAITLIST_CONFIG, type WaitlistList } from "@/constants/config";
+import { underLimit } from "./rate";
 
 export type WaitlistStatus = "idle" | "joined" | "invalid" | "failed";
 
@@ -28,6 +29,8 @@ export async function joinWaitlist(_previous: WaitlistState, form: FormData): Pr
   const key = process.env.BREVO_API_KEY;
   const list = Number(process.env[WAITLIST_CONFIG.lists[isList(which) ? which : "club"]]);
   if (!key || !Number.isInteger(list) || list <= 0) return { status: "failed" };
+  // Over the limit reads as a failed join, the same for every address, so it tells nobody anything.
+  if (!(await underLimit(WAITLIST_CONFIG.rate, email))) return { status: "failed" };
 
   try {
     const res = await fetch(WAITLIST_CONFIG.endpoint, {
