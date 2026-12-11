@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PHONE_QUERY, UNDO_MS } from "@/constants/config";
 import { UNDO } from "@/constants/content/board";
@@ -21,9 +21,30 @@ export function UndoBar() {
   const undo = state.ui.undo;
   const undoId = undo?.id ?? null;
   const [goneId, setGoneId] = useState<number | null>(null);
-  // It sits at the top of a phone and the foot of a bigger screen, and slides in from that edge.
+  const ref = useRef<HTMLDivElement>(null);
+  // On a phone it sits just above whatever runs along the foot of the screen (the step tabs, the pick
+  // bar, the bench tray), clear of the team name at the top. Those bars are marked data-floor.
   const phone = useMediaQuery(PHONE_QUERY);
-  const from = phone ? -MOTION.toastY : MOTION.toastY;
+  const shown = undo !== null && undo.id !== goneId;
+
+  useLayoutEffect(() => {
+    const bar = ref.current;
+    if (!phone || !shown || !bar) return;
+    const place = () => {
+      const view = window.innerHeight;
+      const tops = Array.from(document.querySelectorAll<HTMLElement>("[data-floor]"))
+        .map((el) => el.getBoundingClientRect().top)
+        .filter((top) => top > 0 && top < view);
+      bar.style.setProperty("--undo-floor", `${view - Math.min(view, ...tops)}px`);
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, { capture: true });
+    };
+  }, [phone, shown, undoId]);
 
   useEffect(() => {
     if (undoId === null) return;
@@ -33,16 +54,17 @@ export function UndoBar() {
 
   return (
     <AnimatePresence>
-      {undo && undo.id !== goneId && (
+      {shown && (
         // One bar for a run of changes: it comes in once and then only its text and timer change,
         // so moving player after player does not replay the entrance every time.
         <motion.div
           key="undo"
+          ref={ref}
           className="undo-bar is-flex is-align-center has-gap-4 has-py-2 has-pl-4 has-pr-2 has-radius-sheet"
           style={TIMER}
-          initial={{ opacity: 0, y: from }}
+          initial={{ opacity: 0, y: MOTION.toastY }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: from }}
+          exit={{ opacity: 0, y: MOTION.toastY }}
           transition={MOTION.toast}
         >
           <span className="text-md has-font-semibold is-truncate">{undo.text}</span>

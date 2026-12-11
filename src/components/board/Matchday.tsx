@@ -190,7 +190,7 @@ export function BenchTray() {
   const off = comingOff(data, ui.offSlot);
   const { bench, pool } = candidates(data);
   return (
-    <div className={cx("bench-tray is-md-hidden has-pt-3 has-pb-3", off && "bench-tray--pinned")}>
+    <div className={cx("bench-tray is-md-hidden has-pt-3 has-pb-3", off && "bench-tray--pinned")} data-floor>
       <p className="has-font-headline has-font-bold text-xs tracking-caps uppercase is-dim has-mb-2" aria-live="polite">
         {off ? MATCH.trayFor(firstName(off.name)) : MATCH.trayHint}
       </p>

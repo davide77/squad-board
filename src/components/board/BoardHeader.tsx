@@ -73,7 +73,7 @@ export function BoardHeader() {
           )}
         </div>
       </div>
-      <div className="board-header__steps">
+      <div className="board-header__steps" data-floor>
         <StepTabs />
       </div>
       {/* On Matchday the big clock takes over. Before kick-off, Start the match is the one way to start it. */}

@@ -1191,12 +1191,13 @@ $tray-fade: spacer(7);
 
 // ---------- Undo ----------
 
-// Chalk on the dark board, so it reads as the one thing to act on now. On a phone it sits at the top,
-// clear of the bench tray and the step tabs; on a bigger screen, at the foot of the page.
+// Chalk on the dark board, so it reads as the one thing to act on now. On a phone it sits just above
+// the bars along the foot (UndoBar measures them into --undo-floor), clear of the team name at the top;
+// on a bigger screen, at the foot of the page.
 .undo-bar {
   position: fixed;
   left: 50%;
-  top: calc(#{spacer(3)} + env(safe-area-inset-top));
+  bottom: calc(var(--undo-floor, #{$step-dock-height}) + #{spacer(3)});
   z-index: z(toast);
   max-width: calc(100vw - #{spacer(4) * 2});
   overflow: hidden;
@@ -1207,7 +1208,6 @@ $tray-fade: spacer(7);
   translate: -50% 0;
 
   @include min(bp(md)) {
-    top: auto;
     bottom: spacer(6);
   }
 
