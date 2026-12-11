@@ -18,7 +18,7 @@ interface SquadBarProps {
 
 /**
  * On a phone the pitch has the screen, and the squad list waits in a sheet. This bar opens it, and says
- * where the squad stands: called up, on the bench and out.
+ * where the squad stands: starting, on the bench and not called up.
  */
 export function SquadBar({ open, onOpen }: SquadBarProps) {
   const { state } = useBoard();
@@ -28,19 +28,20 @@ export function SquadBar({ open, onOpen }: SquadBarProps) {
     (p) => !p.out && where(data, p.id) === "bench",
   ).length;
   const out = data.players.length - called;
+  const on = Object.keys(data.xi).length;
   return (
     <button
       type="button"
       className="squad-bar is-flex is-align-center has-gap-3 is-w-full text-left has-px-3 has-radius-field"
       aria-haspopup="dialog"
       aria-expanded={open}
-      aria-label={`${SQUAD_BAR.open}: ${SQUAD_BAR.label(called, bench, out)}`}
+      aria-label={`${SQUAD_BAR.open}: ${SQUAD_BAR.label(on, bench, out)}`}
       onClick={onOpen}
     >
       <Icon name="squad" size="button" />
       <span className="is-flex is-flex-column is-flex-1 is-min-w-0 leading-snug">
         <span className="has-font-semibold">{SQUAD.heading}</span>
-        <span className="text-sm is-dim is-truncate">{SQUAD_BAR.label(called, bench, out)}</span>
+        <span className="text-sm is-dim is-truncate">{SQUAD_BAR.label(on, bench, out)}</span>
       </span>
       <Icon
         name="chevronDown"

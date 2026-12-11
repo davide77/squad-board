@@ -29,14 +29,15 @@ function ExampleBar({ titleId, onClose, onGrab }: ExampleBarProps) {
   useEscapeKey(!state.ui.pickerSlot && !state.ui.selected, onClose);
 
   return (
-    <div data-sticky-head className="example-sheet__bar is-flex is-flex-wrap is-align-center is-justify-between has-gap-3 has-py-3 has-mb-2 has-mb-md-4">
+    <div data-sticky-head className="example-sheet__bar is-flex is-flex-wrap is-align-center is-justify-between has-gap-3 has-py-3 has-py-md-2 has-mb-2">
       <div className="sheet-grabber sheet-grabber--phone is-flex is-align-center is-justify-center is-w-full" aria-hidden="true" onPointerDown={onGrab} />
-      <div className="is-flex-1 is-min-w-0">
-        <p id={titleId} className="has-font-headline has-font-bold text-base tracking-heading is-kit">
+      {/* One line on a laptop too, so the pitch below keeps the room to show whole. */}
+      <div className="is-flex-1 is-min-w-0 is-md-flex is-align-baseline has-gap-3">
+        <p id={titleId} className="has-font-headline has-font-bold text-base tracking-heading is-kit is-shrink-0">
           {EXAMPLE.sheetTag}
         </p>
         {/* On a phone the pitch needs the room: the tag and the close button say enough. */}
-        <p className="is-hidden is-md-block text-base is-dim measure-62ch">{EXAMPLE.sheetNote}</p>
+        <p className="is-hidden is-md-block is-min-w-0 is-truncate text-base is-dim">{EXAMPLE.sheetNote}</p>
       </div>
       {/* Quiet, so Send call-up stays the one filled button on the screen. */}
       <Button onClick={onClose}>

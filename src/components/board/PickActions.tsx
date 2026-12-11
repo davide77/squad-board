@@ -234,7 +234,7 @@ export function PickBar({ ref, squadOpen, onOpenSquad }: PickBarProps) {
       ref={ref}
       data-foot
       data-floor
-      className="pick-bar is-flex is-flex-wrap is-align-center is-justify-between has-gap-2 has-py-2 has-py-md-3"
+      className="pick-bar is-flex is-flex-wrap is-align-center is-justify-between has-gap-2 has-py-2"
       role="region"
       aria-label={PICK_BAR.label}
     >

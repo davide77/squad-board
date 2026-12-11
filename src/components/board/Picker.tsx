@@ -235,7 +235,7 @@ function PickerBody({
  * window, is where it grows from: the tapped position. Returns false where the window has no room.
  */
 function dockBeside(panel: HTMLElement, pitchEl: HTMLElement | null, originY: number | null): boolean {
-  const { widthPx: w, dockedMinPx, gapPx: gap, edgePx: edge } = PICKER_CONFIG;
+  const { widthPx: w, dockedMinPx, dockGapPx: gap, edgePx: edge } = PICKER_CONFIG;
   const pitch = pitchEl?.getBoundingClientRect();
   if (!pitchEl || !pitch) {
     panel.dataset.docked = "false";
@@ -251,14 +251,17 @@ function dockBeside(panel: HTMLElement, pitchEl: HTMLElement | null, originY: nu
   const nearEdge = Math.max(pitch.right, toolbar?.right ?? pitch.right);
   const width = Math.min(w, boardRight - nearEdge - gap);
   const top = Math.max(toolbar?.top ?? pitch.top, ceilingFor(pitchEl));
-  const bottom = Math.min(floorFor(), pitch.bottom);
+  // Down to the bar along the foot, where the pitch and the squad list fade out too, so all three columns
+  // end on one line, and a short window still gets a list of more than one row.
+  const bottom = floorFor();
   // As tall as it is wide at the least, or it would show one row: then it sits beside the position instead.
   const docked = width >= dockedMinPx && bottom - top >= dockedMinPx;
   panel.dataset.docked = String(docked);
   if (!docked) return false;
   panel.style.setProperty("--pick-w", `${width}px`);
   panel.style.setProperty("--pick-max-h", `${bottom - top}px`);
-  panel.style.setProperty("--pick-left", `${nearEdge + gap}px`);
+  // From the board's right edge back, so it lines up with Close example and Send call-up above and below.
+  panel.style.setProperty("--pick-left", `${boardRight - width}px`);
   panel.style.setProperty("--pick-top", `${top}px`);
   if (originY !== null) {
     panel.style.setProperty("--pick-origin-y", `${Math.min(Math.max(0, originY - top), bottom - top)}px`);
@@ -381,13 +384,12 @@ export function BenchRest() {
         <h3 className="text-2xl leading-tight">{REST.title}</h3>
         <span className="text-sm is-dim is-tabular">{REST.count(bench.length)}</span>
       </div>
-      <p className="text-sm is-dim">{REST.hint}</p>
       {bench.length ? (
         <ul className="picker__list">
           {bench.map((p) => (
             <li key={p.id} className="picker-option is-flex is-align-center has-gap-3 has-py-2 has-px-2">
               <span
-                className="picker-option__chip is-flex is-align-center is-justify-center is-shrink-0 has-radius-pill has-font-headline has-font-bold text-md is-tabular"
+                className="picker-option__chip picker-option__chip--rest is-flex is-align-center is-justify-center is-shrink-0 has-radius-pill has-font-headline has-font-bold text-md is-tabular"
                 aria-hidden="true"
               >
                 {p.num || monogram(p.name)}

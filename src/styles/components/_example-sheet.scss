@@ -17,7 +17,7 @@
 
   @include min(bp(sheet)) {
     align-items: center;
-    padding: spacer(5);
+    padding: spacer(3);
   }
 
   &__card {
@@ -43,6 +43,14 @@
     top: 0;
     z-index: z(dock);
     background-color: color(board);
+
+    // As wide as the squad rows under it, whose starters' bar sits a little outside the column, so
+    // nothing pokes out at its side as the list scrolls under. The padding puts its contents back.
+    @include min(bp(md)) {
+      margin-inline: (-(spacer(3)));
+      padding-inline: spacer(3);
+    }
+
     // Flat over the top of the example, lifted once the coach scrolls it under the bar.
     @include edge-lift-scroll(bottom);
   }

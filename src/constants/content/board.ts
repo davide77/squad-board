@@ -84,11 +84,11 @@ export const SHAPE = {
   /** Names the area round the pitch for a screen reader, as it has no visible heading. */
   label: "Shape",
   /** The toggle's words beside its icon, and its name on a phone, where it shows the icon alone. */
-  cover: "Bench cover",
-  /** Under the pitch while bench cover is on: the usual hint, then what the small names under each player are. */
-  coverHint: "Tap a position to see who can play there. The small names are bench cover: who can step in.",
-  /** Added to a position's label while bench cover is on. */
-  coverNote: (names: string) => `, bench cover ${names}`,
+  cover: "Cover names",
+  /** Under the pitch while cover names are on: the usual hint, then what the small names under each player are. */
+  coverHint: "Tap a position to see who can play there. The small names are who can cover it.",
+  /** Added to a position's label while cover names are on. */
+  coverNote: (names: string) => `, covered by ${names}`,
   slotEmpty: (role: string) => `${role}, empty`,
   /** Said after an arrow key moves a custom marker, as its role can change with where it sits. */
   markerNow: (role: string) => `Now ${role}`,
@@ -131,13 +131,13 @@ export const PICK_BAR = {
   checks: (n: number) => (n === 1 ? "1 thing to check" : `${n} things to check`),
   sendCallUp: "Send call-up to parents",
   /** Opens Send to a coach: the line-up picture with a note. Icon only on a phone. */
-  lineupPicture: "Line-up picture for coaches",
+  lineupPicture: "Send to a coach",
 } as const;
 
 /** On a phone the squad list is a sheet, opened from a bar under the pitch that says where the squad stands. */
 export const SQUAD_BAR = {
-  label: (called: number, bench: number, out: number) =>
-    `${called} called up \u00b7 ${bench} on the bench \u00b7 ${out} not called up`,
+  /** The same line as the bar along the foot on a laptop, PICK_BAR.ready. */
+  label: (on: number, bench: number, out: number) => PICK_BAR.ready(on, bench, out),
   open: "Open the squad list",
   close: "Close the squad list",
 } as const;
@@ -750,8 +750,7 @@ export const PICKER = {
 /** Beside the pitch on a laptop while no position is open: the bench, where the picker opens. */
 export const REST = {
   title: "Bench",
-  count: (n: number) => `${n} ${n === 1 ? "sub" : "subs"}`,
-  hint: "Tap a position on the pitch to put one of them in.",
+  count: (n: number) => `${n} on the bench`,
 } as const;
 
 export const CONFIRM = {

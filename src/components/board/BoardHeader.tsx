@@ -21,7 +21,7 @@ export function BoardHeader() {
   const summary = matchSummary(state.data);
 
   return (
-    <header className="board-header is-flex is-flex-wrap is-align-end is-justify-between has-gap-3 has-mb-4 has-pb-3">
+    <header className="board-header is-flex is-flex-wrap is-align-end is-justify-between has-gap-3 has-mb-3 has-pb-2">
       <div className="board-header__ident is-min-w-0">
         <div className="is-flex is-align-center has-gap-3">
           <Crest team={state.data.team} badge={state.data.badge} />

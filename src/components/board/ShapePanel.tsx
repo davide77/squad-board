@@ -11,9 +11,9 @@ import { Pitch } from "./Pitch";
 
 
 /**
- * The pitch for picking the team, with one row of controls above it: the shape, the line-ups, bench cover,
+ * The pitch for picking the team, with one row of controls above it: the shape, the line-ups, cover names,
  * and starting over at the far end. The format lives in Club settings, and Send to a coach in the bar along
- * the foot, as "Line-up picture for coaches".
+ * the foot.
  */
 export function ShapePanel() {
   const { state, act } = useBoard();

@@ -72,7 +72,8 @@
   // row lets that row scroll clear of the fade.
   &__list {
     flex: 1 1 auto;
-    min-height: 0;
+    // Two rows and a half at the least, so a short window never leaves a group's heading on its own.
+    min-height: spacer(11) * 2;
     margin-inline: (-(spacer(4)));
     padding-inline: spacer(4);
     padding-bottom: spacer(6);
@@ -168,6 +169,13 @@
       color: color(kit);
       background-color: transparent;
       border: 1.5px solid color(kit);
+    }
+
+    // Resting on the bench, not playing yet: the number in the kit colour on a quiet disc, so the eleven
+    // on the pitch stay the only solid shirts, and the ring still means At a push.
+    &--rest {
+      color: color(kit);
+      background-color: color(board-3);
     }
   }
 }

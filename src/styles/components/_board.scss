@@ -108,6 +108,7 @@ $pitch-min-width: 440px;
 
     @include min(bp(lg)) {
       grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+      // Mirrored in PICKER_CONFIG.dockGapPx: the panel docked right of the pitch sits as far off it.
       gap: spacer(8);
     }
   }
@@ -248,6 +249,9 @@ $pitch-min-width: 440px;
     border: 0;
     background: none;
     font-size: clamp(#{font-size(3xl)}, 7vw, #{font-size(4xl)});
+    // A text field never sets its line shorter than the font's own, which for the headline face is half
+    // as tall again as the letters. Set to the letters, so the header gives the pitch that room back.
+    height: 1.25em;
 
     &::placeholder {
       color: color(dimmer);

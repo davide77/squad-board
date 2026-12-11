@@ -84,6 +84,9 @@ export const PICKER_CONFIG = {
   dockedMinPx: 280,
   /** Between the tapped position and the picker. */
   gapPx: 12,
+  /** Between the pitch and a panel docked beside it: the gap between the squad list and the pitch,
+   * spacer(8) on .board-step--no-right in _board.scss. */
+  dockGapPx: 40,
   /** Kept clear of the window's edges. */
   edgePx: 16,
   /** How long a panel beside the pitch follows it every frame once shown: longer than MOTION.sheet. */
