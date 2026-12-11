@@ -72,15 +72,21 @@
   // row lets that row scroll clear of the fade.
   &__list {
     flex: 1 1 auto;
-    // Two rows and a half at the least, so a short window never leaves a group's heading on its own.
-    min-height: spacer(11) * 2;
     margin-inline: (-(spacer(4)));
     padding-inline: spacer(4);
-    padding-bottom: spacer(9);
+    padding-bottom: spacer(2);
     overflow: auto;
     overscroll-behavior: contain;
-    // Half a row deep, so a row cut at the foot reads as fading on, not as broken.
-    mask-image: linear-gradient(to bottom, black calc(100% - #{spacer(9)}), transparent);
+    mask-image: linear-gradient(to bottom, black calc(100% - #{spacer(7)}), transparent);
+  }
+
+  // Beside the pitch the panel is as tall as the column, so the list often runs past its foot. Two rows
+  // and a half at the least, so a short window never leaves a group's heading on its own, and a fade a
+  // whole row deep, so the row it cuts fades out completely rather than showing half a name.
+  &--beside &__list {
+    min-height: spacer(11) * 2;
+    padding-bottom: spacer(10);
+    mask-image: linear-gradient(to bottom, black calc(100% - #{spacer(10)}), transparent);
   }
 
   &__actions {
@@ -96,9 +102,9 @@
   left: var(--pick-left);
   z-index: z(raised);
   width: var(--pick-w, 320px);
-  // As tall as its rows, so a short bench leaves no empty card; a long one stops at the bar along the foot
-  // and scrolls.
-  max-height: var(--pick-max-h);
+  // As tall as the picker that takes its place, so swapping one for the other never changes the panel's
+  // size. A long bench scrolls inside it.
+  height: var(--pick-max-h);
   padding-bottom: spacer(2);
   border: 1px solid $edge;
   border-radius: $radius-sheet;
@@ -115,13 +121,14 @@
   // Fades at the foot where it runs past the bar along the foot, as the picker's list does, so a cut row
   // reads as one more to scroll to.
   &__list {
+    flex: 1 1 auto;
     min-height: 0;
     margin-inline: (-(spacer(4)));
     padding-inline: spacer(4);
-    padding-bottom: spacer(9);
+    padding-bottom: spacer(10);
     overflow: auto;
     overscroll-behavior: contain;
-    mask-image: linear-gradient(to bottom, black calc(100% - #{spacer(9)}), transparent);
+    mask-image: linear-gradient(to bottom, black calc(100% - #{spacer(10)}), transparent);
   }
 }
 

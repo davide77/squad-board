@@ -22,7 +22,7 @@ import { Icon } from "../Icon";
 const MENU_HEADING =
   "has-font-headline text-xs tracking-caps uppercase is-dim has-mb-2";
 const TOOLBAR_BUTTON =
-  "button button--default is-inline-flex is-align-center has-gap-2 has-py-3 has-px-3 text-base has-radius-field";
+  "button button--default is-inline-flex is-align-center has-gap-2 has-py-3 has-px-2 text-base has-radius-field";
 
 /** The strongest side to save or go back to, and the saved plans under it, in a menu above the pitch. */
 export function LineupsMenu() {
@@ -47,9 +47,11 @@ export function LineupsMenu() {
       triggerClassName={`${TOOLBAR_BUTTON} lineups-trigger`}
       trigger={
         <>
-          <Icon name="saveLineup" size="button" />
+          {/* On a laptop the toolbar is as wide as the pitch, so the words alone have to do there: the
+              longest shape name, Who covers and Reset still fit on one line beside them. */}
+          <Icon name="saveLineup" size="button" className="is-md-hidden" />
           {SAVED.button}
-          <Icon name="chevronDown" size="small" className="is-dim" />
+          <Icon name="chevronDown" size="small" className="is-dim is-md-hidden" />
         </>
       }
     >
@@ -118,7 +120,12 @@ export function MoreMenu() {
       align="end"
       triggerClassName={`${TOOLBAR_BUTTON} is-justify-center`}
       triggerLabel={PICK.startOverLabel}
-      trigger={<Icon name="startOver" size="button" />}
+      trigger={
+        <>
+          <Icon name="startOver" size="button" />
+          <span aria-hidden="true">{PICK.reset}</span>
+        </>
+      }
     >
       {(close) => (
         <section>
@@ -271,7 +278,8 @@ export function PickBar({ ref, squadOpen, onOpenSquad }: PickBarProps) {
           onClick={() => act({ type: "openSharePlan", which: "board" })}
         >
           <Icon name="teamSheet" size="button" />
-          <span className="is-hidden is-md-inline" aria-hidden="true">
+          {/* A phone has room for the words on two short lines beside the main button. */}
+          <span className="pick-bar__coach is-inline-block text-left" aria-hidden="true">
             {PICK_BAR.lineupPicture}
           </span>
         </button>

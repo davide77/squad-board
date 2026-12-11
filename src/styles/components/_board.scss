@@ -36,8 +36,8 @@ $short-screen: 760px;
 $pitch-phone-min-height: 260px;
 
 // The narrowest the pitch gets on a short screen: four names and their bench cover on a line still
-// clear each other at this width.
-$pitch-min-width: 440px;
+// clear each other at this width, and on a 1440x900 laptop the whole pitch ends above the bar along the foot.
+$pitch-min-width: 420px;
 
 // Headings on the board, and in the sheets over it, are chalk. Yellow is kept for what the coach acts on:
 // Send call-up, ticked boxes, the step showing and the shirts on the pitch. :where keeps this at the
@@ -391,11 +391,10 @@ $pitch-min-width: 440px;
 // Bench cover, when on: a quiet wash of the kit colour rather than a filled button, so the pitch stays
 // the bright thing on the page.
 // On a phone Line-ups takes the slack in the toolbar row, so the gaps between the controls stay even
-// and Start over still sits on the pitch's right edge.
+// and Reset still sits on the pitch's right edge. Its words start at the left, as on a laptop.
 .lineups-trigger {
   @include max(bp(md)) {
     flex: 1 1 auto;
-    justify-content: center;
   }
 }
 
@@ -403,6 +402,13 @@ $pitch-min-width: 440px;
 // it never switches on and changes nothing. usePitchRoom sets data-pitch-short.
 [data-pitch-short='true'] .cover-toggle {
   display: none;
+}
+
+// On a laptop the toolbar is as wide as the pitch, so this one keeps its sides tight.
+.cover-toggle {
+  @include min(bp(md)) {
+    padding-inline: spacer(2);
+  }
 }
 
 .cover-toggle[aria-pressed='true'] {
@@ -975,6 +981,18 @@ $preview-fade: spacer(8);
 
 // Along the foot of Pick the team, above the docked step tabs on a phone: where the team stands, what to
 // check, and the two ways on. Solid, so nothing scrolling under it shows through.
+// Send to a coach beside the main button on a phone: its words on two short lines, small enough to leave
+// Send call-up on one line.
+.pick-bar__coach {
+  @include max(bp(md)) {
+    max-width: 5em;
+    font-size: font-size(sm);
+    // A button keeps its words on one line; this one wraps.
+    white-space: normal;
+    line-height: line-height(tight);
+  }
+}
+
 .pick-bar {
   position: sticky;
   bottom: calc(var(--dock-height, 0px) + env(safe-area-inset-bottom));

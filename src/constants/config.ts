@@ -49,7 +49,7 @@ export const BOARD_CONFIG = {
    *  name under it, with a little air. Read by pitchFitPx in lib/board/queries. */
   pitchRowPx: 60,
   /** What a short pitch gives up at the foot so the keeper has a row to itself. Matches $keeper-room in _pitch.scss. */
-  keeperRoomPx: 32,
+  keeperRoomPx: 40,
 } as const;
 
 // The club badge a coach can add. It is shrunk to a small square PNG in the browser,

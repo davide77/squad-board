@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import { MATCH, NO_NUMBER, SHAPE } from "@/constants/content/board";
 import { BOARD_CONFIG, PHONE_QUERY } from "@/constants/config";
 import { CUSTOM_FORMATION } from "@/constants/football";
-import { firstName, monogram, shirtName } from "@/lib/board/names";
+import { firstName, shirtCodes, shirtName } from "@/lib/board/names";
 import { byId, coverFor, dupeNumbers, fitLevel, nudgePoint, pitchFitPx, playedMinutes, slots } from "@/lib/board/queries";
 import { useMediaQuery, useNow } from "@/lib/hooks";
 import type { Slot } from "@/lib/board/types";
@@ -73,6 +73,8 @@ function PitchSlot({ slot, now, dupes, onNudge }: PitchSlotProps) {
       className={cx("pitch-slot is-flex is-flex-column is-align-center has-gap-1", {
         "pitch-slot--filled": !!p,
         "pitch-slot--keeper": !!p && slot.role === "GK",
+        // No shirt number yet: an outlined shirt, so the letters read as "no number yet" rather than a number.
+        "pitch-slot--unnumbered": !!p && !p.num,
         // No positions set yet is unknown, not wrong, so only a known misfit is marked.
         "pitch-slot--misfit": !!p && p.pos.length > 0 && fitLevel(p, slot.role) === 0,
         "pitch-slot--selected": matchday ? ui.offSlot === slot.id : ui.pickerSlot === slot.id || (!!p && ui.selected === p.id),
@@ -96,8 +98,8 @@ function PitchSlot({ slot, now, dupes, onNudge }: PitchSlotProps) {
       onKeyDown={onKeyDown}
     >
       <span className="pitch-slot__disc is-flex is-align-center is-justify-center has-radius-pill has-font-headline has-font-bold text-xl leading-tight is-tabular">
-        {/* No shirt number yet: the player's initials, which say who it is, rather than a dash. */}
-        {p ? p.num || monogram(p.name) : ""}
+        {/* No shirt number yet: two letters no one else in the squad has, which say who it is, rather than a dash. */}
+        {p ? p.num || shirtCodes(data.players).get(p.id) : ""}
         {p && p.id === data.captain && <CaptainMark className="pitch-slot__captain" />}
       </span>
       {/* The name and what goes under it. On a short pitch the keeper's sits beside the shirt (_pitch.scss). */}

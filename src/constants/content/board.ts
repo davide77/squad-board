@@ -84,7 +84,7 @@ export const SHAPE = {
   /** Names the area round the pitch for a screen reader, as it has no visible heading. */
   label: "Shape",
   /** The toggle's words beside its icon, and its name on a phone, where it shows the icon alone. */
-  cover: "Cover names",
+  cover: "Who covers",
   /** Under the pitch while cover names are on: the usual hint, then what the small names under each player are. */
   coverHint: "Tap a position to see who can play there. The small names are who can cover it.",
   /** Added to a position's label while cover names are on. */
@@ -109,6 +109,8 @@ export const PICK = {
   saveStrongest: "Save as strongest",
   backToStrongest: "Back to strongest",
   startOver: "Start over",
+  /** The words beside the Start over icon in the toolbar, so it is not mistaken for undo. */
+  reset: "Reset",
   newMatchday: "New matchday",
   clearPitch: "Clear the pitch",
   newMatchdayText:
@@ -186,7 +188,7 @@ export const SQUAD = {
     (injured ? `, ${injured} injured` : "") +
     (away ? `, ${away} unavailable` : ""),
   callUpEveryone: "Call up everyone",
-  clearCallUps: "Clear call-ups",
+  clearCallUps: "Untick everyone",
   empty: "No players yet. Add the squad below.",
   noPosition: "no position set",
   status: {
@@ -351,7 +353,7 @@ export const EXAMPLE = {
   kit: "Pink",
   /** The sheet the example opens in, over the start screen. */
   sheetTag: "Example team",
-  sheetNote: "Made up, so tap, drag and sub as much as you like. Close it and your own team is right where you left it.",
+  sheetNote: "Made up. Tap, drag, sub. Your team's safe.",
   close: "Close example",
 } as const;
 
@@ -758,8 +760,9 @@ export const PICKER = {
   /** Where each choice is now, on the right of the row. */
   fromBench: "Bench",
   fromSquad: "Squad",
-  /** Takes the position's full name, ROLE_NAMES in football.ts, not its code: "Swap from left centre-back". */
-  swapFrom: (role: string) => `Swap from ${role.charAt(0).toLowerCase()}${role.slice(1)}`,
+  /** Takes the position's full name, ROLE_NAMES in football.ts, not its code: "Swap from left centre-back".
+   *  The hyphen is a non-breaking one, so "centre-back" never splits across two lines. */
+  swapFrom: (role: string) => `Swap from ${role.charAt(0).toLowerCase()}${role.slice(1)}`.replace(/-/g, "\u2011"),
   putIn: (name: string, role: string) => `Put ${name} in at ${role}`,
   /** The first thing a tapped player offers, by name: "Bench Toby". */
   toBench: (first: string) => `Bench ${first}`,

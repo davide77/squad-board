@@ -61,6 +61,28 @@ export function monogram(team: string): string {
     .join("");
 }
 
+/**
+ * Two letters for each player who has no shirt number yet, different from every other such player in the
+ * squad: the coach's own initials for them, the initials of a two-part name, else the first letter and the next one that makes it unique
+ * ("Toby" TO, "Timilehin" TI, "Tobias" TB).
+ */
+export function shirtCodes(players: readonly Player[]): ReadonlyMap<string, string> {
+  const codes = new Map<string, string>();
+  const used = new Set<string>();
+  for (const p of players) {
+    if (p.num) continue;
+    const words = plainName(p.name).split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w));
+    const letters = words.join("").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+    const tries: string[] = p.init ? [p.init.slice(0, 2).toUpperCase()] : [];
+    if (words.length > 1) tries.push((words[0].charAt(0) + words[words.length - 1].charAt(0)).toUpperCase());
+    for (let i = 1; i < letters.length; i++) tries.push(letters.charAt(0) + letters.charAt(i));
+    const code = tries.find((t) => !used.has(t)) ?? (letters.slice(0, 2) || "?");
+    used.add(code);
+    codes.set(p.id, code);
+  }
+  return codes;
+}
+
 /** The team name as a file name, or the fallback when there is none. */
 export function teamSlug(team: string, fallback: string): string {
   const slug = team.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();

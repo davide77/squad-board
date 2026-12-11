@@ -20,7 +20,7 @@ import {
   useMediaQuery,
   useScrollLock,
 } from "@/lib/hooks";
-import { firstName, monogram } from "@/lib/board/names";
+import { firstName, shirtCodes } from "@/lib/board/names";
 import {
   byId,
   fitLevel,
@@ -56,7 +56,8 @@ interface ChoiceProps {
 }
 
 function Choice({ player: p, role, from, push = false }: ChoiceProps) {
-  const { act } = useBoard();
+  const { state, act } = useBoard();
+  const codes = shirtCodes(state.data.players);
   return (
     <button
       type="button"
@@ -73,7 +74,7 @@ function Choice({ player: p, role, from, push = false }: ChoiceProps) {
         )}
         aria-hidden="true"
       >
-        {p.num || monogram(p.name)}
+        {p.num || codes.get(p.id)}
       </span>
       <span className="is-flex is-flex-column is-flex-1 is-min-w-0">
         <span className="has-font-medium is-truncate">{p.name}</span>
@@ -389,7 +390,7 @@ export function BenchRest() {
       ref={panelRef}
       aria-label={REST.title}
       data-covered={!!state.ui.pickerSlot}
-      className="bench-rest is-flex is-flex-column has-gap-2 bg-board-2 has-pt-4 has-px-4"
+      className="bench-rest is-flex is-flex-column has-gap-2 bg-board-2 has-pt-4 has-pl-6 has-pr-4"
     >
       <div className="is-flex is-align-baseline is-justify-between has-gap-2">
         <h3 className="text-2xl leading-tight">{REST.title}</h3>

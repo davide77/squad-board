@@ -114,6 +114,18 @@ $pitch-short: 400px; // Matches BOARD_CONFIG.pitchShortPx, which hides the bench
     border-color: color(keeper-edge);
   }
 
+  // No shirt number yet: the letters sit on an outlined shirt, so they read as "no number yet", not as a
+  // number. Chalk letters, which read on the board whatever the club colour.
+  &--unnumbered &__disc {
+    color: color(chalk);
+    background-color: color(board-2);
+    border: 2px solid color(kit);
+  }
+
+  &--keeper#{&}--unnumbered &__disc {
+    border-color: color(chalk);
+  }
+
   // Out of position: a gap in the board colour, then the Out ring, so it shows on any kit colour.
   &--misfit &__disc {
     box-shadow: 0 2px 0 tint(black, 35%), 0 0 0 2px color(board), 0 0 0 5px color(out);
@@ -238,13 +250,13 @@ $pitch-short: 400px; // Matches BOARD_CONFIG.pitchShortPx, which hides the bench
       calc(clamp(#{$pitch-line-inset}, var(--y) * (1cqb - #{$keeper-room} / 100) - 50%, 100cqb - #{$pitch-line-inset} - 100%) + var(--pull-y, 0px));
   }
 
-  // The keeper stands on the goal line with the name tucked up against the shirt, so the whole stack is
+  // The keeper stands just inside the goal line with the name tucked up against the shirt, so the name never sits on a line and the whole stack is
   // a little shorter and the shirt sits clear of the back line's names.
   .pitch-slot--keeper {
     gap: 0;
     translate:
       calc(var(--x) * 1cqi - 50% + var(--pull-x, 0px))
-      calc(100cqb - 100% + var(--pull-y, 0px));
+      calc(100cqb - #{$pitch-line-inset} - #{spacer(1)} - 100% + var(--pull-y, 0px));
 
     .pitch-slot__label {
       margin-top: (-(spacer(1)));
