@@ -1,4 +1,5 @@
 import { HANDOFF_CONFIG, PLAN_LINK_CONFIG } from "@/constants/config";
+import { KIT_COLOURS } from "@/constants/brand";
 import { CUSTOM_FORMATION, FORMATS, FORMATIONS, type FormatKey } from "@/constants/football";
 import { SHARE_PLAN, SHEET } from "@/constants/content/board";
 import { ROUTES, planPath } from "@/constants/routes";
@@ -17,6 +18,8 @@ export interface IncomingPlan {
   readonly plan: NamedLineup;
   readonly team: string;
   readonly format: FormatKey;
+  /** The sender's club colour, as a place in KIT_COLOURS, for the preview picture. */
+  readonly colour: number;
 }
 
 /** The plan as it travels. Short keys keep the link short. */
@@ -30,6 +33,8 @@ interface Wire {
   readonly m: FormatKey;
   /** Custom marker positions, as [x, y] pairs. Empty for a named formation. */
   readonly c: readonly (readonly [number, number])[];
+  /** The club colour. Links made before it was added have none, and show the first colour. */
+  readonly o?: number;
 }
 
 const cut = (text: string, max: number) => text.trim().slice(0, max);
@@ -49,6 +54,7 @@ export async function planCode(d: BoardData, plan: NamedLineup, note: string): P
     k: cut(d.team, PLAN_LINK_CONFIG.teamMax),
     m: d.format,
     c: plan.formation === CUSTOM_FORMATION ? plan.custom.map((p) => [Math.round(p.x), Math.round(p.y)] as const) : [],
+    o: d.colour,
   };
   const squeezed = new Blob([JSON.stringify(wire)]).stream().pipeThrough(new CompressionStream(HANDOFF_CONFIG.compression));
   const bytes = new Uint8Array(await new Response(squeezed).arrayBuffer());
@@ -66,6 +72,7 @@ export function readPlanParam(hash: string): string | null {
 }
 
 const isFormat = (v: unknown): v is FormatKey => typeof v === "string" && v in FORMATS;
+const isColour = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) < KIT_COLOURS.length;
 const inPitch = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 100;
 
 function readPoints(v: unknown): Point[] | null {
@@ -93,7 +100,8 @@ function readWire(raw: unknown): IncomingPlan | null {
   const name = text(w.n, PLAN_LINK_CONFIG.nameMax) || w.f;
   const note = text(w.t, PLAN_LINK_CONFIG.noteMax);
   const plan: NamedLineup = { formation: w.f, custom: w.f === CUSTOM_FORMATION ? custom : [], xi: {}, bench: [], name };
-  return { plan: note ? { ...plan, note } : plan, team: text(w.k, PLAN_LINK_CONFIG.teamMax), format };
+  const colour = isColour(w.o) ? w.o : 0;
+  return { plan: note ? { ...plan, note } : plan, team: text(w.k, PLAN_LINK_CONFIG.teamMax), format, colour };
 }
 
 /** The plan a code carries, or null when the link was cut short or is not one of ours. */

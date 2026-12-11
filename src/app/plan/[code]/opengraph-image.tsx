@@ -11,7 +11,7 @@ import { readPlanCode } from "@/lib/board/plan-link";
 import { slotsFor } from "@/lib/board/queries";
 import { headlineFont } from "@/lib/og-font";
 
-// The preview a plan link shows in WhatsApp: the shape on a pitch, with positions on the markers,
+// The preview a plan link shows in WhatsApp, in the sender's club colour: the shape on a pitch, with positions on the markers,
 // the plan's name, who sent it and the coach's note. Never a player, because the link carries none.
 //
 // ImageResponse renders with Satori, which reads inline `style` only: no stylesheet, no classes.
@@ -85,7 +85,7 @@ function Markings({ colour }: { readonly colour: string }) {
 export default async function PlanImage({ params }: Props) {
   const { code } = await params;
   const [incoming, logo, fonts] = await Promise.all([readPlanCode(code), mark(), headlineFont()]);
-  const kit = KIT_COLOURS[0];
+  const kit = KIT_COLOURS[incoming?.colour ?? 0] ?? KIT_COLOURS[0];
   const head = fonts.length ? OG_IMAGE.fontName : undefined;
 
   // A broken link still gets a card: the plain Gafferboard one, with the name and the domain.

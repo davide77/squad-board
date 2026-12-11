@@ -14,6 +14,7 @@ function board(): BoardData {
     team: "Ayat U10",
     format: "9v9",
     formation: "3-2-3",
+    colour: 2,
     players: [{ ...d.players[0], id: "p1", name: "Luca Rossi" } as BoardData["players"][number]],
   };
 }
@@ -46,6 +47,7 @@ describe("plan links", () => {
       plan: { name: "Plan A", formation: "3-2-3", custom: [], xi: {}, bench: [], note: "Press high." },
       team: "Ayat U10",
       format: "9v9",
+      colour: 2,
     });
   });
 
@@ -69,6 +71,13 @@ describe("plan links", () => {
     const code = codeIn(link);
     expect(code).toMatch(/^[A-Za-z0-9_-]+$/);
     expect(readPlanParam(boardWithPlan(code).split("#")[1])).toBe(code);
+  });
+
+  it("falls back to the first club colour for an old or doctored link", async () => {
+    const wire = { v: 1, n: "Plan A", f: "3-2-3", t: "", k: "", m: "9v9", c: [] };
+    expect((await readPlanCode(await codeOf(wire)))?.colour).toBe(0);
+    expect((await readPlanCode(await codeOf({ ...wire, o: 99 })))?.colour).toBe(0);
+    expect((await readPlanCode(await codeOf({ ...wire, o: 1.5 })))?.colour).toBe(0);
   });
 
   it("finds nothing in an address without a plan", () => {
