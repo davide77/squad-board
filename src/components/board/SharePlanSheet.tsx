@@ -174,10 +174,10 @@ function SendButtons({ choices, picture }: { readonly choices: Choices; readonly
   // On a laptop: copy the picture first, and only once it is on the clipboard open the WhatsApp app. Chrome
   // refuses a copy from a page that has lost focus, so opening WhatsApp first left the clipboard empty.
   // WhatsApp opens with nothing typed in: handed a line, it sends the line alone before the coach can paste.
-  // Only the picture goes on the clipboard, so the paste cannot come in as text.
+  // The line goes on the clipboard with the picture, as Copy does, and WhatsApp pastes it as the caption.
   async function copyForWhatsApp() {
     if (!picture) return;
-    const ok = await copyPicture(picture.blob);
+    const ok = await copyPicture(picture.blob, caption);
     if (!ok) return saveInstead(picture.blob);
     trackSend(ANALYTICS_EVENTS.planShared, data, SENT_HOW.whatsapp);
     act({ type: "notify", text: say.planPaste(keys) });

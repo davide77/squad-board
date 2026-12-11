@@ -184,7 +184,7 @@ export const GAFFER: Readonly<Record<VoiceKey, GafferLines>> = {
     planWrongFormat: (format) => `That plan's for ${format}. Not this board.`,
     planPictureSaved: "Picture saved, line copied. Send both to the coach.",
     planCopied: "Picture and line copied. Paste them in the chat.",
-    planPaste: (keys) => `Picture copied. Open the chat in WhatsApp and press ${keys}.`,
+    planPaste: (keys) => `Picture and line copied. Open the chat in WhatsApp and press ${keys}.`,
 
     waiting: (first, more) => (more ? `${first} and ${more} more haven't been on.` : `${first} hasn't been on yet.`),
     everyonePlayed: "Everyone's played. Good.",
@@ -266,7 +266,7 @@ export const GAFFER: Readonly<Record<VoiceKey, GafferLines>> = {
     planWrongFormat: (format) => `That plan was made for ${format}, so it won't fit this board. Worth a look all the same.`,
     planPictureSaved: "Plan picture downloaded and the line under it copied. Ready for the other coach.",
     planCopied: "Plan picture and the line under it copied. Paste them into the chat.",
-    planPaste: (keys) => `Plan picture copied. Open the coach's chat in WhatsApp and press ${keys} to put it in.`,
+    planPaste: (keys) => `Plan picture and the line under it copied. Open the coach's chat in WhatsApp and press ${keys} to put them in.`,
 
     waiting: (first, more) =>
       more ? `${first} and ${more} more are still waiting for a go.` : `${first}'s still waiting for a go.`,
