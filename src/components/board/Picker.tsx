@@ -172,9 +172,25 @@ function PickerBody({
     <>
       <div className="is-flex is-align-start is-justify-between has-gap-2">
         <div className="is-flex is-flex-column has-gap-1 is-min-w-0">
-          <h3 id={titleId} className="text-2xl leading-tight">
-            {ROLE_NAMES[slot.role]}
-          </h3>
+          <div className="is-flex is-align-center has-gap-3">
+            {/* On a phone the sheet covers the pitch, so it shows the shirt that was tapped: the same
+                shirt the squad list draws (_roster.scss). */}
+            {current && (
+              <span
+                className={cx(
+                  "roster-row__chip roster-row__chip--in is-flex is-md-hidden is-align-center is-justify-center has-font-headline has-font-bold text-md is-tabular has-radius-pill is-shrink-0",
+                  slot.role === "GK" && "roster-row__chip--keeper",
+                  !current.num && "roster-row__chip--letters",
+                )}
+                aria-hidden="true"
+              >
+                {current.num || shirtCodes(data.players).get(current.id)}
+              </span>
+            )}
+            <h3 id={titleId} className="text-2xl leading-tight">
+              {ROLE_NAMES[slot.role]}
+            </h3>
+          </div>
           {current && plays && (
             <p className="text-sm is-out">
               {PICKER.outOfPosition(firstName(current.name), plays)}

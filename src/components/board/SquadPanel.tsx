@@ -217,7 +217,7 @@ export function SquadPanel() {
         </div>
         <Button
           variant="quiet"
-          className="is-shrink-0"
+          className="is-shrink-0 has-py-3"
           onClick={() => act({ type: "toggleCallUps" })}
         >
           {anyOut ? SQUAD.callUpEveryone : SQUAD.clearCallUps}
@@ -278,7 +278,7 @@ export function SquadPanel() {
       {!showAdd && (
         <Button
           icon="add"
-          className="has-mt-3"
+          className="has-mt-3 has-py-3"
           aria-expanded={false}
           onClick={() => setAdding(true)}
         >

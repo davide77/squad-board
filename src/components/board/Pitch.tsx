@@ -194,8 +194,7 @@ export function Pitch() {
     <div
       id={PITCH_ID}
       tabIndex={-1}
-      // Cover names add a line under each name, so the rows make room for it (_pitch.scss).
-      className={cx("pitch is-w-full has-radius-panel", state.data.showCover && "pitch--covers")}
+      className="pitch is-w-full has-radius-panel"
       style={fit}
       data-pitch
       data-settled={settled || undefined}

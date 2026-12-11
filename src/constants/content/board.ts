@@ -173,7 +173,6 @@ export const SQUAD = {
   /** On a row, for a starter playing somewhere they do not play. */
   playing: (role: string) => `Playing ${role}`,
   /** The chip on a row for a player with no shirt number. */
-  noNumber: "-",
   noNumberLabel: "No shirt number",
   count: (n: number) => `${n} ${n === 1 ? "player" : "players"}`,
   startTitle: "Getting started",

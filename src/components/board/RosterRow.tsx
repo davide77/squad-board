@@ -18,6 +18,7 @@ import {
 } from "@/lib/board/queries";
 import { useNow } from "@/lib/hooks";
 import type { Player } from "@/lib/board/types";
+import { shirtCodes } from "@/lib/board/names";
 import { cx } from "../cx";
 import { useBoard } from "./BoardProvider";
 import { Icon } from "../Icon";
@@ -101,14 +102,18 @@ export function RosterRow({ player: p, moves, dupe }: RosterRowProps) {
         onClick={() => act({ type: "toggleEdit", id: p.id })}
       >
         <span
+          // The same shirt as on the pitch and in the picker: the club colour once called up, chalk for
+          // the keeper, an outline with two letters while there is no number. Not called up stays plain.
           className={cx(
-            "roster-row__chip is-flex is-align-center is-justify-center has-font-headline has-font-bold text-md is-tabular has-radius-sm is-shrink-0",
-            !p.num && "roster-row__chip--empty",
+            "roster-row__chip is-flex is-align-center is-justify-center has-font-headline has-font-bold text-md is-tabular has-radius-pill is-shrink-0",
+            !p.out && "roster-row__chip--in",
+            !p.out && slot?.role === "GK" && "roster-row__chip--keeper",
+            !p.num && "roster-row__chip--letters",
             dupe && "roster-row__chip--dupe",
           )}
           aria-hidden="true"
         >
-          {p.num || SQUAD.noNumber}
+          {p.num || shirtCodes(data.players).get(p.id)}
         </span>
         <span className="is-flex is-flex-column is-min-w-0">
           <span className="is-flex is-align-center has-gap-2 is-min-w-0">

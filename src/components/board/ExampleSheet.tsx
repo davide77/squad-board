@@ -36,11 +36,11 @@ function ExampleBar({ titleId, onClose, onGrab }: ExampleBarProps) {
         <p id={titleId} className="has-font-headline has-font-bold text-base tracking-heading is-kit is-shrink-0">
           {EXAMPLE.sheetTag}
         </p>
-        {/* On a phone the pitch needs the room: the tag and the close button say enough. */}
-        <p className="is-hidden is-md-block is-min-w-0 is-truncate text-base is-dim">{EXAMPLE.sheetNote}</p>
+        {/* On a phone too, under the tag, so nobody wonders whose team has loaded. */}
+        <p className="is-min-w-0 text-sm leading-snug is-dim">{EXAMPLE.sheetNote}</p>
       </div>
       {/* Quiet, so Send call-up stays the one filled button on the screen. */}
-      <Button onClick={onClose}>
+      <Button className="has-py-3" onClick={onClose}>
         {EXAMPLE.close}
       </Button>
     </div>

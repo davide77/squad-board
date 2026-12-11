@@ -54,6 +54,33 @@
 
     // Flat over the top of the example, lifted once the coach scrolls it under the bar.
     @include edge-lift-scroll(bottom);
+
+    // A short fade under the bar once the example scrolls, so a row of shirts passing under it fades
+    // away rather than being sliced, leaving names floating with no shirt above them. At the top it is
+    // not there, so it never dims the team name.
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      height: spacer(9);
+      background: linear-gradient(to bottom, color(board), transparent);
+      opacity: 0;
+      pointer-events: none;
+
+      @supports (animation-timeline: scroll()) {
+        animation: example-bar-fade linear both;
+        animation-timeline: scroll(nearest block);
+        animation-range: 0 spacer(9);
+      }
+    }
+  }
+
+  // The sheet ends at the bar along the foot: no empty card under it on a laptop.
+  .board--steps {
+    @include min(bp(md)) {
+      padding-bottom: spacer(4);
+    }
   }
 
   // The picker opens as its own sheet over this one on a phone, with its own grabber: one is enough.
@@ -65,5 +92,11 @@
   // column scrolls with the rest, as it does on a phone.
   .board-step__centre {
     position: static;
+  }
+}
+
+@keyframes example-bar-fade {
+  to {
+    opacity: 1;
   }
 }

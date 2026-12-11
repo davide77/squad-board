@@ -249,24 +249,23 @@ export function PickBar({ ref, squadOpen, onOpenSquad }: PickBarProps) {
       <div className="is-w-full is-md-hidden">
         <SquadBar open={squadOpen} onOpen={onOpenSquad} />
       </div>
-      {/* The Gaffer, reacting to what the coach just did, right beside the buttons. Once he goes quiet he
-          steps out and the counts take his place. On a phone the pitch needs the row: the counts are on the
-          squad bar above, and the undo note says what changed. */}
-      <div className="pick-bar__gaffer is-hidden is-md-flex is-align-center is-min-w-0">
-        {reaction ? (
-          <>
+      {/* The counts stay put, so this corner never swaps one thing for another. The Gaffer, reacting to what
+          the coach just did, speaks up beside them and steps out once he goes quiet. On a phone the pitch
+          needs the row: the counts are on the squad bar above, and the undo note says what changed. */}
+      <div className="pick-bar__gaffer is-hidden is-md-flex is-align-center has-gap-4 is-min-w-0">
+        <p className="is-flex is-flex-wrap is-align-center has-gap-3 text-base is-dim is-shrink-0">
+          <span>{PICK_BAR.ready(onPitch, bench, out)}</span>
+          {flagged > 0 && (
+            <span className="pick-bar__check text-sm">
+              {PICK_BAR.checks(flagged)}
+            </span>
+          )}
+        </p>
+        {reaction && (
+          <span className="is-flex is-align-center is-min-w-0">
             <GafferAvatar />
             <GafferBubble key={reaction.id} text={reaction.text} oneLine />
-          </>
-        ) : (
-          <p className="is-hidden is-md-flex is-flex-wrap is-align-center has-gap-3 text-base is-dim is-min-w-0">
-            <span>{PICK_BAR.ready(onPitch, bench, out)}</span>
-            {flagged > 0 && (
-              <span className="pick-bar__check text-sm">
-                {PICK_BAR.checks(flagged)}
-              </span>
-            )}
-          </p>
+          </span>
         )}
       </div>
       <div className="pick-bar__actions is-flex has-gap-2">

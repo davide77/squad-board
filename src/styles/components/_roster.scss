@@ -235,10 +235,34 @@
   background-color: color(board-2);
   border: 1px solid $edge;
 
-  &--empty {
-    color: color(dimmer);
+  // Called up: the shirt the player wears on the pitch and in the picker.
+  &--in {
+    color: color(kit-ink);
+    background-color: color(kit);
+    border-color: color(kit-edge);
+  }
+
+  &--in#{&}--keeper {
+    color: color(board);
+    background-color: color(chalk);
+    border-color: color(keeper-edge);
+  }
+
+  // No number yet: two letters on an outlined shirt, as on the pitch.
+  &--letters {
+    color: color(dim);
     background-color: transparent;
     border-style: dashed;
+  }
+
+  &--in#{&}--letters {
+    color: color(chalk);
+    background-color: color(board-2);
+    border: 2px solid color(kit);
+  }
+
+  &--in#{&}--keeper#{&}--letters {
+    border-color: color(chalk);
   }
 
   &--dupe {
