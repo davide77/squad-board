@@ -39,9 +39,10 @@
   }
 }
 
+// No fill and no edge, but chalk text: brand.md keeps Dim for secondary text, and a dim label reads as off.
 .button--quiet {
   background-color: transparent;
-  color: color(dim);
+  color: color(chalk);
 
   &:hover:not(:disabled) {
     background-color: color(board-2);

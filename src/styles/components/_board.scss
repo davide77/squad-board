@@ -28,18 +28,19 @@ $phone-pitch-headroom: spacer(11) * 5;
 // shows above that bar without scrolling.
 $pick-first-view: spacer(11) * 4 + spacer(9);
 
-// The shortest the pitch on Pick the team gets on a short laptop screen. Below this the page scrolls.
-$pick-pitch-min-height: 220px;
+// The shortest the pitch on Pick the team gets on a short laptop screen: the closest rows of a shape sit
+// a shirt and a name apart. Shorter than this would overlap them, so the page scrolls a little instead.
+$pick-pitch-min-height: 300px;
 
 // A laptop window this short or shorter drops the hint under the pitch on Pick the team, for the room.
 $short-screen: 760px;
 
-// The shortest a phone squeezes the pitch on a very short screen. Below this the page scrolls instead.
-$pitch-phone-min-height: 220px;
+// The shortest a phone squeezes the pitch, for the same reason. Below this the page scrolls a little.
+$pitch-phone-min-height: 300px;
 
-// The narrowest the pitch gets on a short screen. A short pitch sets each bench cover beside its name,
-// and four of those on a line need this much width to stay clear of each other.
-$pitch-min-width: 480px;
+// The narrowest the pitch gets on a short screen: four names and their bench cover on a line still
+// clear each other at this width.
+$pitch-min-width: 440px;
 
 // Headings on the board, and in the sheets over it, are chalk. Yellow is kept for what the coach acts on:
 // Send call-up, ticked boxes, the step showing and the shirts on the pitch. :where keeps this at the
@@ -49,8 +50,8 @@ $pitch-min-width: 480px;
 }
 
 .board {
-  // Pitch lines take a faint wash of the kit colour.
-  --line: #{tint(kit, 24%)};
+  // Pitch lines are faint chalk. brand.md keeps the kit colour for the XI, the bench and the main actions.
+  --line: #{tint(chalk, 18%)};
 
   // A loaded board, with the step tabs. Room under the last panel so the docked tabs never cover it.
   &--steps {
@@ -395,6 +396,14 @@ $pitch-min-width: 480px;
   @include max(bp(md)) {
     flex: 1 1 auto;
     justify-content: center;
+  }
+}
+
+// On a laptop the controls keep their own width, so Start over sits the same gap from Bench cover as
+// the others sit from each other, rather than out at the pitch's edge.
+.shape-tools {
+  @include min(bp(md)) {
+    flex: 0 1 auto;
   }
 }
 
@@ -975,6 +984,13 @@ $preview-fade: spacer(8);
   margin-top: spacer(6);
   background-color: color(board);
   border-top: 1px solid $edge;
+
+  // The squad list's rail sits a little outside the column, so the bar reaches as far and covers it as
+  // the list scrolls under. The padding puts the bar's contents back where they were.
+  @include min(bp(md)) {
+    margin-inline: (-(spacer(3)));
+    padding-inline: spacer(3);
+  }
 
   // While it is pinned over the squad it lifts off it, with a hairline and a short shadow; back in its
   // place at the foot of the step it sits flat. The page scrolls, not the bar's own box, so it asks

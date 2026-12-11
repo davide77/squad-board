@@ -4,17 +4,14 @@
 $pitch-wide: 3;
 $pitch-long: 4;
 
+// How far in from each end the goal lines are drawn: 10 of the 400 in PitchMarkings.
+$pitch-line-inset: 2.5cqb;
+
 // Below this width the rows of a shape sit closer than a full size marker is tall.
 $pitch-tight: 300px;
 
 // Below this length the rows of a shape sit closer than a full size marker is tall.
 $pitch-short: 400px;
-
-// The widest the bench cover gets beside the name on a short pitch, so neighbours in a row stay apart.
-$pitch-cover-inline: 44px;
-
-// The widest a name gets beside its bench cover on a short pitch.
-$pitch-name-inline: 52px;
 
 .pitch {
   position: relative;
@@ -57,11 +54,12 @@ $pitch-name-inline: 52px;
   color: inherit;
   cursor: pointer;
   // --pull-x and --pull-y are the give of a custom marker dragged past its edge (useBoardDrag), 0 otherwise.
-  // The length is clamped so the whole marker, cover name included, stays on a short pitch: 100% is the
-  // marker's own height, so the keeper's stack stops at the goal line rather than running off it.
+  // The length is clamped so the whole marker, cover name included, stays inside the lines: 100% is the
+  // marker's own height, so the keeper's stack stops at the goal line rather than running over it. The
+  // lines sit $pitch-line-inset in from each end (PitchMarkings draws them 10 in from a 400 long box).
   translate:
     calc(var(--x) * 1cqi - 50% + var(--pull-x, 0px))
-    calc(clamp(0px, var(--y) * 1cqb - 50%, 100cqb - 100%) + var(--pull-y, 0px));
+    calc(clamp(#{$pitch-line-inset}, var(--y) * 1cqb - 50%, 100cqb - #{$pitch-line-inset} - 100%) + var(--pull-y, 0px));
   touch-action: none;
 
   &__disc {
@@ -202,34 +200,11 @@ $pitch-name-inline: 52px;
   }
 }
 
-// A short pitch has no room for the bench cover under the name, so it sits beside it on one line, and
-// each row keeps clear of the next.
+// A short pitch has no room for the bench cover under each name, so it shows the names alone, centred
+// under their shirts. The picker still says who can step in.
 @container pitch (max-height: #{$pitch-short}) {
-  // The marker sizes to its one line rather than the usual fixed width, and stays centred on its spot.
-  .pitch-slot {
-    width: max-content;
-  }
-
-  // Capped, so four on a line still clear each other: a long name ends in an ellipsis.
-  .pitch-slot__name {
-    display: block;
-    max-width: $pitch-name-inline;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .pitch-slot__label {
-    flex-direction: row;
-    gap: spacer(1);
-  }
-
-  // The names alone are capped, not the bench icon beside them.
   .pitch-slot__cover {
-    max-width: none;
-  }
-
-  .pitch-slot__cover-names {
-    max-width: $pitch-cover-inline;
+    display: none;
   }
 
   // The keeper has the row to themself, so the name hangs beside the shirt. The marker is then only the
@@ -242,8 +217,9 @@ $pitch-name-inline: 52px;
     translate: 0 -50%;
   }
 
-  // Nothing else on the keeper's line, so the name runs full length.
   .pitch-slot--keeper .pitch-slot__name {
     max-width: none;
+    white-space: nowrap;
   }
 }
+

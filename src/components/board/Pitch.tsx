@@ -100,7 +100,7 @@ function PitchSlot({ slot, now, dupes, onNudge }: PitchSlotProps) {
         {p ? p.num || monogram(p.name) : ""}
         {p && p.id === data.captain && <CaptainMark className="pitch-slot__captain" />}
       </span>
-      {/* The name and what goes under it. A short pitch sets them on one line (_pitch.scss). */}
+      {/* The name and what goes under it. On a short pitch the keeper's sits beside the shirt (_pitch.scss). */}
       <span className="pitch-slot__label is-flex is-flex-column is-align-center has-gap-1">
         {p ? (
           <span className="pitch-slot__name text-2xs leading-snug text-center has-radius-sm">
@@ -116,7 +116,7 @@ function PitchSlot({ slot, now, dupes, onNudge }: PitchSlotProps) {
           cover && (
             <span className="pitch-slot__cover is-inline-flex is-align-center has-gap-1 text-xs is-dim">
               <Icon name="bench" size="tiny" />
-              <span className="pitch-slot__cover-names is-truncate is-min-w-0">{cover}</span>
+              <span className="is-truncate is-min-w-0">{cover}</span>
             </span>
           )
         )}

@@ -36,7 +36,8 @@ export function emptyData(): BoardData {
     bench: [],
     subs: [],
     lineups: [],
-    showCover: true,
+    // Off until the coach asks for it: the names alone keep a full row readable on a phone.
+    showCover: false,
     custom: [],
     nameStyle: "first",
     preset: null,
@@ -244,7 +245,7 @@ export function readBoard(raw: unknown): BoardData | null {
     bench: ids(raw.bench),
     subs: list(raw.subs).map(readSub).filter(notNull),
     lineups: list(raw.lineups).map(readNamedLineup).filter(notNull),
-    showCover: raw.showCover !== false,
+    showCover: raw.showCover === true,
     custom,
     nameStyle: NAME_STYLES.some((o) => o.key === style) ? (style as NameStyle) : "first",
     preset: readLineup(raw.preset),

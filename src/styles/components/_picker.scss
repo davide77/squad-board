@@ -68,13 +68,17 @@
   }
 
   // The list takes what height is left and scrolls, so the Bench and Leave out buttons stay in view.
+  // It fades out at the foot, so a list cut short reads as one that scrolls, and the room under the last
+  // row lets that row scroll clear of the fade.
   &__list {
     flex: 1 1 auto;
     min-height: 0;
     margin-inline: (-(spacer(4)));
     padding-inline: spacer(4);
+    padding-bottom: spacer(6);
     overflow: auto;
     overscroll-behavior: contain;
+    mask-image: linear-gradient(to bottom, black calc(100% - #{spacer(6)}), transparent);
   }
 
   &__actions {

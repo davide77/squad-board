@@ -57,7 +57,7 @@ function Choice({ player: p, role, from, push = false }: ChoiceProps) {
   return (
     <button
       type="button"
-      className="picker-option is-flex is-align-center has-gap-3 is-w-full text-left has-py-2 has-px-2 has-radius-field"
+      className="picker-option is-flex is-align-center has-gap-3 is-w-full text-left has-py-2 has-px-2"
       data-pick
       aria-label={PICKER.putIn(p.name, role)}
       onClick={() => act({ type: "pickerPick", pid: p.id })}
