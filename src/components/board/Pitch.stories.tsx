@@ -42,7 +42,7 @@ export const PickingTheTeam: Story = {
     await expect(markers).toHaveLength(11);
     await expect(canvasElement.querySelectorAll(".pitch-slot--keeper")).toHaveLength(1);
     // Each marker names the player and the position for a screen reader.
-    await expect(canvas.getByRole("button", { name: "1 Alex, GK" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: /^1 Alex, GK/ })).toBeVisible();
   },
 };
 

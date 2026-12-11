@@ -86,6 +86,10 @@ export const SHAPE = {
   /** The toggle's words beside its icon; on a phone the icon alone, named by showCover and aria-pressed. */
   cover: "Bench cover",
   showCover: "Show bench cover",
+  /** Under the pitch while bench cover is on: the usual hint, then what the small names under each player are. */
+  coverHint: "Tap a position to see who can play there. The small names under each player are who on the bench can step in.",
+  /** Added to a position's label while bench cover is on. */
+  coverNote: (names: string) => `, bench cover ${names}`,
   slotEmpty: (role: string) => `${role}, empty`,
   /** Said after an arrow key moves a custom marker, as its role can change with where it sits. */
   markerNow: (role: string) => `Now ${role}`,

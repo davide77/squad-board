@@ -4,6 +4,7 @@ import { useId } from "react";
 import { SHAPE } from "@/constants/content/board";
 import { CUSTOM_FORMATION, FORMATS } from "@/constants/football";
 import { Button } from "../Button";
+import { cx } from "../cx";
 import { useBoard } from "./BoardProvider";
 import { LineupsMenu, MoreMenu } from "./PickActions";
 import { Pitch } from "./Pitch";
@@ -73,7 +74,12 @@ export function ShapePanel() {
       </div>
 
       <Pitch />
-      <p className="text-sm is-dim has-mt-3">{ui.posMode ? SHAPE.moveHint : SHAPE.hint}</p>
+      {/* The pitch leaves room for this line on a laptop (usePitchRoom). On a phone the bar along the foot
+          would cover it, so the bench icon under each player carries bench cover there; only the moving
+          positions hint, which the coach needs, shows on a phone. */}
+      <p className={cx("text-sm is-dim has-mt-3", !ui.posMode && "is-hidden is-md-block")} data-below-pitch>
+        {ui.posMode ? SHAPE.moveHint : anyPositions && data.showCover ? SHAPE.coverHint : SHAPE.hint}
+      </p>
     </section>
   );
 }

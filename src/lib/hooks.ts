@@ -158,7 +158,14 @@ export function usePitchRoom(
       const dock =
         parseFloat(getComputedStyle(root).getPropertyValue("--dock-height")) ||
         0;
-      const room = `${Math.max(0, Math.floor(viewHeight - top - (footRef.current?.offsetHeight ?? 0) - dock - gap))}px`;
+      // A line kept in view under the pitch, such as the hint, takes its room too, margin included.
+      const below = root.querySelector<HTMLElement>("[data-below-pitch]");
+      const under =
+        below && below.offsetHeight > 0
+          ? below.getBoundingClientRect().bottom -
+            pitch.getBoundingClientRect().bottom
+          : 0;
+      const room = `${Math.max(0, Math.floor(viewHeight - top - under - (footRef.current?.offsetHeight ?? 0) - dock - gap))}px`;
       if (root.style.getPropertyValue("--pitch-room") !== room)
         root.style.setProperty("--pitch-room", room);
     };

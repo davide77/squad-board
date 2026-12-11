@@ -29,7 +29,7 @@ type Story = StoryObj<typeof meta>;
 
 export const OpensOnTap: Story = {
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "9 Taylor, ST" }));
+    await userEvent.click(canvas.getByRole("button", { name: /^9 Taylor, ST/ }));
     const sheet = await canvas.findByRole("dialog", { name: ROLE_NAMES.ST });
     // The striker on the bench is offered first, under the position they play.
     await expect(within(sheet).getByRole("group", { name: PICKER.playsThere })).toHaveTextContent("Kit");
@@ -40,18 +40,18 @@ export const OpensOnTap: Story = {
 
 export const PicksAPlayer: Story = {
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "9 Taylor, ST" }));
+    await userEvent.click(canvas.getByRole("button", { name: /^9 Taylor, ST/ }));
     const sheet = await canvas.findByRole("dialog");
     const suited = within(sheet).getByRole("group", { name: PICKER.playsThere });
     await userEvent.click(within(suited).getByRole("button", { name: PICKER.putIn("Kit", "ST") }));
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
-    await expect(canvas.getByRole("button", { name: "16 Kit, ST" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: /^16 Kit, ST/ })).toBeVisible();
   },
 };
 
 export const EscapeCloses: Story = {
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "1 Alex, GK" }));
+    await userEvent.click(canvas.getByRole("button", { name: /^1 Alex, GK/ }));
     await canvas.findByRole("dialog");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());

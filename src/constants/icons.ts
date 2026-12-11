@@ -19,6 +19,8 @@ export const ICON_SIZES = {
   board: 24,
   button: 20,
   small: 16,
+  /** Beside the small names under a pitch marker, such as bench cover. */
+  tiny: 12,
 } as const;
 
 export type IconSize = keyof typeof ICON_SIZES;

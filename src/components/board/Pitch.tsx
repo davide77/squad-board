@@ -9,6 +9,7 @@ import { byId, coverFor, dupeNumbers, fitLevel, nudgePoint, playedMinutes, slots
 import { useMediaQuery, useNow } from "@/lib/hooks";
 import type { Slot } from "@/lib/board/types";
 import { cx } from "../cx";
+import { Icon } from "../Icon";
 import { useBoard } from "./BoardProvider";
 import { PitchMarkings } from "./PitchMarkings";
 import { CaptainMark } from "./CaptainMark";
@@ -43,7 +44,7 @@ function PitchSlot({ slot, now, dupes, onNudge }: PitchSlotProps) {
       ? coverFor(data, slot.id)
           .slice(0, BOARD_CONFIG.coverNamesShown)
           .map((c) => firstName(c.name))
-          .join(" / ")
+          .join(", ")
       : "";
   // Unitless shares of the pitch: _pitch.scss turns them into container units.
   const position = { "--x": slot.x, "--y": 100 - slot.y } as CSSProperties;
@@ -87,7 +88,8 @@ function PitchSlot({ slot, now, dupes, onNudge }: PitchSlotProps) {
       data-player={p?.id}
       aria-label={
         (p ? SHAPE.slotFilled(p.num || NO_NUMBER, shirtName(p, data.nameStyle, data.players), slot.role, p.id === data.captain) : SHAPE.slotEmpty(slot.role)) +
-        (SHAPE.fitNote[fit] ?? "")
+        (SHAPE.fitNote[fit] ?? "") +
+        (cover && !matchday ? SHAPE.coverNote(cover) : "")
       }
       aria-pressed={matchday && p ? ui.offSlot === slot.id : undefined}
       onClick={() => act(matchday ? { type: "selectOff", slotId: slot.id } : { type: "tapSlot", slotId: slot.id })}
@@ -108,7 +110,13 @@ function PitchSlot({ slot, now, dupes, onNudge }: PitchSlotProps) {
       {matchday && p ? (
         <span className="text-xs is-dim is-tabular">{MATCH.played(playedMinutes(data, p.id, now))}</span>
       ) : (
-        cover && <span className="pitch-slot__cover text-xs is-dim is-truncate">({cover})</span>
+        // The same bench icon as the toggle above the pitch, so the names read as bench cover.
+        cover && (
+          <span className="pitch-slot__cover is-inline-flex is-align-center has-gap-1 text-xs is-dim">
+            <Icon name="bench" size="tiny" />
+            <span className="is-truncate is-min-w-0">{cover}</span>
+          </span>
+        )
       )}
     </button>
   );
