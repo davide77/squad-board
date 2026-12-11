@@ -119,6 +119,18 @@ async function prepare(d: BoardData): Promise<Paint> {
   return { canvas, ctx, kit, head, body, mark, badge };
 }
 
+/**
+ * Makes the picture taller by `extra`, before anything is drawn on it: a canvas clears when it changes
+ * size, so the background goes back on. The footer stays the same distance from the new bottom.
+ */
+function grow({ canvas, ctx }: Paint, extra: number) {
+  if (extra <= 0) return;
+  canvas.height += extra;
+  ctx.fillStyle = BOARD_PALETTE.board;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.textBaseline = "alphabetic";
+}
+
 /** The crest, a title in the kit colour with a line under it, and the shape on the right. */
 function drawHeader({ ctx, kit, head, body, badge }: Paint, team: string, title: string, sub: string, shape: string) {
   const { width } = PICTURE_CONFIG;
@@ -254,12 +266,13 @@ function drawNameTag({ ctx, body }: Paint, x: number, y: number, text: string, w
 }
 
 /** The visor mark and the address, along the foot. */
-function drawFooter({ ctx, body, mark }: Paint) {
-  if (mark) ctx.drawImage(mark, L.pad, L.footerY - L.markSize + 10, L.markSize, L.markSize);
+function drawFooter({ canvas, ctx, body, mark }: Paint) {
+  const footerY = canvas.height - (PICTURE_CONFIG.height - L.footerY);
+  if (mark) ctx.drawImage(mark, L.pad, footerY - L.markSize + 10, L.markSize, L.markSize);
   ctx.textAlign = "left";
   ctx.fillStyle = BOARD_PALETTE.dimmer;
   ctx.font = `500 ${L.footerSize}px ${body}`;
-  ctx.fillText(SHEET.pictureFooter, L.pad + (mark ? L.markSize + 14 : 0), L.footerY);
+  ctx.fillText(SHEET.pictureFooter, L.pad + (mark ? L.markSize + 14 : 0), footerY);
 }
 
 function toPng(canvas: HTMLCanvasElement): Promise<Blob> {
@@ -348,14 +361,24 @@ export interface PlanPictureOptions {
 }
 
 /**
- * A plan for another coach: the shape with each player's number and name on their marker, and the
- * coach's note under it. No bench and no substitutions. An empty position shows its role.
+ * A plan for another coach: the shape with each player's number and name on their marker, the coach's
+ * note under it, then the subs. An empty position shows its role. The pitch gives up height for the note
+ * and the subs, so everything sits above the footer.
  */
 export async function planPicture(d: BoardData, { plan, note }: PlanPictureOptions): Promise<Blob> {
   const paint = await prepare(d);
   const { ctx, kit, head, body } = paint;
   const inner = PICTURE_CONFIG.width - L.pad * 2;
   const sub = [d.team.trim(), FORMATS[d.format].label].filter(Boolean).join(SHEET.pictureJoin);
+
+  // The subs go under the pitch and the note, and the picture grows to make room, so the pitch keeps its size.
+  ctx.font = `500 ${L.listSize}px ${body}`;
+  const subs = plan.bench
+    .map((id) => byId(d, id))
+    .filter((p) => p !== null)
+    .map((p) => `${p.num ? `${p.num} ` : ""}${shirtName(p, d.nameStyle, d.players)}`);
+  const subLines = wrap(ctx, subs, inner, PICTURE_CONFIG.benchLines);
+  grow(paint, subLines.length ? L.blockGap * 2 + L.labelSize + subLines.length * L.listLeading : 0);
   drawHeader(paint, d.team, plan.name || SHEET.fallbackTitle, sub, plan.formation);
 
   const text = note.trim();
@@ -373,6 +396,7 @@ export async function planPicture(d: BoardData, { plan, note }: PlanPictureOptio
     drawNameTag(paint, x, y, shirtName(p, d.nameStyle, d.players), box.pw / 4.4);
   }
   // The coach's note, in a raised box under the pitch.
+  let bottom = box.py + box.ph;
   if (text) {
     const top = box.py + box.ph + L.blockGap;
     const pad = L.notePad;
@@ -389,6 +413,22 @@ export async function planPicture(d: BoardData, { plan, note }: PlanPictureOptio
     ctx.fillStyle = BOARD_PALETTE.chalk;
     ctx.font = `500 ${L.listSize}px ${body}`;
     lines.forEach((line, i) => ctx.fillText(line, L.pad + pad, top + pad + L.labelSize + (i + 1) * L.listLeading - 8));
+    bottom = top + h;
+  }
+
+  // The subs, by number and name, above the footer.
+  if (subLines.length) {
+    let y = bottom + L.blockGap + L.labelSize;
+    ctx.textAlign = "left";
+    ctx.fillStyle = kit.kit;
+    ctx.font = `700 ${L.labelSize}px ${head}`;
+    ctx.fillText(SHEET.planSubs.toUpperCase(), L.pad, y);
+    ctx.fillStyle = BOARD_PALETTE.chalk;
+    ctx.font = `500 ${L.listSize}px ${body}`;
+    for (const line of subLines) {
+      y += L.listLeading;
+      ctx.fillText(line, L.pad, y);
+    }
   }
 
   drawFooter(paint);

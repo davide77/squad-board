@@ -472,6 +472,8 @@ export const SHEET = {
   fallbackTitle: "Matchday",
   bench: "Bench",
   subs: "Substitutions",
+  /** Heads the bench on the plan picture: what another coach calls them. */
+  planSubs: "Subs",
   /** Heads the coach's line on the plan picture. */
   noteLabel: "Coach's note",
 } as const;
