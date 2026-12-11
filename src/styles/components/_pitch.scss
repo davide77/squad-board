@@ -194,6 +194,23 @@ $pitch-short: 400px; // Matches BOARD_CONFIG.pitchShortPx, which hides the bench
   }
 }
 
+// Cover names add a third line under each shirt, which on a full length pitch puts a central defender's
+// cover name on the keeper's shirt. Where they show, the outfield rows draw up towards halfway as they do on
+// a short pitch, and the keeper stands on the goal line, which opens the band between them.
+.pitch--covers {
+  .pitch-slot:not(.pitch-slot--keeper, .pitch-slot--movable) {
+    translate:
+      calc(var(--x) * 1cqi - 50% + var(--pull-x, 0px))
+      calc(clamp(#{$pitch-line-inset}, var(--y) * (1cqb - #{$keeper-room} / 100) - 50%, 100cqb - #{$pitch-line-inset} - 100%) + var(--pull-y, 0px));
+  }
+
+  .pitch-slot--keeper:not(.pitch-slot--movable) {
+    translate:
+      calc(var(--x) * 1cqi - 50% + var(--pull-x, 0px))
+      calc(100cqb - #{$pitch-line-inset} - 100% + var(--pull-y, 0px));
+  }
+}
+
 // A pitch this narrow, or this short (a phone with little room under the toolbar), gets smaller shirts,
 // so each row keeps clear of the names on the row behind it. The marker is still over 44px tall.
 @container pitch (max-width: #{$pitch-tight}) or (max-height: #{$pitch-short}) {

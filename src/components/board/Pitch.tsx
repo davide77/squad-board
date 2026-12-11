@@ -189,7 +189,15 @@ export function Pitch() {
   const fit = { "--pitch-fit": `${pitchFitPx(list)}px` } as CSSProperties;
   return (
     // tabIndex -1: Skip to pitch lands here, and the next Tab goes to the first position.
-    <div id={PITCH_ID} tabIndex={-1} className="pitch is-w-full has-radius-panel" style={fit} data-pitch data-settled={settled || undefined}>
+    <div
+      id={PITCH_ID}
+      tabIndex={-1}
+      // Cover names add a line under each name, so the rows make room for it (_pitch.scss).
+      className={cx("pitch is-w-full has-radius-panel", state.data.showCover && "pitch--covers")}
+      style={fit}
+      data-pitch
+      data-settled={settled || undefined}
+    >
       <PitchMarkings />
       {/* Keyed by the player, so a player's marker glides to their spot in a new shape rather than being redrawn. */}
       {list.map((s) => (

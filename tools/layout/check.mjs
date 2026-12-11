@@ -93,6 +93,7 @@ function measure() {
     tools: rect(document.querySelector(".shape-tools")),
     card: rect(document.querySelector(".picker__card")),
     actions: rect(document.querySelector(".picker__actions")),
+    beside: !!document.querySelector(".picker--beside"),
     viewport: { width: window.innerWidth, height: window.innerHeight },
     sideways: document.scrollingElement.scrollWidth - window.innerWidth,
     scrollY: window.scrollY,
@@ -145,8 +146,9 @@ function checkPicker(m, ctx, stage) {
   if (m.actions && (m.actions.bottom > height + SLACK || m.actions.bottom > m.card.bottom + SLACK)) {
     say("fail", "Bench and Leave out are off screen");
   }
-  const phone = width < 768;
-  if (!phone && m.tools && overlap(m.card, m.tools)) say("fail", "covers the toolbar");
+  // Only the picker docked beside the pitch must leave the toolbar clear. A phone or tablet opens it as a
+  // sheet over a dimmed page, where covering the toolbar is the point.
+  if (m.beside && m.tools && overlap(m.card, m.tools)) say("fail", "covers the toolbar");
 }
 
 async function formations(page) {
