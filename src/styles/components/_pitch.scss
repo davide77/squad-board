@@ -146,9 +146,10 @@ $pitch-short: 400px;
     cursor: grab;
   }
 
-  // A new shape: each player glides to their new spot. Not while positions are dragged by hand.
+  // A new shape: each player glides to their new spot. Not while positions are dragged by hand, and not
+  // while the board first opens: Pitch sets data-settled once it is drawn at its real size.
   @media (prefers-reduced-motion: no-preference) {
-    &:not(.pitch-slot--movable) {
+    .pitch[data-settled] &:not(.pitch-slot--movable) {
       transition: translate $transition-base;
     }
   }

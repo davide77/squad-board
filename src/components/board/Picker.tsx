@@ -231,7 +231,7 @@ function PickerBody({
 }
 
 /**
- * On a wider screen the picker is a panel docked to the right of the pitch, from the top of the shape
+ * On a wider screen the picker is a panel docked to the left of the pitch, from the top of the shape
  * toolbar down to the bar along the foot, so the whole list has the height there is and the pitch stays
  * in full view. Where the window has no room beside the pitch it sits beside the tapped position instead,
  * over the pitch. Written to custom properties on the panel, as the pitch sits still while the picker is
@@ -250,21 +250,20 @@ function usePlaceBeside(slotId: string | null, panelRef: RefObject<HTMLDivElemen
       const pitch = pitchEl?.getBoundingClientRect();
       const foot = document.querySelector("[data-foot]")?.getBoundingClientRect();
       const floor = Math.min(window.innerHeight - edge, (foot?.top ?? window.innerHeight) - gap);
-      // The board's own right edge, so a docked panel never runs past the board's frame.
-      const boardRight = Math.min(
-        window.innerWidth - edge,
-        pitchEl?.closest("[data-step]")?.getBoundingClientRect().right ?? window.innerWidth - edge,
-      );
-      const dockWidth = pitch ? Math.min(w, boardRight - pitch.right - gap) : 0;
+      // The pitch's own column, so a docked panel never runs over the squad list beside it.
+      const columnLeft = Math.max(edge, pitchEl?.closest("[data-centre]")?.getBoundingClientRect().left ?? edge);
+      // The toolbar above the pitch can be a little wider than it, so the panel docks clear of both.
+      const toolbar = pitchEl?.closest("[data-shape-panel]")?.getBoundingClientRect();
+      const nearEdge = pitch ? Math.min(pitch.left, toolbar?.left ?? pitch.left) : 0;
+      const dockWidth = pitch ? Math.min(w, nearEdge - gap - columnLeft) : 0;
       const docked = !!pitch && dockWidth >= dockedMinPx;
       panel.dataset.docked = String(docked);
       if (docked && pitch) {
         panel.style.setProperty("--pick-w", `${dockWidth}px`);
         // Level with the toolbar above the pitch, and down to the bar: the panel takes the column's height.
-        const toolbar = pitchEl?.closest("[data-shape-panel]")?.getBoundingClientRect();
         const top = Math.max(edge, toolbar?.top ?? pitch.top);
         panel.style.setProperty("--pick-max-h", `${Math.max(0, floor - top)}px`);
-        panel.style.setProperty("--pick-left", `${pitch.right + gap}px`);
+        panel.style.setProperty("--pick-left", `${nearEdge - gap - dockWidth}px`);
         panel.style.setProperty("--pick-top", `${top}px`);
         return;
       }

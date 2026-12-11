@@ -28,6 +28,10 @@ $phone-pitch-headroom: spacer(11) * 5;
 // shows above that bar without scrolling.
 $pick-first-view: spacer(11) * 4 + spacer(9);
 
+// The narrowest the pitch on Pick the team gets on a short laptop screen. Above that it keeps the shape of
+// a real pitch, 3:4, sized to the height there is.
+$pick-pitch-min-width: 300px;
+
 // The shortest the pitch on Pick the team gets on a short laptop screen: the closest rows of a shape sit
 // a shirt and a name apart. Shorter than this would overlap them, so the page scrolls a little instead.
 $pick-pitch-min-height: 300px;
@@ -149,22 +153,20 @@ $pitch-min-width: 440px;
   // Pick the team keeps the bar along the foot, so the pitch is sized to fit between the header and that
   // bar when the board opens, keeper included. The toolbar keeps the width it needs for its one row, and
   // the panel is never narrower than that, so on a short screen the pitch sits under a toolbar a little
-  // wider than it. Both sit against the squad list rather than centred, so a short screen does not open
-  // a gap between the list and the pitch.
+  // wider than it. Both sit on the right of the column, and the picker docks into the room on their left.
   @include min(bp(md)) {
     &--pick &__centre {
       .shape-panel {
         max-width: max(#{$pitch-min-width}, calc(var(--pitch-room, 100dvh - #{$pick-first-view}) * 3 / 4));
-        margin-inline: 0;
+        margin-inline: auto 0;
       }
 
       // --pitch-room is measured by usePitchRoom. The fallback is the usual header and bar, for the moment
-      // before it is. On a short screen the pitch keeps the width the bench cover names need, side by side,
-      // and gives up length instead, so it turns squarer rather than running under the bar along the foot.
+      // before it is. Only a very short screen squeezes it squarer, rather than running under the bar.
       .pitch {
-        max-width: max(#{$pitch-min-width}, calc(var(--pitch-room, 100dvh - #{$pick-first-view}) * 3 / 4));
+        max-width: max(#{$pick-pitch-min-width}, calc(var(--pitch-room, 100dvh - #{$pick-first-view}) * 3 / 4));
         max-height: max(#{$pick-pitch-min-height}, var(--pitch-room, 100dvh - #{$pick-first-view}));
-        margin-inline: 0;
+        margin-inline: auto 0;
       }
 
       // A short screen gives the hint's line to the pitch. usePitchRoom only counts the hint while it shows.

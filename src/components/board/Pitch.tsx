@@ -155,6 +155,25 @@ function useFocusFollows(picked: string | null, choices: string, onPhone: boolea
   }, [picked, phone, choices, onPhone]);
 }
 
+/**
+ * True once the pitch has been drawn at its real size. Until then the players take their spots without
+ * gliding, so the board does not open with the whole team flying in from where the page first laid out.
+ */
+function useSettled() {
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setSettled(true));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, []);
+  return settled;
+}
+
 export function Pitch() {
   const { state } = useBoard();
   const now = useNow(state.ui.step === "match" && state.data.clock.running, BOARD_CONFIG.minutesTickMs);
@@ -165,9 +184,10 @@ export function Pitch() {
   // A phone picks who goes in from a sheet that takes focus itself, so only a wider screen needs the help.
   useFocusFollows(state.ui.pickerSlot, "[data-pick]", false);
   useFocusFollows(state.ui.offSlot, "[data-on]", true);
+  const settled = useSettled();
   return (
     // tabIndex -1: Skip to pitch lands here, and the next Tab goes to the first position.
-    <div id={PITCH_ID} tabIndex={-1} className="pitch is-w-full has-radius-panel" data-pitch>
+    <div id={PITCH_ID} tabIndex={-1} className="pitch is-w-full has-radius-panel" data-pitch data-settled={settled || undefined}>
       <PitchMarkings />
       {/* Keyed by the player, so a player's marker glides to their spot in a new shape rather than being redrawn. */}
       {list.map((s) => (
