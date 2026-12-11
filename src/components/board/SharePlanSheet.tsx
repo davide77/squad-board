@@ -14,7 +14,6 @@ import { planCaption } from "@/lib/board/plan-link";
 import { captureLineup } from "@/lib/board/queries";
 import type { BoardData, NamedLineup } from "@/lib/board/types";
 import { Button } from "../Button";
-import { Icon } from "../Icon";
 import { useBoard } from "./BoardProvider";
 import { SideSheet } from "./SideSheet";
 
@@ -172,14 +171,17 @@ function SendButtons({ choices, picture }: { readonly choices: Choices; readonly
     }
   }
 
-  // On a laptop the link opens WhatsApp itself; the click copies the picture while the page still has focus.
-  // Only the picture: the line is already typed in, so a paste must not bring it in again.
+  // On a laptop: copy the picture first, and only once it is on the clipboard open the WhatsApp app. Chrome
+  // refuses a copy from a page that has lost focus, so opening WhatsApp first left the clipboard empty.
+  // WhatsApp opens with nothing typed in: handed a line, it sends the line alone before the coach can paste.
+  // Only the picture goes on the clipboard, so the paste cannot come in as text.
   async function copyForWhatsApp() {
     if (!picture) return;
     const ok = await copyPicture(picture.blob);
     if (!ok) return saveInstead(picture.blob);
     trackSend(ANALYTICS_EVENTS.planShared, data, SENT_HOW.whatsapp);
     act({ type: "notify", text: say.planPaste(keys) });
+    window.location.href = MESSAGE_CONFIG.whatsappApp;
   }
 
   const sendClass = "is-flex-1 has-py-3 text-md";
@@ -195,16 +197,9 @@ function SendButtons({ choices, picture }: { readonly choices: Choices; readonly
             {SHARE_PLAN.whatsapp}
           </Button>
         ) : (
-          <a
-            href={MESSAGE_CONFIG.whatsappUrl + encodeURIComponent(caption)}
-            target="_blank"
-            rel="noopener"
-            onClick={copyForWhatsApp}
-            className="button button--primary is-flex is-flex-1 is-align-center is-justify-center has-gap-2 has-py-3 text-md has-radius-field has-font-bold"
-          >
-            <Icon name="send" size="button" />
+          <Button variant="primary" icon="send" className={sendClass} onClick={copyForWhatsApp}>
             {SHARE_PLAN.whatsappLaptop}
-          </a>
+          </Button>
         )}
         <Button className="has-py-3 has-px-5" icon="copy" onClick={copy}>
           {SHARE_PLAN.copy}

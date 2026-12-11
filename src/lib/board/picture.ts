@@ -1,5 +1,5 @@
 import { BOARD_PALETTE, KIT_COLOURS, VISOR_MARK } from "@/constants/brand";
-import { NO_NUMBER, SHEET, SUBS } from "@/constants/content/board";
+import { SHEET, SUBS } from "@/constants/content/board";
 import { PICTURE_CONFIG } from "@/constants/config";
 import { FORMATS } from "@/constants/football";
 import { containIn, loadImage } from "./badge";
@@ -19,7 +19,6 @@ const L = {
   fixtureSize: 30,
   shapeSize: 44,
   pitchTop: 212,
-  pitchHeight: 800,
   /** The room the 1080x1350 picture leaves for the plan's pitch. A 3:4 pitch, as on the board, needs more, so the picture grows. */
   planPitch: 1000,
   notePad: 24,
@@ -288,9 +287,27 @@ export async function lineupPicture(d: BoardData): Promise<Blob> {
 
   // The fixture, then the day and kick-off when the coach filled them in.
   const sub = [fixtureVersus(d.fixture), matchDate(d.match.date), d.match.kickoff].filter(Boolean).join(SHEET.pictureJoin);
+
+  // The pitch keeps the board's 3:4. The bench and the substitutions go under it, and the picture grows
+  // taller to fit them above the footer.
+  const ph = Math.round((inner * BOX.h) / BOX.w);
+  ctx.font = `500 ${L.listSize}px ${body}`;
+  const bench = d.bench
+    .map((id) => byId(d, id))
+    .filter((p) => p !== null)
+    .map((p) => `${p.num ? `${p.num} ` : ""}${shirtName(p, d.nameStyle, d.players)}`);
+  const subs = d.subs.slice(-PICTURE_CONFIG.subsShown).map((s) => `${s.min}' ${s.onName} ${SUBS.for} ${s.offName}`);
+  const blocks = [
+    { label: SHEET.bench, lines: wrap(ctx, bench, inner, PICTURE_CONFIG.benchLines), colour: BOARD_PALETTE.chalk },
+    { label: SHEET.subs, lines: wrap(ctx, subs, inner, PICTURE_CONFIG.benchLines), colour: BOARD_PALETTE.dim },
+  ].filter((b) => b.lines.length);
+  const listed = blocks.reduce((h, b) => h + L.blockGap + L.labelSize + b.lines.length * L.listLeading, 0);
+  // From the last line to the bottom edge: a gap, the footer mark, and the footer's own margin.
+  const below = L.blockGap + L.markSize + (PICTURE_CONFIG.height - L.footerY);
+  grow(paint, L.pitchTop + ph + listed + below - PICTURE_CONFIG.height);
   drawHeader(paint, d.team, d.team || SHEET.fallbackTitle, sub, d.formation);
 
-  const box = { px: L.pad, py: L.pitchTop, pw: inner, ph: L.pitchHeight };
+  const box = { px: L.pad, py: L.pitchTop, pw: inner, ph };
   drawPitch(paint, box);
 
   for (const s of slots(d)) {
@@ -300,33 +317,26 @@ export async function lineupPicture(d: BoardData): Promise<Blob> {
       drawEmpty(paint, s, x, y);
       continue;
     }
-    drawDisc(paint, s, x, y, p.num || NO_NUMBER);
+    // No number, a plain shirt: the name under it says who it is.
+    drawDisc(paint, s, x, y, p.num);
     drawNameTag(paint, x, y, shirtName(p, d.nameStyle, d.players), box.pw / 4.4);
   }
 
   // Bench, then substitutions, under the pitch.
-  let y = box.py + box.ph + L.blockGap + L.labelSize;
-  const block = (label: string, items: readonly string[], colour: string) => {
-    if (!items.length) return;
-    ctx.textAlign = "left";
+  let y = box.py + box.ph;
+  ctx.textAlign = "left";
+  for (const b of blocks) {
+    y += L.blockGap + L.labelSize;
     ctx.fillStyle = kit.kit;
     ctx.font = `700 ${L.labelSize}px ${paint.head}`;
-    ctx.fillText(label.toUpperCase(), L.pad, y);
-    ctx.fillStyle = colour;
+    ctx.fillText(b.label.toUpperCase(), L.pad, y);
+    ctx.fillStyle = b.colour;
     ctx.font = `500 ${L.listSize}px ${body}`;
-    for (const line of wrap(ctx, items, inner, PICTURE_CONFIG.benchLines)) {
+    for (const line of b.lines) {
       y += L.listLeading;
       ctx.fillText(line, L.pad, y);
     }
-    y += L.blockGap + L.labelSize;
-  };
-  const bench = d.bench
-    .map((id) => byId(d, id))
-    .filter((p) => p !== null)
-    .map((p) => `${p.num ? `${p.num} ` : ""}${shirtName(p, d.nameStyle, d.players)}`);
-  block(SHEET.bench, bench, BOARD_PALETTE.chalk);
-  const subs = d.subs.slice(-PICTURE_CONFIG.subsShown).map((s) => `${s.min}' ${s.onName} ${SUBS.for} ${s.offName}`);
-  if (y + L.listLeading < L.footerY - L.markSize) block(SHEET.subs, subs, BOARD_PALETTE.dim);
+  }
 
   drawFooter(paint);
   return toPng(paint.canvas);
