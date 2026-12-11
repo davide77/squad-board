@@ -93,7 +93,7 @@ export interface GafferLines {
   /** Copy on the Send to a coach sheet put the plan picture and its line on the clipboard. */
   readonly planCopied: string;
   /** Send on WhatsApp on a laptop: the picture is copied and WhatsApp opens with the line typed in. */
-  readonly planPaste: string;
+  readonly planPaste: (keys: string) => string;
 
   // Fair time, under 11s and younger, once the clock has started
   readonly waiting: (first: string, more: number) => string;
@@ -184,7 +184,7 @@ export const GAFFER: Readonly<Record<VoiceKey, GafferLines>> = {
     planWrongFormat: (format) => `That plan's for ${format}. Not this board.`,
     planPictureSaved: "Picture saved, line copied. Send both to the coach.",
     planCopied: "Picture and line copied. Paste them in the chat.",
-    planPaste: "Picture copied. Pick the chat in WhatsApp and paste.",
+    planPaste: (keys) => `Picture copied. Pick the chat in WhatsApp and press ${keys}.`,
 
     waiting: (first, more) => (more ? `${first} and ${more} more haven't been on.` : `${first} hasn't been on yet.`),
     everyonePlayed: "Everyone's played. Good.",
@@ -266,7 +266,7 @@ export const GAFFER: Readonly<Record<VoiceKey, GafferLines>> = {
     planWrongFormat: (format) => `That plan was made for ${format}, so it won't fit this board. Worth a look all the same.`,
     planPictureSaved: "Plan picture downloaded and the line under it copied. Ready for the other coach.",
     planCopied: "Plan picture and the line under it copied. Paste them into the chat.",
-    planPaste: "Plan picture copied. Pick the coach's chat in WhatsApp and paste it in.",
+    planPaste: (keys) => `Plan picture copied. Pick the coach's chat in WhatsApp and press ${keys} to add it.`,
 
     waiting: (first, more) =>
       more ? `${first} and ${more} more are still waiting for a go.` : `${first}'s still waiting for a go.`,

@@ -408,31 +408,25 @@ export const SAVED = {
   share: (name: string) => `Send ${name} to a coach`,
 } as const;
 
-/** What the markers show on a plan sent to another coach. Positions keeps the children's names at home. */
-export type PlanLabels = "roles" | "initials" | "names";
-
-export const PLAN_LABELS: readonly { readonly key: PlanLabels; readonly label: string; readonly hint: string }[] = [
-  { key: "roles", label: "Positions", hint: "Best for a coach at another club. No names leave your phone." },
-  { key: "initials", label: "Initials", hint: "For your own club's coaches. Initials only." },
-  { key: "names", label: "Names", hint: "Only for your assistant or your own club's coaches." },
-];
-
 /** The Send to a coach sheet: a plan as a picture or a link, for another coach and never the parents. */
 export const SHARE_PLAN = {
   heading: "Send to a coach",
-  hint: (name: string) => `${name}. The shape and your note. For a coach, never the parents.`,
+  hint: (name: string) => `${name}. The shape, your players and your note. For a coach, never the parents.`,
   close: "Close",
-  labelsHeading: "On the markers",
   noteLabel: "A line for the other coach",
   notePlaceholder: "e.g. Press high. Full-backs stay home.",
   previewAlt: "The plan picture, as the other coach will see it.",
   making: "Drawing the picture",
   whatsapp: "Send on WhatsApp",
+  /** On a laptop, where a link can't carry the picture: the button says both things it does. */
+  whatsappLaptop: "Copy picture, open WhatsApp",
+  /** The keys that paste, named for the keyboard in front of the coach. */
+  pasteKeys: { mac: "Cmd+V", other: "Ctrl+V" },
   copy: "Copy",
   /** Under the buttons on a phone, where Send opens the share sheet. */
   captionHint: "The picture goes with a short line under it. The line is copied too, in case WhatsApp leaves it off.",
   /** Under the buttons on a laptop, where Send copies the picture and opens WhatsApp. */
-  pasteHint: "WhatsApp opens with the line typed in. The picture is copied: paste it into the chat.",
+  pasteHint: (keys: string) => `In the chat, press ${keys} to add the picture. The line is typed in for you.`,
   /** The line under the picture: the plan in bold with its shape and format, then who made it. */
   captionBy: (team: string) => `Made with Gafferboard by ${team}`,
   captionPlain: "Made with Gafferboard",

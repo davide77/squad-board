@@ -791,11 +791,6 @@ $gaffer-tail: spacer(2);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-// What the markers show on a plan for another coach: positions, initials or names, in one row.
-.plan-labels {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 // How tall the call-up preview's edge fade is: about two lines, so the cut-off line reads as more to come.
 $preview-fade: spacer(8);
 

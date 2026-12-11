@@ -1,5 +1,5 @@
 import { BOARD_PALETTE, KIT_COLOURS, VISOR_MARK } from "@/constants/brand";
-import { NO_NUMBER, SHEET, SUBS, type PlanLabels } from "@/constants/content/board";
+import { NO_NUMBER, SHEET, SUBS } from "@/constants/content/board";
 import { PICTURE_CONFIG } from "@/constants/config";
 import { FORMATS } from "@/constants/football";
 import { containIn, loadImage } from "./badge";
@@ -23,7 +23,6 @@ const L = {
   /** The plan picture has no bench, so its pitch runs longer: shorter when the coach's note sits under it. */
   planPitch: 1000,
   planPitchWithNote: 860,
-  roleSize: 30,
   notePad: 24,
   noteRadius: 14,
   pitchRadius: 24,
@@ -342,18 +341,17 @@ function wrapWords(ctx: CanvasRenderingContext2D, text: string, width: number, m
   return kept;
 }
 
-/** What the plan picture shows: which plan, what is on the markers, and the coach's note. */
+/** What the plan picture shows: which plan, and the coach's note. */
 export interface PlanPictureOptions {
   readonly plan: NamedLineup;
-  readonly labels: PlanLabels;
   readonly note: string;
 }
 
 /**
- * A plan for another coach: the shape, with positions, initials or names on the markers, and the coach's
- * note under it. No bench and no substitutions, so with Positions no child's name is on it at all.
+ * A plan for another coach: the shape with each player's number and name on their marker, and the
+ * coach's note under it. No bench and no substitutions. An empty position shows its role.
  */
-export async function planPicture(d: BoardData, { plan, labels, note }: PlanPictureOptions): Promise<Blob> {
+export async function planPicture(d: BoardData, { plan, note }: PlanPictureOptions): Promise<Blob> {
   const paint = await prepare(d);
   const { ctx, kit, head, body } = paint;
   const inner = PICTURE_CONFIG.width - L.pad * 2;
@@ -366,19 +364,14 @@ export async function planPicture(d: BoardData, { plan, labels, note }: PlanPict
 
   for (const s of slotsFor(plan.formation, plan.custom)) {
     const { x, y } = slotPoint(s, box);
-    if (labels === "roles") {
-      drawDisc(paint, s, x, y, s.role, L.roleSize);
+    const p = byId(d, plan.xi[s.id]);
+    if (!p) {
+      drawEmpty(paint, s, x, y);
       continue;
     }
-    const p = byId(d, plan.xi[s.id]);
-    if (!p) drawEmpty(paint, s, x, y);
-    else if (labels === "initials") drawDisc(paint, s, x, y, shirtName(p, "initials", d.players), L.roleSize);
-    else {
-      drawDisc(paint, s, x, y, p.num || NO_NUMBER);
-      drawNameTag(paint, x, y, shirtName(p, d.nameStyle, d.players), box.pw / 4.4);
-    }
+    drawDisc(paint, s, x, y, p.num || NO_NUMBER);
+    drawNameTag(paint, x, y, shirtName(p, d.nameStyle, d.players), box.pw / 4.4);
   }
-
   // The coach's note, in a raised box under the pitch.
   if (text) {
     const top = box.py + box.ph + L.blockGap;

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { ANALYTICS_EVENTS, MESSAGE_CONFIG, PLAN_LINK_CONFIG, SENT_HOW } from "@/constants/config";
-import { CLUB, PLAN_LABELS, SAVED, SHARE_PLAN, SHEET, type PlanLabels } from "@/constants/content/board";
+import { CLUB, SAVED, SHARE_PLAN, SHEET } from "@/constants/content/board";
 import { GAFFER } from "@/constants/content/gaffer";
 import { trackSend } from "@/lib/analytics";
 import { copyPicture, copyText } from "@/lib/clipboard";
@@ -62,7 +62,6 @@ function useSettled<T>(key: string, make: (() => Promise<T>) | null, release?: (
 interface Choices {
   readonly which: Which;
   readonly plan: NamedLineup;
-  readonly labels: PlanLabels;
   readonly note: string;
 }
 
@@ -78,22 +77,19 @@ interface Picture {
  */
 function usePicture(d: BoardData, c: Choices | null): Picture | null {
   return useSettled(
-    c ? `${c.which}|${c.labels}|${c.note}|${d.updatedAt}` : "",
+    c ? `${c.which}|${c.note}|${d.updatedAt}` : "",
     c ? () => planPicture(d, c).then((blob) => ({ blob, url: URL.createObjectURL(blob) })) : null,
     (p) => URL.revokeObjectURL(p.url),
   );
 }
 
-/** The preview, what goes on the markers and the note. */
-function Fields({ choices, preview, onLabels, onNote }: {
+/** The preview and the line for the other coach. */
+function Fields({ choices, preview, onNote }: {
   readonly choices: Choices;
   readonly preview: string | null;
-  readonly onLabels: (l: PlanLabels) => void;
   readonly onNote: (n: string) => void;
 }) {
-  const labelsId = useId();
   const noteId = useId();
-  const hint = PLAN_LABELS.find((o) => o.key === choices.labels)?.hint;
 
   return (
     <>
@@ -107,26 +103,6 @@ function Fields({ choices, preview, onLabels, onNote }: {
             {SHARE_PLAN.making}
           </p>
         )}
-      </div>
-
-      <div>
-        <p id={labelsId} className={SECTION_HEADING}>
-          {SHARE_PLAN.labelsHeading}
-        </p>
-        <div role="group" aria-labelledby={labelsId} className="plan-labels is-grid has-gap-2">
-          {PLAN_LABELS.map((o) => (
-            <button
-              key={o.key}
-              type="button"
-              aria-pressed={choices.labels === o.key}
-              className="choice has-radius-field has-font-semibold text-base"
-              onClick={() => onLabels(o.key)}
-            >
-              {o.label}
-            </button>
-          ))}
-        </div>
-        {hint && <p className="text-sm is-dim has-mt-2">{hint}</p>}
       </div>
 
       <div>
@@ -156,6 +132,8 @@ function SendButtons({ choices, picture }: { readonly choices: Choices; readonly
   const { data } = state;
   const say = GAFFER[data.voice];
   const touch = useIsTouch();
+  // The board only renders in the browser, so navigator is always there.
+  const keys = /Mac|iPhone|iPad/.test(navigator.userAgent) ? SHARE_PLAN.pasteKeys.mac : SHARE_PLAN.pasteKeys.other;
   const caption = planCaption(data, choices.plan);
   const fileName = teamSlug(`${data.team} ${choices.plan.name}`, CLUB.fileFallback) + SHARE_PLAN.fileSuffix;
 
@@ -201,7 +179,7 @@ function SendButtons({ choices, picture }: { readonly choices: Choices; readonly
     const ok = await copyPicture(picture.blob);
     if (!ok) return saveInstead(picture.blob);
     trackSend(ANALYTICS_EVENTS.planShared, data, SENT_HOW.whatsapp);
-    act({ type: "notify", text: say.planPaste });
+    act({ type: "notify", text: say.planPaste(keys) });
   }
 
   const sendClass = "is-flex-1 has-py-3 text-md";
@@ -225,14 +203,14 @@ function SendButtons({ choices, picture }: { readonly choices: Choices; readonly
             className="button button--primary is-flex is-flex-1 is-align-center is-justify-center has-gap-2 has-py-3 text-md has-radius-field has-font-bold"
           >
             <Icon name="send" size="button" />
-            {SHARE_PLAN.whatsapp}
+            {SHARE_PLAN.whatsappLaptop}
           </a>
         )}
         <Button className="has-py-3 has-px-5" icon="copy" onClick={copy}>
           {SHARE_PLAN.copy}
         </Button>
       </div>
-      <p className="text-sm is-dim">{touch ? SHARE_PLAN.captionHint : SHARE_PLAN.pasteHint}</p>
+      <p className="text-sm is-dim">{touch ? SHARE_PLAN.captionHint : SHARE_PLAN.pasteHint(keys)}</p>
     </div>
   );
 }
@@ -243,17 +221,15 @@ export function SharePlanSheet() {
   const { data } = state;
   const which = state.ui.sharePlan;
   const plan = planFor(data, which);
-  const [labels, setLabels] = useState<PlanLabels>("roles");
   const [note, setNote] = useState("");
   // The choices start fresh for each plan the sheet opens on, with the plan's own note if it came with one.
   const [openedFor, setOpenedFor] = useState<Which | null>(null);
   if (which !== openedFor) {
     setOpenedFor(which);
-    setLabels("roles");
     setNote(plan?.note ?? "");
   }
 
-  const choices: Choices | null = plan && which !== null ? { which, plan, labels, note } : null;
+  const choices: Choices | null = plan && which !== null ? { which, plan, note } : null;
   const picture = usePicture(data, choices);
 
   return (
@@ -265,7 +241,7 @@ export function SharePlanSheet() {
       closeLabel={SHARE_PLAN.close}
       foot={choices && <SendButtons choices={choices} picture={picture} />}
     >
-      {choices && <Fields choices={choices} preview={picture?.url ?? null} onLabels={setLabels} onNote={setNote} />}
+      {choices && <Fields choices={choices} preview={picture?.url ?? null} onNote={setNote} />}
     </SideSheet>
   );
 }
