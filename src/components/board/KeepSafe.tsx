@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { ANALYTICS_EVENTS, FOUNDING_CONFIG, FOUNDING_DID, KEEP_CONFIG } from "@/constants/config";
-import { CLUB, FOUNDING, KEEP } from "@/constants/content/board";
+import { FOUNDING, KEEP } from "@/constants/content/board";
 import { GAFFER } from "@/constants/content/gaffer";
 import { trackBoard } from "@/lib/analytics";
 import type { BoardData } from "@/lib/board/types";
@@ -76,12 +76,38 @@ function FoundingCard({ data, onJoined, onClose }: FoundingProps) {
 }
 
 /**
+ * Whether a fresh squad file is due, and the export that clears it: never saved, saved weeks ago, or a match
+ * played since the board was made and no file yet. Read when the board opens, so it does not come up
+ * mid-match. Never on the example team or an empty board.
+ */
+export function useBackupDue(): { readonly due: boolean; readonly save: () => void } {
+  const { state, act } = useBoard();
+  const { data } = state;
+  // Read once when the board opens, so the status does not appear mid-match.
+  const [openedAt] = useState(Date.now);
+  // Also read once: a clock stopped at half-time mid-session must not bring it up.
+  const [matchPlayed] = useState(() => !data.clock.running && data.clock.base >= KEEP_CONFIG.matchPlayedMs);
+  const lastCopy = data.backedUpAt || data.createdAt;
+  // Never saved and a match already played: that is four matchdays sooner than waiting for the date.
+  const afterMatch = !data.backedUpAt && matchPlayed;
+  const due =
+    !data.example && data.players.length > 0 && (!lastCopy || afterMatch || openedAt - lastCopy > KEEP_CONFIG.backupEveryMs);
+  const save = () => {
+    exportSquadFile(data, Date.now());
+    act({ type: "backedUp" });
+    act({ type: "notify", text: GAFFER[data.voice].exported });
+  };
+  return { due, save };
+}
+
+/**
  * One card at a time at the top of an own board: first the thanks to a coach who found Gafferboard
  * early, then the nudge to put Gafferboard
- * on the home screen, where the phone will not clear it, then a reminder to keep a copy.
+ * on the home screen, where the phone will not clear it. The reminder to keep a copy is the status in the
+ * top bar (BoardTopBar), not a card.
  */
 export function KeepSafe() {
-  const { state, act } = useBoard();
+  const { state } = useBoard();
   const { data } = state;
   const installed = useIsInstalled();
   const touch = useIsTouch();
@@ -90,11 +116,9 @@ export function KeepSafe() {
   const [foundingClosed, closeFounding] = useStoredFlag(FOUNDING_CONFIG.closedKey);
   // Joining closes the card for good, but it stays up this visit so the thanks can be read.
   const [thanked, setThanked] = useState(false);
-  const [hidden, setHidden] = useState<"founding" | "home" | "backup" | null>(null);
+  const [hidden, setHidden] = useState<"founding" | "home" | null>(null);
   // Read once when the board opens, so the cards do not appear mid-match.
   const [openedAt] = useState(Date.now);
-  // Also read once: a clock stopped at half-time mid-session must not bring the card up.
-  const [matchPlayed] = useState(() => !data.clock.running && data.clock.base >= KEEP_CONFIG.matchPlayedMs);
   // Read once too, so the founding card comes up on the next visit after the second full time, not at the whistle.
   const [fullTimes] = useState(readFullTimes);
 
@@ -136,29 +160,6 @@ export function KeepSafe() {
           </Button>
         )}
         <Button variant="quiet" onClick={hideHome}>
-          {KEEP.later}
-        </Button>
-      </Card>
-    );
-  }
-
-  const lastCopy = data.backedUpAt || data.createdAt;
-  // Never saved and a match already played: that is four matchdays sooner than waiting for the date.
-  const firstAfterMatch = !data.backedUpAt && matchPlayed;
-  const showBackup =
-    hidden !== "backup" && (!lastCopy || firstAfterMatch || openedAt - lastCopy > KEEP_CONFIG.backupEveryMs);
-  if (showBackup) {
-    const save = () => {
-      exportSquadFile(data, Date.now());
-      act({ type: "backedUp" });
-      act({ type: "notify", text: GAFFER[data.voice].exported });
-    };
-    return (
-      <Card title={firstAfterMatch ? KEEP.backupAfterMatchTitle : KEEP.backupTitle} body={data.backedUpAt ? KEEP.backupOld : KEEP.backupNever}>
-        <Button variant="primary" onClick={save}>
-          {CLUB.export}
-        </Button>
-        <Button variant="quiet" onClick={() => setHidden("backup")}>
           {KEEP.later}
         </Button>
       </Card>

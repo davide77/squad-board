@@ -118,6 +118,10 @@ export const ICONS = {
   check: [{ kind: "path", d: "M5 12.5l4.5 4.5L19 7.5" }],
 
   // Controls
+  /** The board's menu: open on your phone, add a team, and on a phone the club settings and the backup. */
+  menu: [{ kind: "path", d: "M4 7h16M4 12h16M4 17h16" }],
+  /** Start over: a new matchday, or clear the pitch. */
+  startOver: [{ kind: "path", d: "M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5" }],
   more: [
     { kind: "dot", cx: 5, cy: 12, r: SPLIT_DOT },
     { kind: "dot", cx: 12, cy: 12, r: SPLIT_DOT },

@@ -1,18 +1,21 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { BoardStep } from "@/lib/board/types";
 import { cx } from "../cx";
-import Image from "next/image";
-import { VISOR_MARK } from "@/constants/brand";
 import { CLUB, SHAPE } from "@/constants/content/board";
-import { SITE } from "@/constants/site";
-import { BOARD_CONFIG } from "@/constants/config";
+import { BOARD_CONFIG, PHONE_QUERY } from "@/constants/config";
 import { kitColours } from "@/lib/board/kit";
-import { useStickyTop } from "@/lib/hooks";
+import { useMediaQuery, useStickyTop } from "@/lib/hooks";
 import { BoardHeader } from "./BoardHeader";
 import { useBoard } from "./BoardProvider";
-import { ClubButton } from "./ClubButton";
+import { BoardTopBar } from "./BoardTopBar";
 import { ClubSheet } from "./ClubSheet";
 import { ExampleBanner } from "./ExampleBanner";
 import { KeepSafe } from "./KeepSafe";
@@ -26,9 +29,16 @@ import { FullActions, FullKinds, FullPreview } from "./Full";
 import { CallUpSheet } from "./CallUpSheet";
 import { SharePlanSheet } from "./SharePlanSheet";
 import { NewMatchday, PickBar } from "./PickActions";
-import { BenchTray, ChangeBar, MatchBench, MatchClockCard, MatchLog } from "./Matchday";
+import {
+  BenchTray,
+  ChangeBar,
+  MatchBench,
+  MatchClockCard,
+  MatchLog,
+} from "./Matchday";
 import { Pitch, PITCH_ID } from "./Pitch";
 import { SquadPanel } from "./SquadPanel";
+import { SquadSheet } from "./SquadSheet";
 import { STEP_PANEL_ID, stepTabId } from "./StepTabs";
 import { Toast } from "./Toast";
 import { useBoardDrag } from "./useBoardDrag";
@@ -86,7 +96,13 @@ export function BoardView({ top }: BoardViewProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const { onPointerDown, onClickCapture } = useBoardDrag(rootRef);
   const { step } = state.ui;
-  const columns = STEP_COLUMNS[step];
+  // On a phone the pitch has Pick the team to itself, and the squad list is a sheet from the bar along the foot.
+  const phone = useMediaQuery(PHONE_QUERY);
+  const [squadOpen, setSquadOpen] = useState(false);
+  const squadInSheet = phone && step === "pick";
+  const columns = squadInSheet
+    ? { ...STEP_COLUMNS.pick, left: undefined }
+    : STEP_COLUMNS[step];
   // The pitch column pins while the lists beside it scroll with the page, clear of the bar along the foot.
   const centreRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -98,12 +114,15 @@ export function BoardView({ top }: BoardViewProps) {
   const shownStep = useRef(step);
   const scrolled = useRef<Partial<Record<BoardStep, number>>>({});
   useEffect(() => {
-    const scroller = rootRef.current?.closest<HTMLElement>("[data-scroller]") ?? null;
+    const scroller =
+      rootRef.current?.closest<HTMLElement>("[data-scroller]") ?? null;
     const target = scroller ?? window;
     // Kept as the coach scrolls, because by the time the step changes the new one may already have
     // pulled the page shorter.
     const keep = () => {
-      scrolled.current[shownStep.current] = scroller ? scroller.scrollTop : window.scrollY;
+      scrolled.current[shownStep.current] = scroller
+        ? scroller.scrollTop
+        : window.scrollY;
     };
     target.addEventListener("scroll", keep, { passive: true });
     return () => target.removeEventListener("scroll", keep);
@@ -137,13 +156,19 @@ export function BoardView({ top }: BoardViewProps) {
           {SHAPE.skipToPitch}
         </a>
       )}
-      {top ?? (state.data.example ? <ExampleBanner /> : <KeepSafe />)}
+      {/* On a phone, Pick the team gives its screen to the pitch: the keep-safe cards wait for Matchday or Full time. */}
+      {top ?? (state.data.example ? <ExampleBanner /> : !squadInSheet && <KeepSafe />)}
       <BoardHeader />
       <div
         id={STEP_PANEL_ID}
         role="tabpanel"
         aria-labelledby={stepTabId(step)}
-        className={cx("board-step", `board-step--${step}`, !columns.left && "board-step--no-left", !columns.right && "board-step--no-right")}
+        className={cx(
+          "board-step",
+          `board-step--${step}`,
+          !columns.left && "board-step--no-left",
+          !columns.right && "board-step--no-right",
+        )}
       >
         {columns.left && <div className="board-step__left">{columns.left}</div>}
         <div ref={centreRef} className="board-step__centre">
@@ -151,19 +176,27 @@ export function BoardView({ top }: BoardViewProps) {
           {step !== "pick" && <GafferLine />}
           {columns.centre}
         </div>
-        {columns.right && <div className="board-step__right">{columns.right}</div>}
+        {columns.right && (
+          <div className="board-step__right">{columns.right}</div>
+        )}
       </div>
       {/* Pinned along the foot while the coach picks: where the team stands, and the two ways on. */}
-      {step === "pick" && <PickBar ref={barRef} />}
-      <footer className="board__foot is-flex is-flex-wrap is-align-center is-justify-between has-gap-3 has-mt-7 has-pt-4 text-sm is-dim">
-        <span className="is-inline-flex is-align-center has-gap-2 is-chalk text-md has-font-headline has-font-bold tracking-number">
-          <Image src={VISOR_MARK.src} alt="" width={VISOR_MARK.footerSize} height={VISOR_MARK.footerSize} />
-          <span translate="no">{SITE.name}</span>
-        </span>
-        <span>{state.ui.storageOK ? CLUB.stored : CLUB.noStorage}</span>
-      </footer>
-      {!sandbox && <ClubButton />}
+      {step === "pick" && (
+        <PickBar
+          ref={barRef}
+          squadOpen={squadOpen}
+          onOpenSquad={() => setSquadOpen(true)}
+        />
+      )}
+      {/* The board lives in this browser. When it cannot be saved here, say so: nothing else would. */}
+      {!state.ui.storageOK && (
+        <p className="has-mt-5 text-sm is-out">{CLUB.noStorage}</p>
+      )}
+      {!sandbox && <BoardTopBar />}
       <Picker />
+      {squadInSheet && (
+        <SquadSheet open={squadOpen} onClose={() => setSquadOpen(false)} />
+      )}
       <ClubSheet />
       {!sandbox && <TeamsSheet />}
       <CallUpSheet />

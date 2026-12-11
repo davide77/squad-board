@@ -99,12 +99,18 @@ $pitch-tight: 300px;
     border-color: color(keeper-edge);
   }
 
+  // Out of position: a gap in the board colour, then the Out ring, so it shows on any kit colour.
   &--misfit &__disc {
-    box-shadow: 0 2px 0 tint(black, 35%), 0 0 0 2px color(out);
+    box-shadow: 0 2px 0 tint(black, 35%), 0 0 0 2px color(board), 0 0 0 5px color(out);
   }
 
   &--selected &__disc {
     box-shadow: 0 0 0 3px color(chalk);
+  }
+
+  // Picked and out of position: the white ring inside, the Out ring still round it.
+  &--selected#{&}--misfit &__disc {
+    box-shadow: 0 0 0 3px color(chalk), 0 0 0 5px color(board), 0 0 0 8px color(out);
   }
 
   // A shirt number on two players: a dot on the shirt, matching the number marked in the squad list.

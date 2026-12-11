@@ -1,19 +1,22 @@
 "use client";
 
 import { useId } from "react";
-import { CLUB, SHAPE } from "@/constants/content/board";
-import { CUSTOM_FORMATION, FORMAT_KEYS, FORMATS, type FormatKey } from "@/constants/football";
+import { SHAPE } from "@/constants/content/board";
+import { CUSTOM_FORMATION, FORMATS } from "@/constants/football";
 import { Button } from "../Button";
 import { useBoard } from "./BoardProvider";
 import { LineupsMenu, MoreMenu } from "./PickActions";
 import { Pitch } from "./Pitch";
 
 
-/** The pitch for picking the team, with the format, the shape, the line-ups, bench cover and starting over above it. */
+/**
+ * The pitch for picking the team, with one row of controls above it: the shape, the line-ups, bench cover,
+ * and starting over at the far end. The format lives in Club settings, and Send to a coach in the bar along
+ * the foot, as "Line-up picture for coaches".
+ */
 export function ShapePanel() {
   const { state, act } = useBoard();
   const { data, ui } = state;
-  const formatId = useId();
   const shapeId = useId();
   const isCustom = data.formation === CUSTOM_FORMATION;
   const shapes = [...FORMATS[data.format].shapes, CUSTOM_FORMATION];
@@ -23,30 +26,14 @@ export function ShapePanel() {
   return (
     // No heading: the toolbar says what this is, and the bar along the foot counts who is on.
     <section aria-label={SHAPE.label} className="shape-panel has-pt-3 has-pt-md-0">
-      {/* The menu stays top right, on the pitch's edge, however the controls beside it wrap. */}
-      <div className="is-flex is-align-start has-gap-3 has-mb-3">
-        <div className="is-flex is-flex-wrap is-align-stretch has-gap-3 is-flex-1 is-min-w-0">
-          <label htmlFor={formatId} className="is-flex">
-            {/* The select shows "11-a-side", which says it. The word is for screen readers. */}
-            <span className="sr-only">{CLUB.formatLabel}</span>
-            <select
-              id={formatId}
-              className="formation-select has-font-headline has-font-semibold text-lg has-radius-field has-py-2"
-              value={data.format}
-              onChange={(e) => act({ type: "setFormat", format: e.target.value as FormatKey })}
-            >
-              {FORMAT_KEYS.map((k) => (
-                <option key={k} value={k}>
-                  {FORMATS[k].label}
-                </option>
-              ))}
-            </select>
-          </label>
+      {/* One row. Start over stays at the far end, on the pitch's edge. */}
+      <div className="is-flex is-align-start has-gap-2 has-mb-3">
+        <div className="is-flex is-flex-wrap is-align-stretch has-gap-2 is-flex-1 is-min-w-0">
           <label htmlFor={shapeId} className="is-flex">
             <span className="sr-only">{SHAPE.formationLabel}</span>
             <select
               id={shapeId}
-              className="formation-select has-font-headline has-font-semibold text-xl tracking-tag has-radius-field has-py-2"
+              className="formation-select has-font-headline has-font-semibold text-lg tracking-tag has-radius-field has-py-2"
               value={data.formation}
               onChange={(e) => act({ type: "setFormation", name: e.target.value })}
             >
@@ -68,13 +55,17 @@ export function ShapePanel() {
             </>
           )}
           <LineupsMenu />
-          {/* Sending the plan to another coach sits out in the open, beside the line-ups it comes from. */}
-          <Button variant="outline" className="has-py-3" icon="send" aria-haspopup="dialog" onClick={() => act({ type: "openSharePlan", which: "board" })}>
-            {SHAPE.sendToCoach}
-          </Button>
+          {/* On a phone the icon alone, named for a screen reader; aria-pressed says whether it is on. */}
           {anyPositions && (
-            <Button variant="quiet" className="has-py-3" icon="bench" aria-pressed={data.showCover} onClick={() => act({ type: "toggleCover" })}>
-              {data.showCover ? SHAPE.hideCover : SHAPE.showCover}
+            <Button
+              variant="quiet"
+              className="cover-toggle has-py-3"
+              icon="bench"
+              aria-pressed={data.showCover}
+              aria-label={SHAPE.showCover}
+              onClick={() => act({ type: "toggleCover" })}
+            >
+              <span className="is-hidden is-md-inline">{SHAPE.cover}</span>
             </Button>
           )}
         </div>

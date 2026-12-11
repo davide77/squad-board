@@ -35,9 +35,8 @@ export const STEPS = {
     { key: "match", n: "2", label: "Matchday", short: "Match" },
     { key: "full", n: "3", label: "Full time", short: "Full time" },
   ],
-  /** The ways on from Pick the team. */
-  startMatch: "Start the match",
-  backToMatch: "Back to the match",
+  /** The Matchday tab while the clock runs, so the way back to the match is never lost. */
+  liveLabel: (time: string) => `Matchday, ${time} played`,
 } as const;
 
 export const HEADER = {
@@ -45,17 +44,30 @@ export const HEADER = {
   /** An unnamed board, straight off the start screen, asks for its name here. */
   teamPlaceholder: "Name your team",
   clockLabel: "Match clock",
-  /** Opens the club sheet: the settings set once a season, out of the weekly column. */
-  club: "Customise your club",
+  /** Opens the club sheet (Customise your club): the settings set once a season, out of the weekly column. */
+  club: "Club settings",
   /** The same button on a phone, where the header has room for one word. */
   clubShort: "Club",
   /** The match line under the team name opens the call-up sheet. Empty, it asks for the match. */
   addMatch: "Add this week's match",
-  /** The chip at the end of a filled match line: the details and the call-up to the parents sit behind it. */
-  editMatch: "Edit and send",
+  /** The match line is one button, with a pencil: the details and the call-up to the parents sit behind it. */
+  matchLabel: (summary: string) => `Match details: ${summary}. Edit`,
   start: "Start",
   pause: "Pause",
   resume: "Resume",
+} as const;
+
+/** The board's menu and the backup status, at the far end of the top bar. */
+export const BOARD_MENU = {
+  /** The menu button's name for a screen reader. */
+  label: "Menu: open on your phone, add a team",
+  /** The same, on a phone, when the squad has not been exported lately: the dot on the button says so. */
+  labelDue: "Menu. Squad not backed up",
+  heading: "Menu",
+  /** Beside the menu while a fresh squad file is due. Gone once one is exported. */
+  notBackedUp: "Not backed up",
+  exportSquad: "Export squad",
+  statusLabel: "Not backed up. Export a squad file",
 } as const;
 
 export const SHAPE = {
@@ -67,11 +79,12 @@ export const SHAPE = {
   resetShape: "Reset shape",
   /** In the toolbar above the pitch: sends what is on the pitch now to another coach. */
   sendToCoach: "Send to a coach",
-  hint: "Tap a position to see who can play there and swap them in. Drag works too.",
+  hint: "Tap a position to see who can play there. Drag works too.",
   moveHint: "Drag the markers anywhere on the pitch, or tab to one and use the arrow keys. Each one takes its role from where it sits.",
   /** Names the area round the pitch for a screen reader, as it has no visible heading. */
   label: "Shape",
-  hideCover: "Hide bench cover",
+  /** The toggle's words beside its icon; on a phone the icon alone, named by showCover and aria-pressed. */
+  cover: "Bench cover",
   showCover: "Show bench cover",
   slotEmpty: (role: string) => `${role}, empty`,
   /** Said after an arrow key moves a custom marker, as its role can change with where it sits. */
@@ -103,18 +116,27 @@ export const PICK = {
   keep: "Keep it",
   backConfirm: "Go back to it",
   /** The menu at the end of the shape toolbar that holds starting over. */
-  more: "More",
+  /** The start-over button's name for a screen reader: it is an icon alone. */
+  startOverLabel: "Start over: new matchday or clear the pitch",
 } as const;
 
 /** The bar along the foot of Pick the team: where the team stands, and the two ways on. */
 export const PICK_BAR = {
   label: "Ready to go",
-  ready: (called: number, on: number, size: number, bench: number) =>
-    `${called} called up \u00b7 ${on} of ${size} starting \u00b7 ${bench} on the bench`,
-  /** On a phone, where the full line does not fit beside the Gaffer: "11 of 11 starting". */
-  short: (on: number, size: number) => `${on} of ${size} starting`,
+  ready: (on: number, bench: number, out: number) =>
+    `${on} starting \u00b7 ${bench} on the bench \u00b7 ${out} not called up`,
   checks: (n: number) => (n === 1 ? "1 thing to check" : `${n} things to check`),
-  sendCallUp: "Send call-up",
+  sendCallUp: "Send call-up to parents",
+  /** Opens Send to a coach: the line-up picture with a note. Icon only on a phone. */
+  lineupPicture: "Line-up picture for coaches",
+} as const;
+
+/** On a phone the squad list is a sheet, opened from a bar under the pitch that says where the squad stands. */
+export const SQUAD_BAR = {
+  label: (called: number, bench: number, out: number) =>
+    `${called} called up \u00b7 ${bench} on the bench \u00b7 ${out} not called up`,
+  open: "Open the squad list",
+  close: "Close the squad list",
 } as const;
 
 /** The Send call-up sheet: this week's match, the message as the parents will read it, and the send buttons. */
@@ -126,7 +148,7 @@ export const CALL_UP = {
 
 export const ZONES = {
   bench: "Bench",
-  pool: "Rest of squad",
+  pool: "Not called up",
   removed: "Removed from the squad",
   bringBack: "Bring back",
   restore: (name: string) => `Bring ${name} back`,
@@ -137,26 +159,23 @@ export const ZONES = {
 
 export const SQUAD = {
   heading: "Squad",
-  /** With a position picked on the pitch, the list stays in its order and marks who plays there. */
-  placeHint: (role: string) => `${role} picked. Players who play there are marked. Tap one to put them in, or press Escape.`,
-  /** A name tapped in the list: the pitch lights up where they play. */
-  selectedHint: (name: string) => `${name} picked. Where they play is lit up on the pitch. Tap a position to put them there, or press Escape.`,
-  select: (name: string) => `Pick ${name}`,
-  /** The list in three runs, each under a small divider: who starts, who is on the bench, and the rest. */
+  /** The list in three runs, each under a small divider: who starts, who is on the bench, and who is not called up. */
   groups: [
     { key: "xi", label: "Starting" },
     { key: "bench", label: "Bench" },
-    { key: "rest", label: "Rest of squad" },
+    { key: "rest", label: "Not called up" },
   ],
-  playsThere: "Plays there",
-  atAPush: "At a push",
-  putIn: (name: string, role: string) => `Put ${name} in at ${role}`,
+  /** On a row, for a starter playing somewhere they do not play. */
+  playing: (role: string) => `Playing ${role}`,
+  /** The chip on a row for a player with no shirt number. */
+  noNumber: "-",
+  noNumberLabel: "No shirt number",
   count: (n: number) => `${n} ${n === 1 ? "player" : "players"}`,
   startTitle: "Getting started",
   startSteps: [
     "Put your club or team name at the top of the page.",
     "Add your players below, with their shirt numbers.",
-    "Open Edit on each one to set the positions they play.",
+    "Tap each one to set the positions they play.",
     "Tick who is called up, then tap a position on the pitch to pick your team.",
   ],
   pickedCount: (picked: number, total: number, injured: number, away: number) =>
@@ -178,8 +197,6 @@ export const SQUAD = {
   },
   reorder: (name: string) => `Reorder ${name}. Drag, or use the up and down arrow keys.`,
   calledUp: (name: string) => `${name} called up`,
-  shirtFor: (name: string) => `Shirt number for ${name}`,
-  edit: "Edit",
   editLabel: (name: string) => `Edit ${name}`,
   numberLabel: "No.",
   nameLabel: "Name",
@@ -196,6 +213,8 @@ export const SQUAD = {
   addNumberPlaceholder: "No.",
   addNameLabel: "Player name",
   addNamePlaceholder: "Player name",
+  /** Opens the number and name fields under the list. */
+  addPlayer: "Add player",
   /** Add pressed with the name empty. */
   addNameMissing: "Type the player's name, then press Add.",
   add: "Add",
@@ -700,26 +719,29 @@ export const HANDOFF = {
   unsupported: "This browser can't make the link. Export a squad file instead.",
 } as const;
 
+// "a full-back", "an attacking midfielder".
+const withArticle = (label: string) => `${/^[aeiou]/i.test(label) ? "an" : "a"} ${label.toLowerCase()}`;
+
+/** The position picker: opened by a tap on a position, beside it on a wider screen, as a sheet on a phone. */
 export const PICKER = {
-  title: (role: string, name: string | null) => `${role} · ${name ?? "empty"}`,
-  subFilled: (first: string) => `Or swap ${first} for someone below.`,
-  subEmpty: "Pick who starts here.",
-  suited: (role: string) => `Suited to ${role}`,
-  canCover: (role: string) => `Could fill in at ${role}`,
-  outOfPosition: "Out of position",
-  noPosition: "No position set",
-  missedTraining: "Missed training",
-  elsewhere: "Already on the pitch, swap positions",
-  notCalledUp: "Not called up",
-  injured: "Injured",
-  unavailable: "Unavailable",
+  /** Said in orange under the title when the player there does not play the position. */
+  outOfPosition: (first: string, position: string) => `${first} is ${withArticle(position)}, playing out of position`,
+  playsThere: "Plays there",
+  atAPush: "At a push",
+  /** Called up, but nothing set says they play here: no positions yet, or another position. */
+  anyoneElse: "Anyone else",
+  /** The row that opens Anyone else: the players who do not play there or have no positions set. */
+  showEveryone: (n: number) => `Show everyone else (${n})`,
+  /** Where each choice is now, on the right of the row. */
+  fromBench: "Bench",
+  fromSquad: "Squad",
+  swapFrom: (role: string) => `Swap from ${role}`,
+  putIn: (name: string, role: string) => `Put ${name} in at ${role}`,
   /** The first thing a tapped player offers, by name: "Bench Toby". */
   toBench: (first: string) => `Bench ${first}`,
   /** Into the rest of the squad: not called up this week. */
   toPool: (first: string) => `Leave ${first} out`,
   close: "Close",
-  badgeBench: "Bench",
-  badgeOn: "On",
 } as const;
 
 export const CONFIRM = {

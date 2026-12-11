@@ -1,23 +1,28 @@
 "use client";
 
 import { useState, type Ref } from "react";
-import { BOARD_CONFIG } from "@/constants/config";
-import { PICK, PICK_BAR, SAVED, STEPS } from "@/constants/content/board";
+import { PICK, PICK_BAR, SAVED } from "@/constants/content/board";
 import { GAFFER } from "@/constants/content/gaffer";
-import { matchIsToday } from "@/lib/board/message";
-import { changedFromStrongest, matchUnderway, planName, squadChecks, started, teamSize, where } from "@/lib/board/queries";
-import { useNow } from "@/lib/hooks";
+import {
+  changedFromStrongest,
+  matchUnderway,
+  planName,
+  squadChecks,
+  where,
+} from "@/lib/board/queries";
 import { Button } from "../Button";
 import { useBoard } from "./BoardProvider";
 import { ConfirmBox } from "./ConfirmBox";
 import { GafferAvatar, GafferBubble, useGafferReaction } from "./GafferLine";
-import { useClockToggle } from "./MatchClock";
 import { Popover } from "./Popover";
 import { SavedLineups } from "./SavedLineups";
+import { SquadBar } from "./SquadSheet";
 import { Icon } from "../Icon";
 
-const MENU_HEADING = "has-font-headline text-xs tracking-caps uppercase is-dim has-mb-2";
-const TOOLBAR_BUTTON = "button button--default is-inline-flex is-align-center has-gap-2 has-py-3 has-px-3 text-base has-radius-field";
+const MENU_HEADING =
+  "has-font-headline text-xs tracking-caps uppercase is-dim has-mb-2";
+const TOOLBAR_BUTTON =
+  "button button--default is-inline-flex is-align-center has-gap-2 has-py-3 has-px-3 text-base has-radius-field";
 
 /** The strongest side to save or go back to, and the saved plans under it, in a menu above the pitch. */
 export function LineupsMenu() {
@@ -53,13 +58,25 @@ export function LineupsMenu() {
           <section>
             <h3 className={MENU_HEADING}>{PICK.strongestHeading(plan)}</h3>
             <p className="text-sm is-dim has-mb-3">
-              {!data.preset ? PICK.planNone(plan) : changed ? PICK.planChanged(plan) : PICK.planSame(plan, data.preset.formation)}
+              {!data.preset
+                ? PICK.planNone(plan)
+                : changed
+                  ? PICK.planChanged(plan)
+                  : PICK.planSame(plan, data.preset.formation)}
             </p>
             <div className="is-flex has-gap-2">
-              <Button className="is-flex-1" icon="saveLineup" onClick={() => act({ type: "setStrongest" })}>
+              <Button
+                className="is-flex-1"
+                icon="saveLineup"
+                onClick={() => act({ type: "setStrongest" })}
+              >
                 {PICK.saveStrongest}
               </Button>
-              <Button className="is-flex-1" disabled={!data.preset || !changed} onClick={() => backToStrongest(close)}>
+              <Button
+                className="is-flex-1"
+                disabled={!data.preset || !changed}
+                onClick={() => backToStrongest(close)}
+              >
                 {PICK.backToStrongest}
               </Button>
             </div>
@@ -82,7 +99,6 @@ export function LineupsMenu() {
             <h3 className={MENU_HEADING}>{SAVED.heading}</h3>
             <SavedLineups onSend={close} />
           </section>
-
         </>
       )}
     </Popover>
@@ -91,7 +107,7 @@ export function LineupsMenu() {
 
 type Confirming = "new" | "clear" | null;
 
-/** New matchday and Clear the pitch, behind the menu at the end of the shape toolbar. Each asks first, in place. */
+/** New matchday and Clear the pitch, behind the start-over button at the end of the shape toolbar. Each asks first, in place. */
 export function MoreMenu() {
   const { act } = useBoard();
   const [confirming, setConfirming] = useState<Confirming>(null);
@@ -101,20 +117,34 @@ export function MoreMenu() {
       label={PICK.startOver}
       align="end"
       triggerClassName={`${TOOLBAR_BUTTON} is-justify-center`}
-      triggerLabel={PICK.more}
-      trigger={<Icon name="more" size="button" />}
+      triggerLabel={PICK.startOverLabel}
+      trigger={<Icon name="startOver" size="button" />}
     >
       {(close) => (
         <section>
-          <h3 className="has-font-headline has-font-bold text-sm tracking-caps uppercase is-out has-mb-3">{PICK.startOver}</h3>
+          <h3 className="has-font-headline has-font-bold text-sm tracking-caps uppercase is-out has-mb-3">
+            {PICK.startOver}
+          </h3>
           {confirming ? (
             <ConfirmBox
-              text={confirming === "new" ? PICK.newMatchdayText : PICK.clearPitchText}
-              yes={confirming === "new" ? PICK.newMatchdayConfirm : PICK.clearPitchConfirm}
+              text={
+                confirming === "new"
+                  ? PICK.newMatchdayText
+                  : PICK.clearPitchText
+              }
+              yes={
+                confirming === "new"
+                  ? PICK.newMatchdayConfirm
+                  : PICK.clearPitchConfirm
+              }
               keep={PICK.keep}
               variant="out"
               onYes={() => {
-                act(confirming === "new" ? { type: "newMatchday" } : { type: "clearPitch" });
+                act(
+                  confirming === "new"
+                    ? { type: "newMatchday" }
+                    : { type: "clearPitch" },
+                );
                 setConfirming(null);
                 close();
               }}
@@ -122,10 +152,18 @@ export function MoreMenu() {
             />
           ) : (
             <div className="is-flex is-flex-column has-gap-2">
-              <Button variant="out" className="has-py-3 text-left" onClick={() => setConfirming("new")}>
+              <Button
+                variant="out"
+                className="has-py-3 text-left"
+                onClick={() => setConfirming("new")}
+              >
                 {PICK.newMatchday}
               </Button>
-              <Button variant="out" className="has-py-3 text-left" onClick={() => setConfirming("clear")}>
+              <Button
+                variant="out"
+                className="has-py-3 text-left"
+                onClick={() => setConfirming("clear")}
+              >
                 {PICK.clearPitch}
               </Button>
             </div>
@@ -156,7 +194,11 @@ export function NewMatchday() {
           onKeep={() => setConfirming(false)}
         />
       ) : (
-        <Button variant="out" className="is-w-full has-py-3" onClick={() => setConfirming(true)}>
+        <Button
+          variant="out"
+          className="is-w-full has-py-3"
+          onClick={() => setConfirming(true)}
+        >
           {PICK.newMatchday}
         </Button>
       )}
@@ -165,24 +207,25 @@ export function NewMatchday() {
 }
 
 /**
- * The foot of Pick the team: where the team stands, what is worth checking, and the two ways on. Send call-up
- * leads in the week; on the day, or with the match started, Start the match does.
+ * The foot of Pick the team: where the team stands, what is worth checking, and the two ways to send it.
+ * The line-up picture goes to other coaches, the call-up to the parents. Matchday is the next tab along.
  */
 interface PickBarProps {
   /** The board measures the bar, so the pinned pitch above it keeps clear. */
   readonly ref?: Ref<HTMLDivElement>;
+  /** On a phone, the squad list is a sheet: whether it is open, and how to open it. */
+  readonly squadOpen: boolean;
+  readonly onOpenSquad: () => void;
 }
 
-export function PickBar({ ref }: PickBarProps) {
+export function PickBar({ ref, squadOpen, onOpenSquad }: PickBarProps) {
   const { state, act } = useBoard();
   const { data } = state;
-  const kickOff = useClockToggle();
-  const now = useNow(true, BOARD_CONFIG.minutesTickMs);
-  const underway = started(data);
-  const matchFirst = underway || matchIsToday(data, now);
-  const called = data.players.filter((p) => !p.out).length;
   const onPitch = Object.keys(data.xi).length;
-  const bench = data.players.filter((p) => !p.out && where(data, p.id) === "bench").length;
+  const bench = data.players.filter(
+    (p) => !p.out && where(data, p.id) === "bench",
+  ).length;
+  const out = data.players.filter((p) => p.out).length;
   const { flagged } = squadChecks(data);
   const reaction = useGafferReaction();
 
@@ -193,8 +236,12 @@ export function PickBar({ ref }: PickBarProps) {
       role="region"
       aria-label={PICK_BAR.label}
     >
+      {/* On a phone the squad list waits in a sheet, opened from here. */}
+      <div className="is-w-full is-md-hidden">
+        <SquadBar open={squadOpen} onOpen={onOpenSquad} />
+      </div>
       {/* The Gaffer, reacting to what the coach just did, right beside the buttons. Once he goes quiet he
-          steps out and the status line takes his place: the full counts, or on a phone who is starting. */}
+          steps out and the counts take his place. On a phone the counts are on the squad bar above. */}
       <div className="pick-bar__gaffer is-flex is-align-center is-min-w-0">
         {reaction ? (
           <>
@@ -202,27 +249,31 @@ export function PickBar({ ref }: PickBarProps) {
             <GafferBubble key={reaction.id} text={reaction.text} oneLine />
           </>
         ) : (
-          <p className="is-flex is-flex-wrap is-align-center has-gap-3 text-base is-min-w-0">
-            <span className="is-hidden is-md-inline">{PICK_BAR.ready(called, onPitch, teamSize(data), bench)}</span>
-            <span className="is-md-hidden">{PICK_BAR.short(onPitch, teamSize(data))}</span>
-            {flagged > 0 && <span className="pick-bar__check text-sm">{PICK_BAR.checks(flagged)}</span>}
+          <p className="is-hidden is-md-flex is-flex-wrap is-align-center has-gap-3 text-base is-dim is-min-w-0">
+            <span>{PICK_BAR.ready(onPitch, bench, out)}</span>
+            {flagged > 0 && (
+              <span className="pick-bar__check text-sm">
+                {PICK_BAR.checks(flagged)}
+              </span>
+            )}
           </p>
         )}
       </div>
       <div className="pick-bar__actions is-flex has-gap-2">
-        <Button
-          variant={matchFirst ? "primary" : "quiet"}
-          icon="clock"
-          className="is-flex-1 has-py-3 has-px-5 text-md"
-          onClick={() => {
-            if (!underway) kickOff();
-            act({ type: "setStep", step: "match" });
-          }}
+        <button
+          type="button"
+          className="button button--quiet is-inline-flex is-align-center is-justify-center has-gap-2 has-py-3 has-px-3 has-px-md-5 text-md has-radius-field is-shrink-0"
+          aria-haspopup="dialog"
+          aria-label={PICK_BAR.lineupPicture}
+          onClick={() => act({ type: "openSharePlan", which: "board" })}
         >
-          {underway ? STEPS.backToMatch : STEPS.startMatch}
-        </Button>
+          <Icon name="teamSheet" size="button" />
+          <span className="is-hidden is-md-inline" aria-hidden="true">
+            {PICK_BAR.lineupPicture}
+          </span>
+        </button>
         <Button
-          variant={matchFirst ? "outline" : "primary"}
+          variant="primary"
           icon="send"
           className="is-flex-1 has-py-3 has-px-5 text-md"
           aria-haspopup="dialog"

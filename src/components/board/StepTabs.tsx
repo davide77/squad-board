@@ -2,6 +2,9 @@
 
 import { useRef, type KeyboardEvent } from "react";
 import { STEPS } from "@/constants/content/board";
+import { BOARD_CONFIG } from "@/constants/config";
+import { elapsed, fmtClock } from "@/lib/board/queries";
+import { useNow } from "@/lib/hooks";
 import type { BoardStep } from "@/lib/board/types";
 import { cx } from "../cx";
 import { useBoard } from "./BoardProvider";
@@ -19,6 +22,10 @@ export function StepTabs() {
   const listRef = useRef<HTMLDivElement>(null);
   const current = state.ui.step;
   const keys = STEPS.items.map((s) => s.key);
+  // While the clock runs the Matchday tab shows the time, so the way back to the match is plain to see.
+  const running = state.data.clock.running;
+  const now = useNow(running, BOARD_CONFIG.clockTickMs);
+  const live = running ? fmtClock(elapsed(state.data, now)) : null;
 
   function go(step: BoardStep) {
     act({ type: "setStep", step });
@@ -56,6 +63,7 @@ export function StepTabs() {
               "step-tabs__tab is-flex is-flex-1 is-align-center is-justify-center has-gap-2 has-px-4 has-radius-sm has-font-bold text-md",
               on && "step-tabs__tab--on",
             )}
+            aria-label={live && s.key === "match" ? STEPS.liveLabel(live) : undefined}
             onClick={() => act({ type: "setStep", step: s.key })}
           >
             <span className="step-tabs__n has-font-headline is-tabular" aria-hidden="true">
@@ -63,6 +71,11 @@ export function StepTabs() {
             </span>
             <span className="is-hidden is-lg-inline">{s.label}</span>
             <span className="is-lg-hidden">{s.short}</span>
+            {live && s.key === "match" && (
+              <span className="step-tabs__live has-font-headline is-tabular" aria-hidden="true">
+                {live}
+              </span>
+            )}
           </button>
         );
       })}

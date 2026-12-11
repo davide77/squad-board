@@ -12,7 +12,6 @@ import { travelBadge } from "@/lib/board/badge";
 import { badgeLink, canHandOff, qrPath, squadLink } from "@/lib/board/handoff";
 import { useEscapeKey, useFocusTrap, useScrollLock } from "@/lib/hooks";
 import { Button } from "../Button";
-import { cx } from "../cx";
 import { useBoard } from "./BoardProvider";
 import { ControlRow } from "./Panel";
 import { useSheetDrag } from "./useSheetDrag";
@@ -49,7 +48,7 @@ interface SquadLinks {
  * The links, made when the coach asks for them, from the board as it is then. Null while they are being
  * made, and never made in a browser that cannot squeeze the squad small enough.
  */
-function useSquadLink() {
+export function useSquadLink() {
   const { state } = useBoard();
   const [links, setLinks] = useState<SquadLinks | null>(null);
   const make = async () => {
@@ -189,85 +188,68 @@ export function SendSquad() {
   );
 }
 
-/**
- * Beside Customise your club at the far end of the header, on a laptop or tablet: one tap to the code. The coach who
- * plans the week at a desk and runs the match on a phone should not have to go looking for it.
- */
-export function SendToPhone({ className }: { readonly className?: string }) {
-  const { state } = useBoard();
-  const [open, setOpen] = useState(false);
-  const { links, make, clear } = useSquadLink();
-  const titleId = useId();
-  const close = useCallback(() => {
-    setOpen(false);
-    clear();
-  }, [clear]);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const sheet = useSheetDrag("right", close, panelRef);
+interface SendToPhoneSheetProps {
+  readonly open: boolean;
+  readonly onClose: () => void;
+  /** Made by the opener, with useSquadLink, at the tap that opens the sheet. */
+  readonly links: ReturnType<typeof useSquadLink>["links"];
+}
 
-  useEscapeKey(open, close);
+/**
+ * Open on your phone: the squad as a code to scan, in a sheet from the right. Opened from the board's menu
+ * on a laptop or tablet: the coach who plans the week at a desk and runs the match on a phone should not
+ * have to go looking for it.
+ */
+export function SendToPhoneSheet({ open, onClose, links }: SendToPhoneSheetProps) {
+  const titleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const sheet = useSheetDrag("right", onClose, panelRef);
+
+  useEscapeKey(open, onClose);
   useScrollLock(open);
   useFocusTrap(open, panelRef);
 
-  // The made-up example team has nothing worth sending.
-  if (state.data.example) return null;
-
-  return (
-    <>
-      <button
-        type="button"
-        className={cx("club-pill club-pill--plain is-inline-flex is-align-center has-radius-pill text-base has-font-semibold", className)}
-        aria-haspopup="dialog"
-        onClick={() => {
-          setOpen(true);
-          void make();
-        }}
-      >
-        {HANDOFF.toPhone}
-      </button>
-      {/* Onto the page itself: the header it sits in blurs what is behind it, which would box a fixed sheet into the bar. */}
-      {createPortal(
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              className="drawer is-flex is-justify-end"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={MOTION.fade}
-              onClick={(e) => {
-                if (e.target === e.currentTarget) close();
-              }}
-            >
-              <motion.div
-                ref={panelRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby={titleId}
-                className="drawer__panel is-flex is-flex-column has-gap-6 is-w-full has-p-5"
-                {...sheet.motion}
-                onPointerDown={sheet.swipe}
+  // Onto the page itself: the header the menu sits in blurs what is behind it, which would box a fixed sheet into the bar.
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="drawer is-flex is-justify-end"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={MOTION.fade}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+        >
+          <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            className="drawer__panel is-flex is-flex-column has-gap-6 is-w-full has-p-5"
+            {...sheet.motion}
+            onPointerDown={sheet.swipe}
+          >
+            <div className="is-flex is-align-center is-justify-between has-gap-3">
+              <h2 id={titleId} className="text-3xl">
+                {HANDOFF.sheetTitle}
+              </h2>
+              <button
+                type="button"
+                className="drawer__close is-flex is-align-center is-justify-center has-radius-field"
+                aria-label={HANDOFF.close}
+                onClick={onClose}
               >
-                <div className="is-flex is-align-center is-justify-between has-gap-3">
-                  <h2 id={titleId} className="text-3xl">
-                    {HANDOFF.sheetTitle}
-                  </h2>
-                  <button
-                    type="button"
-                    className="drawer__close is-flex is-align-center is-justify-center has-radius-field"
-                    aria-label={HANDOFF.close}
-                    onClick={close}
-                  >
-                    <Icon name="close" />
-                  </button>
-                </div>
-                <SquadLinkPanel links={links} />
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>,
-        document.body,
+                <Icon name="close" />
+              </button>
+            </div>
+            <SquadLinkPanel links={links} />
+          </motion.div>
+        </motion.div>
       )}
-    </>
+    </AnimatePresence>,
+    document.body,
   );
 }

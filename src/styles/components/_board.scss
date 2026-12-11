@@ -19,6 +19,13 @@ $pitch-headroom: spacer(11) * 3;
 // The room the bar along the foot of Pick the team takes: its buttons and their padding.
 $pick-bar-room: spacer(11) + spacer(4);
 
+// On a phone, everything on Pick the team that is not the pitch: the header, the shape toolbar, the squad
+// bar and buttons along the foot, and the docked step tabs. The pitch takes the height that is left.
+$phone-pitch-headroom: spacer(11) * 5;
+
+// The narrowest a phone squeezes the pitch on a very short screen.
+$pitch-phone-min-width: 280px;
+
 // The narrowest the pitch is squeezed to fit a short screen. Below this the shape controls stack into a
 // column and the bench cover names collide, so a short laptop window scrolls the pitch instead.
 $pitch-min-width: 440px;
@@ -118,6 +125,15 @@ $pitch-min-width: 440px;
     }
   }
 
+  // A phone fits the whole pitch on the screen between the header and the bar along the foot, so the
+  // coach sees the keeper and the strikers at once. It never runs narrower than the bench cover needs.
+  @include max(bp(md)) {
+    &--pick &__centre .pitch {
+      max-width: max(#{$pitch-phone-min-width}, calc((100dvh - #{$phone-pitch-headroom}) * 3 / 4));
+      margin-inline: auto;
+    }
+  }
+
   // Pick the team keeps the bar along the foot, so the pitch is sized to fit above it. The cap sits on
   // the whole panel, so the toolbar above and the hint below line up with the pitch's edges.
   @include min(bp(md)) {
@@ -163,6 +179,11 @@ $pitch-min-width: 440px;
     &--on .step-tabs__n {
       color: color(kit);
     }
+  }
+
+  // The match time on the Matchday tab while the clock runs: the way back to the match, always in view.
+  &__live {
+    color: color(kit);
   }
 }
 
@@ -316,6 +337,8 @@ $pitch-min-width: 440px;
 
 // A native select, restyled, with a chevron drawn in two gradients.
 .formation-select {
+  // As wide as the shape showing, not the longest one in the list, so the toolbar stays on one row.
+  field-sizing: content;
   padding-inline: spacer(3) spacer(7);
   background-color: color(board-2);
   background-image:
@@ -332,6 +355,14 @@ $pitch-min-width: 440px;
   &:hover {
     background-color: color(board-3);
   }
+}
+
+// Bench cover, when on: a quiet wash of the kit colour rather than a filled button, so the pitch stays
+// the bright thing on the page.
+.cover-toggle[aria-pressed='true'] {
+  color: color(chalk);
+  background-color: color(kit-soft);
+  border-color: color(kit-edge);
 }
 
 .swatch {
@@ -963,6 +994,26 @@ $preview-fade: spacer(8);
   }
 }
 
+// On a phone, under the pitch: the squad, and where it stands. It opens the squad list as a sheet.
+.squad-bar {
+  min-height: spacer(9) + spacer(1);
+  color: color(chalk);
+  background-color: color(board-2);
+  border: 1px solid $edge;
+  cursor: pointer;
+
+  @include pressable((background-color $transition-fast));
+
+  &:hover {
+    background-color: color(board-3);
+  }
+
+  // Points up: the list comes up from the bottom.
+  &__chevron {
+    transform: rotate(180deg);
+  }
+}
+
 // The shape toolbar's last item, the menu that holds starting over, sits at the far end.
 // One note above the squad for everyone without a position, with Set positions beside it.
 .position-note {
@@ -1187,31 +1238,47 @@ $tray-fade: spacer(7);
   }
 }
 
-// Open on your phone, beside it: the same pill without a crest.
-.club-pill--plain {
-  padding: 0 spacer(4);
-}
+// The board's menu at the far end of the top bar, and at the end of the name row on a phone. 44px square
+// for a thumb. The dot says a fresh squad file is due, in the Out colour that marks what needs a look.
+.board-menu__button {
+  position: relative;
+  width: $hit-size;
+  height: $hit-size;
+  color: color(chalk);
+  background-color: color(board-2);
+  border: 1px solid $edge;
+  cursor: pointer;
+  transition: background-color $transition-fast;
 
-// Add a team, after the club: an empty crest with a dashed edge, a free slot on the board. The plus is
-// in the kit colour, so the one way to a second team is seen without shouting.
-.club-pill--add {
-  border-style: dashed;
-
-  // On a phone it is the slot alone, so the pill closes round it evenly.
-  @include max(bp(sm)) {
-    padding-inline: spacer(1);
-  }
-
-  &:hover .club-pill__slot {
-    border-color: color(kit-edge);
+  &:hover {
+    background-color: color(board-3);
   }
 }
 
-.club-pill__slot {
-  width: spacer(8) - spacer(2);
-  height: spacer(8) - spacer(2);
-  border: 1px dashed color(dim);
-  transition: border-color $transition-fast;
+.board-menu__dot {
+  position: absolute;
+  top: spacer(2);
+  right: spacer(2);
+  width: spacer(2);
+  height: spacer(2);
+  border-radius: 50%;
+  background-color: color(out);
+
+  &--inline {
+    position: static;
+    flex-shrink: 0;
+  }
+}
+
+// "Not backed up · Export squad" beside Club settings: a quiet link, not a banner.
+.backup-status {
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  &:hover .is-kit {
+    text-decoration: underline;
+  }
 }
 
 // The free promise in Add a team, on a wash of the club colour.

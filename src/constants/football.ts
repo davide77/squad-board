@@ -124,6 +124,33 @@ export const ROLE_FIT = {
 
 export type Role = keyof typeof ROLE_FIT;
 
+/** Each pitch role in words, at the head of the position picker: "Left midfield". */
+export const ROLE_NAMES: Readonly<Record<Role, string>> = {
+  GK: "Goalkeeper",
+  LB: "Left-back",
+  RB: "Right-back",
+  LWB: "Left wing-back",
+  RWB: "Right wing-back",
+  LCB: "Left centre-back",
+  CB: "Centre-back",
+  RCB: "Right centre-back",
+  LDM: "Left holding midfield",
+  CDM: "Holding midfield",
+  RDM: "Right holding midfield",
+  LCM: "Left centre midfield",
+  CM: "Centre midfield",
+  RCM: "Right centre midfield",
+  LM: "Left midfield",
+  RM: "Right midfield",
+  LAM: "Left attacking midfield",
+  CAM: "Attacking midfield",
+  RAM: "Right attacking midfield",
+  LW: "Left wing",
+  RW: "Right wing",
+  SS: "Second striker",
+  ST: "Striker",
+};
+
 /** A marker on the pitch. x runs left to right, y from your own goal (0) to theirs (100). */
 export interface SlotSpec {
   readonly band: number;

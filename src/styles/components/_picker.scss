@@ -25,6 +25,26 @@
     }
   }
 
+  // On a wider screen it opens beside the tapped position rather than over the page: no dim, and a tap
+  // anywhere off it closes it. usePlaceBeside writes --pick-left and --pick-top. The width is
+  // PICKER_CONFIG.widthPx.
+  &--beside {
+    background-color: transparent;
+
+    .picker__card {
+      position: fixed;
+      top: var(--pick-top, #{spacer(4)});
+      left: var(--pick-left, #{spacer(4)});
+      width: 320px;
+      max-width: calc(100vw - #{spacer(4) * 2});
+      max-height: calc(100dvh - #{spacer(4) * 2});
+      padding-bottom: spacer(4);
+      border-radius: $radius-sheet;
+      box-shadow: 0 spacer(4) spacer(10) tint(black, 60%);
+      transform-origin: center left;
+    }
+  }
+
   &__close {
     @include icon-hit-area(44px, 10px);
 
@@ -55,6 +75,18 @@
   background-color: color(board-2);
 }
 
+// Opens Anyone else: a quiet row under the groups.
+.picker-more {
+  min-height: $hit-size;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  &:hover {
+    color: color(chalk);
+  }
+}
+
 .picker-option {
   color: color(chalk);
   background: none;
@@ -79,5 +111,33 @@
 
   &__badge {
     border: 1px solid tint(kit, 50%);
+  }
+
+  // The player's number or initials, in the kit colour like their marker. At a push, the ring alone.
+  &__chip {
+    width: spacer(8);
+    height: spacer(8);
+    color: color(kit-ink);
+    background-color: color(kit);
+
+    &--push {
+      color: color(kit);
+      background-color: transparent;
+      border: 1.5px solid color(kit);
+    }
+  }
+}
+
+// The squad list as a sheet on a phone: taller than the picker, with its close button over the
+// list's own heading row.
+.squad-sheet {
+  position: relative;
+  height: 86dvh;
+
+  &__close {
+    position: absolute;
+    top: spacer(2);
+    right: spacer(2);
+    z-index: z(raised);
   }
 }

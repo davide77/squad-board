@@ -1,15 +1,18 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { CONFIRM, SET_POSITIONS, SQUAD, ZONES } from "@/constants/content/board";
-import { BOARD_CONFIG, PHONE_QUERY } from "@/constants/config";
+import {
+  CONFIRM,
+  SET_POSITIONS,
+  SQUAD,
+  ZONES,
+} from "@/constants/content/board";
+import { BOARD_CONFIG } from "@/constants/config";
 import { GAFFER } from "@/constants/content/gaffer";
-import { blocked, byId, freeAt, slotById, squadChecks, where } from "@/lib/board/queries";
+import { blocked, squadChecks, where } from "@/lib/board/queries";
 import type { Player } from "@/lib/board/types";
-import { firstName } from "@/lib/board/names";
-import { useEscapeKey, useMediaQuery } from "@/lib/hooks";
+import { useEscapeKey } from "@/lib/hooks";
 import { Button } from "../Button";
-import { BenchActions } from "./BenchActions";
 import { useBoard } from "./BoardProvider";
 import { cx } from "../cx";
 import { ConfirmBox } from "./ConfirmBox";
@@ -30,10 +33,15 @@ function RemovedList() {
   const doomed = removed.find((p) => p.id === asking);
   return (
     <div className="has-mt-5">
-      <h3 className="has-font-headline text-sm tracking-caps uppercase is-dim has-mb-2">{ZONES.removed}</h3>
+      <h3 className="has-font-headline text-sm tracking-caps uppercase is-dim has-mb-2">
+        {ZONES.removed}
+      </h3>
       <ul className="is-flex is-flex-wrap has-gap-2">
         {removed.map((p) => (
-          <li key={p.id} className="removed-chip is-flex is-align-center has-radius-field">
+          <li
+            key={p.id}
+            className="removed-chip is-flex is-align-center has-radius-field"
+          >
             <button
               type="button"
               className="removed-chip__back is-flex is-align-center has-gap-2 has-px-3 text-base"
@@ -41,7 +49,9 @@ function RemovedList() {
               onClick={() => act({ type: "restorePlayer", id: p.id })}
             >
               <span className="is-dim">{p.name}</span>
-              <span className="has-font-semibold is-kit">{ZONES.bringBack}</span>
+              <span className="has-font-semibold is-kit">
+                {ZONES.bringBack}
+              </span>
             </button>
             <button
               type="button"
@@ -72,24 +82,26 @@ function RemovedList() {
   );
 }
 
-// A player dragged off the pitch onto the Bench group goes to the bench; onto Rest of squad, off the team.
-const DROP_ZONE: Readonly<Record<string, "bench" | "pool" | undefined>> = { bench: "bench", rest: "pool" };
+// A player dragged off the pitch onto the Bench group goes to the bench; onto Not called up, off the team.
+const DROP_ZONE: Readonly<Record<string, "bench" | "pool" | undefined>> = {
+  bench: "bench",
+  rest: "pool",
+};
 
 export function SquadPanel() {
   const { state, act } = useBoard();
   const { players } = state.data;
-  // A position picked on the pitch, on a screen wide enough to pick from this list.
-  const phone = useMediaQuery(PHONE_QUERY);
-  const slot = !phone && state.ui.pickerSlot ? slotById(state.data, state.ui.pickerSlot) : null;
-  const slotPlayer = slot ? byId(state.data, state.data.xi[slot.id]) : undefined;
-  const fits = new Map<string, 0 | 1 | 2>();
-  if (slot) for (const level of [2, 1, 0] as const) for (const p of freeAt(state.data, slot.role, level)) fits.set(p.id, level);
-  // Starting, then the bench, then the rest, each in squad order. Picking a position never reorders
-  // the list: a name that moved under the finger would put the wrong player in. The tags say who fits.
-  const groups = SQUAD.groups.map((g) => ({ ...g, rows: players.filter((p) => groupOf(p) === g.key) }));
-  const selected = byId(state.data, state.ui.selected);
-  // A drawer open over the list has Escape for itself.
-  useEscapeKey(!!selected && !state.ui.editing, () => act({ type: "clearSelected" }));
+  // Starting, then the bench, then those not called up, each in squad order. Picking a position on the
+  // pitch opens the picker beside it, so this list never changes while the coach picks.
+  const groups = SQUAD.groups.map((g) => ({
+    ...g,
+    rows: players.filter((p) => groupOf(p) === g.key),
+  }));
+  // A player picked up on the pitch by the keyboard is put down again with Escape.
+  useEscapeKey(
+    !!state.ui.selected && !state.ui.editing && !state.ui.pickerSlot,
+    () => act({ type: "clearSelected" }),
+  );
   function groupOf(p: Player) {
     const at = where(state.data, p.id);
     return p.out || at === "pool" ? "rest" : at;
@@ -100,12 +112,17 @@ export function SquadPanel() {
   const nameErrorId = useId();
   // Add pressed with no name: say what to do, rather than only moving the cursor.
   const [nameMissing, setNameMissing] = useState(false);
+  // The number and name fields stay folded away behind Add player until wanted, or while the squad is empty.
+  const [adding, setAdding] = useState(false);
+  const showAdd = adding || players.length === 0;
   const headingId = useId();
 
   const { dupes: dupeList, noPosition } = squadChecks(state.data);
   const dupes = new Set(dupeList);
   // Who to work through in Set positions, fixed as it opens.
-  const [positioning, setPositioning] = useState<readonly string[] | null>(null);
+  const [positioning, setPositioning] = useState<readonly string[] | null>(
+    null,
+  );
 
   const picked = players.filter((p) => !p.out).length;
   const injured = players.filter((p) => p.inj).length;
@@ -123,7 +140,12 @@ export function SquadPanel() {
       return;
     }
     setNameMissing(false);
-    act({ type: "addPlayer", id: crypto.randomUUID(), num: String(fields.get("num") ?? ""), name });
+    act({
+      type: "addPlayer",
+      id: crypto.randomUUID(),
+      num: String(fields.get("num") ?? ""),
+      name,
+    });
     form.reset();
     numRef.current?.focus();
   }
@@ -135,9 +157,15 @@ export function SquadPanel() {
           <h2 id={headingId} className="text-xl tracking-heading">
             {SQUAD.heading}
           </h2>
-          <p className="text-sm is-dim">{SQUAD.pickedCount(picked, players.length, injured, away)}</p>
+          <p className="text-sm is-dim">
+            {SQUAD.pickedCount(picked, players.length, injured, away)}
+          </p>
         </div>
-        <Button className="is-shrink-0 has-py-3" icon="callUp" onClick={() => act({ type: "toggleCallUps" })}>
+        <Button
+          variant="quiet"
+          className="is-shrink-0"
+          onClick={() => act({ type: "toggleCallUps" })}
+        >
           {anyOut ? SQUAD.callUpEveryone : SQUAD.clearCallUps}
         </Button>
       </div>
@@ -152,28 +180,25 @@ export function SquadPanel() {
         </div>
       )}
 
-      {/* Only while a position is picked on the pitch: then the list is sorted by who fits it. */}
-      <p className="text-sm is-dim" aria-live="polite">
-        {slot && <span className="is-block has-mb-3">{SQUAD.placeHint(slot.role)}</span>}
-        {!slot && selected && <span className="is-block has-mb-3">{SQUAD.selectedHint(firstName(selected.name))}</span>}
-      </p>
-      {/* A player tapped on the pitch: bench them straight away, or pick who swaps in from the list. */}
-      {slotPlayer && (
-        <div className="has-mb-3">
-          <BenchActions player={slotPlayer} />
-        </div>
-      )}
       {/* One note for everyone without a position, instead of a "no position" on every row. */}
       {noPosition.length > 0 && (
         <div className="position-note is-flex is-flex-wrap is-align-center is-justify-between has-gap-2 has-radius-field has-py-2 has-px-3 has-mb-3">
-          <span className="text-base">{SET_POSITIONS.note(noPosition.length)}</span>
-          <Button variant="chalk" icon="pitch" onClick={() => setPositioning(noPosition.map((p) => p.id))}>
+          <span className="text-base">
+            {SET_POSITIONS.note(noPosition.length)}
+          </span>
+          <Button
+            variant="chalk"
+            icon="pitch"
+            onClick={() => setPositioning(noPosition.map((p) => p.id))}
+          >
             {SET_POSITIONS.open}
           </Button>
         </div>
       )}
       {dupeList.length > 0 && (
-        <p className="warning text-sm is-out has-radius-field has-py-2 has-px-3 has-mb-3">{SQUAD.warnDupes(dupeList)}</p>
+        <p className="warning text-sm is-out has-radius-field has-py-2 has-px-3 has-mb-3">
+          {SQUAD.warnDupes(dupeList)}
+        </p>
       )}
 
       {players.length ? (
@@ -185,7 +210,11 @@ export function SquadPanel() {
               key={g.key}
               aria-label={g.label || undefined}
               data-zone={DROP_ZONE[g.key]}
-              className={cx(DROP_ZONE[g.key] && state.ui.dropTarget?.kind === DROP_ZONE[g.key] && "roster-group--drop")}
+              className={cx(
+                DROP_ZONE[g.key] &&
+                  state.ui.dropTarget?.kind === DROP_ZONE[g.key] &&
+                  "roster-group--drop",
+              )}
             >
               {g.label && (
                 <h3 className="roster-divider is-flex is-align-center has-gap-2 has-font-headline text-xs tracking-caps uppercase is-dim has-pt-3 has-pb-1 has-pl-3">
@@ -193,7 +222,11 @@ export function SquadPanel() {
                   <span className="is-tabular">{g.rows.length}</span>
                 </h3>
               )}
-              {!g.rows.length && <p className="text-base is-dim has-py-2">{GAFFER[state.data.voice].benchEmpty}</p>}
+              {!g.rows.length && (
+                <p className="text-base is-dim has-py-2">
+                  {GAFFER[state.data.voice].benchEmpty}
+                </p>
+              )}
               {/* Each group is its own list, so a dragged row stays in its group. */}
               <ul className="roster" data-roster>
                 {g.rows.map((p, i) => (
@@ -202,11 +235,12 @@ export function SquadPanel() {
                     player={p}
                     moves={{
                       up: i > 0 ? players.indexOf(g.rows[i - 1]) : null,
-                      down: i < g.rows.length - 1 ? players.indexOf(g.rows[i + 1]) : null,
+                      down:
+                        i < g.rows.length - 1
+                          ? players.indexOf(g.rows[i + 1])
+                          : null,
                     }}
                     dupe={!!p.num && dupes.has(p.num)}
-                    place={slot && fits.has(p.id) ? { role: slot.role, fit: fits.get(p.id) ?? 0 } : undefined}
-                    grouped={!!g.label}
                   />
                 ))}
               </ul>
@@ -218,43 +252,67 @@ export function SquadPanel() {
         </ul>
       )}
 
-      <form className="is-flex is-flex-wrap has-gap-2 has-mt-3" onSubmit={addPlayer}>
-        <label htmlFor={numId} className="sr-only">
-          {SQUAD.addNumberLabel}
-        </label>
-        <input
-          ref={numRef}
-          id={numId}
-          name="num"
-          className="field field--number text-center is-tabular has-radius-field has-py-2 has-px-3"
-          placeholder={SQUAD.addNumberPlaceholder}
-          inputMode="numeric"
-          maxLength={BOARD_CONFIG.shirtNumberMaxLength}
-        />
-        <label htmlFor={nameId} className="sr-only">
-          {SQUAD.addNameLabel}
-        </label>
-        <input
-          id={nameId}
-          name="name"
-          className="field field--grow has-radius-field has-py-2 has-px-3"
-          placeholder={SQUAD.addNamePlaceholder}
-          autoComplete="off"
-          aria-invalid={nameMissing || undefined}
-          aria-describedby={nameMissing ? nameErrorId : undefined}
-          onChange={() => setNameMissing(false)}
-        />
-        <Button type="submit" variant="primary">
-          {SQUAD.add}
+      {!showAdd && (
+        <Button
+          icon="add"
+          className="has-mt-3"
+          aria-expanded={false}
+          onClick={() => setAdding(true)}
+        >
+          {SQUAD.addPlayer}
         </Button>
-        {nameMissing && (
-          <p id={nameErrorId} role="alert" className="is-w-full text-sm is-out">
-            {SQUAD.addNameMissing}
-          </p>
-        )}
-      </form>
+      )}
+      {showAdd && (
+        <form
+          className="is-flex is-flex-wrap has-gap-2 has-mt-3"
+          onSubmit={addPlayer}
+        >
+          <label htmlFor={numId} className="sr-only">
+            {SQUAD.addNumberLabel}
+          </label>
+          <input
+            ref={numRef}
+            id={numId}
+            name="num"
+            className="field field--number text-center is-tabular has-radius-field has-py-2 has-px-3"
+            placeholder={SQUAD.addNumberPlaceholder}
+            autoFocus={adding}
+            inputMode="numeric"
+            maxLength={BOARD_CONFIG.shirtNumberMaxLength}
+          />
+          <label htmlFor={nameId} className="sr-only">
+            {SQUAD.addNameLabel}
+          </label>
+          <input
+            id={nameId}
+            name="name"
+            className="field field--grow has-radius-field has-py-2 has-px-3"
+            placeholder={SQUAD.addNamePlaceholder}
+            autoComplete="off"
+            aria-invalid={nameMissing || undefined}
+            aria-describedby={nameMissing ? nameErrorId : undefined}
+            onChange={() => setNameMissing(false)}
+          />
+          <Button type="submit" variant="primary">
+            {SQUAD.add}
+          </Button>
+          {nameMissing && (
+            <p
+              id={nameErrorId}
+              role="alert"
+              className="is-w-full text-sm is-out"
+            >
+              {SQUAD.addNameMissing}
+            </p>
+          )}
+        </form>
+      )}
       <RemovedList />
-      <SetPositionsSheet open={positioning !== null} ids={positioning ?? []} close={() => setPositioning(null)} />
+      <SetPositionsSheet
+        open={positioning !== null}
+        ids={positioning ?? []}
+        close={() => setPositioning(null)}
+      />
     </section>
   );
 }

@@ -45,18 +45,33 @@ export function useWakeLock(active: boolean) {
   }, [active]);
 }
 
-/** Calls `onEscape` on Escape while `active`. */
+/** Calls `onEscape` on Escape while `active`, when this is the newest layer open (see escapeLayers). */
 export function useEscapeKey(active: boolean, onEscape: () => void) {
+  // The latest handler, so a new closure each render does not move this layer in the stack.
+  const handler = useRef(onEscape);
+  useEffect(() => {
+    handler.current = onEscape;
+  });
   useEffect(() => {
     if (!active) return;
+    const layer = () => handler.current();
+    escapeLayers.push(layer);
+    if (escapeLayers.length === 1) document.addEventListener("keydown", onEscapeKey);
+    return () => {
+      const at = escapeLayers.lastIndexOf(layer);
+      if (at >= 0) escapeLayers.splice(at, 1);
+      if (!escapeLayers.length) document.removeEventListener("keydown", onEscapeKey);
+    };
+  }, [active]);
+}
 
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onEscape();
-    }
+// Layers that close on Escape, in the order they opened. One press closes only the newest: the picker over
+// the example sheet closes, and the sheet stays.
+const escapeLayers: (() => void)[] = [];
 
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [active, onEscape]);
+function onEscapeKey(event: KeyboardEvent) {
+  if (event.key !== "Escape") return;
+  escapeLayers[escapeLayers.length - 1]?.();
 }
 
 const SCROLL_LOCK_CLASS = "is-scroll-locked";
@@ -136,15 +151,22 @@ const FOCUSABLE = [
 ].join(",");
 
 /** Holds Tab inside an open layer, and moves focus into it when it opens. */
+/** The focus traps open now, oldest first. */
+const trapLayers: object[] = [];
+
 export function useFocusTrap(active: boolean, containerRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!active) return;
     const container = containerRef.current;
     const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // Newest last. A layer opened over another (the player panel over the phone's squad sheet) has Tab to
+    // itself, and the one under it waits until it closes.
+    const layer = {};
+    trapLayers.push(layer);
     container?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Tab" || !container) return;
+      if (event.key !== "Tab" || !container || trapLayers[trapLayers.length - 1] !== layer) return;
 
       const focusable = [...container.querySelectorAll<HTMLElement>(FOCUSABLE)];
       const first = focusable[0];
@@ -170,6 +192,7 @@ export function useFocusTrap(active: boolean, containerRef: RefObject<HTMLElemen
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      trapLayers.splice(trapLayers.indexOf(layer), 1);
       // Back to whatever opened the layer, if it is still on the page.
       if (returnTo?.isConnected) returnTo.focus();
     };

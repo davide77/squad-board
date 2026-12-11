@@ -24,8 +24,13 @@
   }
 
   // On the board it is a slim bar, about 64px, with the mark at 40px, so the pitch fits without scrolling.
+  // On a phone it gives way altogether: the board's own header row carries the menu, and the pitch the room.
   &--board {
     padding-top: spacer(3);
+
+    @include max(bp(md)) {
+      display: none;
+    }
 
     .landing-header__bar {
       padding: spacer(2) spacer(3);

@@ -75,6 +75,15 @@ export const BADGE_CONFIG = {
   },
 } as const;
 
+/** The position picker beside a tapped position on a wider screen. Its width is mirrored in _picker.scss. */
+export const PICKER_CONFIG = {
+  widthPx: 320,
+  /** Between the tapped position and the picker. */
+  gapPx: 12,
+  /** Kept clear of the window's edges. */
+  edgePx: 16,
+} as const;
+
 // The squad message for the parents' group.
 export const MESSAGE_CONFIG = {
   /** A Google Maps search for the address. Opens the Maps app on a phone, and WhatsApp previews it. */

@@ -1,13 +1,13 @@
 @use '../abstracts' as *;
 
-// The Bench or Rest of squad group under a player dragged off the pitch: it takes them when dropped.
+// The Bench or Not called up group under a player dragged off the pitch: it takes them when dropped.
 .roster-group--drop {
   border-radius: $radius-panel;
   background-color: tint(kit, 8%);
   box-shadow: 0 0 0 1px color(kit);
 }
 
-// Between Starting, Bench and Rest of squad: the label, its count, and a hairline to the edge.
+// Between Starting, Bench and Not called up: the label, its count, and a hairline to the edge.
 // On a long list it stays at the top of the screen while its group scrolls under it, until the next
 // group's heading pushes it off, so the coach always knows which group they are in. Solid, and out past
 // the list's edge by the width the starters' and bench's bars sit there (has-pl-3 in SquadPanel.tsx
@@ -84,31 +84,32 @@
     margin-inline: (-(spacer(2)));
   }
 
-  // A checkbox drawn as a kit coloured tick box
+  // The call-up tick: a quiet round one, so the pitch stays the bright thing on the page.
   &__pick {
-    width: 20px;
-    height: 20px;
-    background-color: color(board-2);
+    width: spacer(6);
+    height: spacer(6);
+    background-color: transparent;
     border: 1.5px solid color(dimmer);
+    border-radius: 50%;
     cursor: pointer;
     appearance: none;
 
     &:hover {
-      border-color: color(kit);
+      border-color: color(chalk);
     }
 
     &:checked {
-      background-color: color(kit);
-      border-color: color(kit);
+      background-color: tint(chalk, 14%);
+      border-color: tint(chalk, 40%);
     }
 
     &:checked::after {
       content: '';
-      width: 10px;
-      height: 6px;
+      width: 9px;
+      height: 5px;
       margin-top: -2px;
-      border-left: 2px solid color(kit-ink);
-      border-bottom: 2px solid color(kit-ink);
+      border-left: 2px solid color(chalk);
+      border-bottom: 2px solid color(chalk);
       transform: rotate(-45deg);
     }
 
@@ -116,50 +117,6 @@
       border-style: dashed;
       opacity: 0.4;
       cursor: not-allowed;
-    }
-  }
-
-  &__num {
-    width: 40px;
-    min-height: $hit-size;
-    padding: spacer(1) 2px;
-    color: color(chalk);
-    background-color: color(board-2);
-    border: 1px solid $edge;
-    appearance: textfield;
-
-    &::placeholder {
-      color: color(dimmer);
-    }
-
-    &:hover {
-      border-color: color(kit-edge);
-    }
-
-    &:focus-visible {
-      outline: none;
-      border-color: color(kit);
-      box-shadow: 0 0 0 2px color(kit-soft);
-    }
-
-    &--dupe {
-      color: color(out);
-      background-color: tint(out, 12%);
-      border-color: color(out);
-    }
-  }
-
-  &__edit {
-    @include icon-hit-area(44px, 10px);
-    // The word is narrower than 44px. Only the status pill sits beside it, and that
-    // is not a control, so the overlay can take the width too.
-    @include hit-overlay;
-
-    min-width: 0;
-    padding-inline: spacer(1);
-
-    &:hover {
-      color: color(chalk);
     }
   }
 
@@ -236,6 +193,12 @@
     font-weight: font-weight(semibold);
   }
 
+  // A starter playing somewhere they do not play, in the colour of the ring on the pitch.
+  &--misfit {
+    color: color(out);
+    border-color: tint(out, 50%);
+  }
+
   // Unavailable and missed training read the same: out this week, nobody's fault.
   &--una,
   &--trn {
@@ -247,41 +210,50 @@
 }
 
 
-// The whole name is a button: it picks the player up, or with a position picked, puts them in.
-.roster-row__place {
+// Number, name and positions: one button that opens the player.
+.roster-row__open {
   min-height: $hit-size;
-  padding: 0;
+  padding-inline: 0;
   color: inherit;
   background: none;
   border: 0;
   cursor: pointer;
 
-  &:hover .roster-row__name {
-    color: color(kit);
+  // Only with a mouse: on a touchscreen the colour would stick after the tap.
+  @media (hover: hover) {
+    &:hover .roster-row__name {
+      color: color(kit);
+    }
   }
 }
 
-// A player who plays the picked position, lifted a touch so the best fits read first.
-.roster-row--fit {
-  background-color: tint(kit, 7%);
+// The shirt number, drawn as a chip. Dashed when the player has no number yet.
+.roster-row__chip {
+  width: spacer(7);
+  height: spacer(7);
+  color: color(chalk);
+  background-color: color(board-2);
+  border: 1px solid $edge;
+
+  &--empty {
+    color: color(dimmer);
+    background-color: transparent;
+    border-style: dashed;
+  }
+
+  &--dupe {
+    color: color(out);
+    background-color: tint(out, 12%);
+    border-color: color(out);
+  }
 }
 
-// The player picked up from the list, waiting for a position on the pitch.
+// A player picked up on the pitch, waiting for a position.
 .roster-row--selected {
   background-color: tint(kit, 13%);
   box-shadow: inset 3px 0 0 color(kit);
 
   .roster-row__name {
     color: color(kit);
-  }
-}
-
-.fit-tag {
-  color: color(text-muted);
-  border: 1px solid tint(chalk, 20%);
-
-  &--there {
-    color: color(kit);
-    border-color: color(kit);
   }
 }

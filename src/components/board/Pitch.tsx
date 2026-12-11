@@ -152,7 +152,7 @@ export function Pitch() {
   const [nudged, setNudged] = useState<number | null>(null);
   const nudgedRole = state.ui.posMode && nudged !== null ? list[nudged]?.role : undefined;
   // A phone picks who goes in from a sheet that takes focus itself, so only a wider screen needs the help.
-  useFocusFollows(state.ui.pickerSlot, "[data-place]", false);
+  useFocusFollows(state.ui.pickerSlot, "[data-pick]", false);
   useFocusFollows(state.ui.offSlot, "[data-on]", true);
   return (
     // tabIndex -1: Skip to pitch lands here, and the next Tab goes to the first position.

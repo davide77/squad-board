@@ -1,12 +1,12 @@
 "use client";
 
 import { useId } from "react";
-import { HEADER, SHEET } from "@/constants/content/board";
-import { AGE_GROUPS, FORMATS } from "@/constants/football";
+import { HEADER } from "@/constants/content/board";
 import { matchSummary } from "@/lib/board/message";
 import { started } from "@/lib/board/queries";
 import { Icon } from "../Icon";
 import { useBoard } from "./BoardProvider";
+import { BoardMenu } from "./BoardTopBar";
 import { ClubButton } from "./ClubButton";
 import { Crest } from "./Crest";
 import { MatchClock } from "./MatchClock";
@@ -17,10 +17,8 @@ export function BoardHeader() {
   const { state, act, sandbox } = useBoard();
   const teamId = useId();
   // This week's match on one line. A tap opens Send call-up, where it is filled in beside the message it heads.
+  // The age group and format are not repeated here: they live in Club settings.
   const summary = matchSummary(state.data);
-  // "Under 15s · 11-a-side": who this board is for, under the name.
-  const group = AGE_GROUPS.find((a) => a.key === state.data.age);
-  const squadLine = [group?.label, FORMATS[state.data.format].label].filter(Boolean).join(SHEET.pictureJoin);
 
   return (
     <header className="board-header is-flex is-flex-wrap is-align-end is-justify-between has-gap-3 has-mb-4 has-pb-3">
@@ -41,26 +39,26 @@ export function BoardHeader() {
               onChange={(e) => act({ type: "setTeam", value: e.target.value })}
             />
           </div>
+          {/* On a phone the site header gives the board its room, so the menu sits at the end of the name row. */}
+          {!sandbox && <BoardMenu phone className="is-md-hidden is-shrink-0" />}
         </div>
-        {/* The age group and format are set in the club sheet, so the way in sits beside them. */}
         <div className="is-flex is-align-center has-gap-3 has-mt-1">
-          <p className="is-min-w-0 text-base is-dim is-truncate">{squadLine}</p>
-          {/* On the real board, Customise your club is at the far end of the site header. The example team's sheet covers that, so it keeps the button here. */}
-          {sandbox && <ClubButton inline />}
+          {/* The whole line is the button, with a pencil, so it reads as the way in to the match details and the call-up. */}
+          <button
+            type="button"
+            className="board-header__match is-flex is-align-center has-gap-2 is-min-w-0 text-left text-md hit-area"
+            aria-haspopup="dialog"
+            aria-label={summary ? HEADER.matchLabel(summary) : HEADER.addMatch}
+            onClick={() => act({ type: "openCallUp" })}
+          >
+            <span className={summary ? "is-min-w-0 is-truncate is-dim" : "is-min-w-0 is-truncate is-kit has-font-semibold"}>
+              {summary || HEADER.addMatch}
+            </span>
+            <Icon name={summary ? "edit" : "add"} size="small" className="is-shrink-0 is-dim" />
+          </button>
+          {/* The example team's sheet covers the site header, so it keeps Club settings here. */}
+          {sandbox && <ClubButton />}
         </div>
-        <button
-          type="button"
-          className="board-header__match is-flex is-align-center has-gap-2 has-mt-1 text-left text-md hit-area"
-          aria-haspopup="dialog"
-          onClick={() => act({ type: "openCallUp" })}
-        >
-          {summary && <span className="is-min-w-0 is-truncate is-chalk">{summary}</span>}
-          {/* A chip, not a word: the match details and the call-up live behind this line, so it has to look tappable. */}
-          <span className="board-header__edit is-inline-flex is-align-center has-gap-1 has-py-1 has-px-2 text-sm has-font-medium has-radius-pill is-shrink-0 is-chalk bg-board-2">
-            <Icon name={summary ? "edit" : "add"} size="small" className="is-kit" />
-            {summary ? HEADER.editMatch : HEADER.addMatch}
-          </span>
-        </button>
       </div>
       <div className="board-header__steps">
         <StepTabs />

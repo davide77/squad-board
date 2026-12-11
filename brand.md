@@ -165,7 +165,7 @@ The kit colour is picked on the board and replaces the default at runtime. Each 
 
 ### Accents (subtle, never on logo)
 
-- **Out** `#E0766A` - injuries, clashing shirt numbers, a player out of position.
+- **Out** `#E0766A` - injuries, clashing shirt numbers, a player out of position, a backup of the squad that is due.
 
 ### Rules
 
