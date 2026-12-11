@@ -432,7 +432,7 @@ export const DEMO_XI: readonly DemoPlayer[] = [
 ];
 
 export const DEMO_BENCH: readonly DemoPlayer[] = [
-  { num: 12, name: "Mia", pos: ["W"] },
+  { num: 12, name: "Morgan", pos: ["W"] },
   { num: 14, name: "Jordan", pos: ["CM"] },
   { num: 15, name: "Sol", pos: ["CB"] },
   { num: 16, name: "Kit", pos: ["ST"] },

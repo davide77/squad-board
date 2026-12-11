@@ -79,7 +79,7 @@ export const SevenASide: Story = {
   args: {
     data: buildBoard(
       "Under 10s",
-      ["Alex GK", "Charlie", "Riley", "Jamie", "Sam", "Frankie", "Taylor", "Mia"].map((line) => {
+      ["Alex GK", "Charlie", "Riley", "Jamie", "Sam", "Frankie", "Taylor", "Morgan"].map((line) => {
         const [name, pos] = line.split(" ");
         return { num: "", name, pos: pos ? ["GK" as const] : [] };
       }),
