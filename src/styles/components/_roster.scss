@@ -8,7 +8,28 @@
 }
 
 // Between Starting, Bench and Rest of squad: the label, its count, and a hairline to the edge.
+// On a long list it stays at the top of the screen while its group scrolls under it, until the next
+// group's heading pushes it off, so the coach always knows which group they are in. Solid, and out past
+// the list's edge by the width the starters' and bench's bars sit there (has-pl-3 in SquadPanel.tsx
+// takes the text back in), so no bar shows beside it.
 .roster-divider {
+  position: sticky;
+  top: 0;
+  z-index: z(raised);
+  margin-left: (-(spacer(3)));
+  background-color: color(board);
+
+  // Under a player dragged off the pitch, it takes the group's wash with the rest of it.
+  .roster-group--drop & {
+    background-image: linear-gradient(tint(kit, 8%), tint(kit, 8%));
+  }
+
+  // The example sheet's own bar is pinned at the top of the sheet and would cover it, so there it
+  // scrolls with the list, as the pitch does.
+  .example-sheet & {
+    position: static;
+  }
+
   &::after {
     content: '';
     flex: 1;
@@ -226,7 +247,7 @@
 }
 
 
-// With a position picked, the whole name is the button that puts the player in.
+// The whole name is a button: it picks the player up, or with a position picked, puts them in.
 .roster-row__place {
   min-height: $hit-size;
   padding: 0;
@@ -243,6 +264,16 @@
 // A player who plays the picked position, lifted a touch so the best fits read first.
 .roster-row--fit {
   background-color: tint(kit, 7%);
+}
+
+// The player picked up from the list, waiting for a position on the pitch.
+.roster-row--selected {
+  background-color: tint(kit, 13%);
+  box-shadow: inset 3px 0 0 color(kit);
+
+  .roster-row__name {
+    color: color(kit);
+  }
 }
 
 .fit-tag {

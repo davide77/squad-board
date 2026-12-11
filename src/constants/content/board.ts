@@ -79,6 +79,8 @@ export const SHAPE = {
   /** Starts with what the slot shows, number then name, so voice control matches it. */
   slotFilled: (num: number | string, name: string, role: string, captain = false) =>
     `${num} ${name}, ${role}${captain ? ", captain" : ""}`,
+  /** Added to a position's label while a player is picked: how well they fit it. */
+  fitNote: { 2: ", plays there", 1: ", at a push" } as Readonly<Record<number, string>>,
 } as const;
 
 /** Pick the team's line-ups menu, the way on to the match, and starting over. */
@@ -135,8 +137,11 @@ export const ZONES = {
 
 export const SQUAD = {
   heading: "Squad",
-  /** With a position picked on the pitch, the list sorts itself by who plays there. */
-  placeHint: (role: string) => `${role} picked. Players who play there are at the top. Tap one to put them in, or press Escape.`,
+  /** With a position picked on the pitch, the list stays in its order and marks who plays there. */
+  placeHint: (role: string) => `${role} picked. Players who play there are marked. Tap one to put them in, or press Escape.`,
+  /** A name tapped in the list: the pitch lights up where they play. */
+  selectedHint: (name: string) => `${name} picked. Where they play is lit up on the pitch. Tap a position to put them there, or press Escape.`,
+  select: (name: string) => `Pick ${name}`,
   /** The list in three runs, each under a small divider: who starts, who is on the bench, and the rest. */
   groups: [
     { key: "xi", label: "Starting" },

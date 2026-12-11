@@ -6,7 +6,8 @@ import { BOARD_CONFIG, PHONE_QUERY } from "@/constants/config";
 import { GAFFER } from "@/constants/content/gaffer";
 import { blocked, byId, freeAt, slotById, squadChecks, where } from "@/lib/board/queries";
 import type { Player } from "@/lib/board/types";
-import { useMediaQuery } from "@/lib/hooks";
+import { firstName } from "@/lib/board/names";
+import { useEscapeKey, useMediaQuery } from "@/lib/hooks";
 import { Button } from "../Button";
 import { BenchActions } from "./BenchActions";
 import { useBoard } from "./BoardProvider";
@@ -83,13 +84,12 @@ export function SquadPanel() {
   const slotPlayer = slot ? byId(state.data, state.data.xi[slot.id]) : undefined;
   const fits = new Map<string, 0 | 1 | 2>();
   if (slot) for (const level of [2, 1, 0] as const) for (const p of freeAt(state.data, slot.role, level)) fits.set(p.id, level);
-  // Who can go there comes first, best fit at the top; everyone else keeps their place below.
-  const shown = slot ? [...players.filter((p) => fits.has(p.id)).sort((a, b) => (fits.get(b.id) ?? 0) - (fits.get(a.id) ?? 0)), ...players.filter((p) => !fits.has(p.id))] : players;
-  // Starting, then the bench, then the rest, each in squad order. While a position is picked the
-  // list is one run, sorted by who fits.
-  const groups = slot
-    ? [{ key: "fit", label: "", rows: shown }]
-    : SQUAD.groups.map((g) => ({ ...g, rows: players.filter((p) => groupOf(p) === g.key) }));
+  // Starting, then the bench, then the rest, each in squad order. Picking a position never reorders
+  // the list: a name that moved under the finger would put the wrong player in. The tags say who fits.
+  const groups = SQUAD.groups.map((g) => ({ ...g, rows: players.filter((p) => groupOf(p) === g.key) }));
+  const selected = byId(state.data, state.ui.selected);
+  // A drawer open over the list has Escape for itself.
+  useEscapeKey(!!selected && !state.ui.editing, () => act({ type: "clearSelected" }));
   function groupOf(p: Player) {
     const at = where(state.data, p.id);
     return p.out || at === "pool" ? "rest" : at;
@@ -155,6 +155,7 @@ export function SquadPanel() {
       {/* Only while a position is picked on the pitch: then the list is sorted by who fits it. */}
       <p className="text-sm is-dim" aria-live="polite">
         {slot && <span className="is-block has-mb-3">{SQUAD.placeHint(slot.role)}</span>}
+        {!slot && selected && <span className="is-block has-mb-3">{SQUAD.selectedHint(firstName(selected.name))}</span>}
       </p>
       {/* A player tapped on the pitch: bench them straight away, or pick who swaps in from the list. */}
       {slotPlayer && (
@@ -187,7 +188,7 @@ export function SquadPanel() {
               className={cx(DROP_ZONE[g.key] && state.ui.dropTarget?.kind === DROP_ZONE[g.key] && "roster-group--drop")}
             >
               {g.label && (
-                <h3 className="roster-divider is-flex is-align-center has-gap-2 has-font-headline text-xs tracking-caps uppercase is-dim has-pt-3 has-pb-1">
+                <h3 className="roster-divider is-flex is-align-center has-gap-2 has-font-headline text-xs tracking-caps uppercase is-dim has-pt-3 has-pb-1 has-pl-3">
                   {g.label}
                   <span className="is-tabular">{g.rows.length}</span>
                 </h3>

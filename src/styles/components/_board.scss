@@ -931,6 +931,9 @@ $gaffer-tail: spacer(2);
   }
 }
 
+// How wide the bench tray's edge fade is: under a third of a player, so the name is still readable.
+$tray-fade: spacer(7);
+
 // Sits in its place under the pitch while nothing is happening, so it never covers the clock on a
 // small phone. Once the player coming off is picked, it pins just above the docked step tabs, so
 // "On for" is in reach wherever the page is scrolled.
@@ -952,13 +955,37 @@ $gaffer-tail: spacer(2);
     z-index: z(raised);
   }
 
+  // A sideways list that lands on a player, never half way through one, and keeps a sideways fling to
+  // itself rather than handing it to the browser's back gesture.
   &__list {
     overflow-x: auto;
     padding-bottom: spacer(1);
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    // A player it lands on stops clear of the start edge's fade, with the one before peeking into it.
+    scroll-padding-inline-start: $tray-fade;
+
+    // Players hidden off either edge fade into it, so the coach can see there are more to swipe to.
+    // The fade follows the scroll: none at the start, gone from the end once the last player is in
+    // view, and none at all when everyone fits, because a list that cannot scroll has no timeline and
+    // the edges keep their 0px starting value. It moves only with the coach's finger, never by itself,
+    // so it stays on under reduced motion. Browsers without scroll timelines keep the plain list.
+    @supports (animation-timeline: scroll()) {
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        color(black) var(--tray-fade-start),
+        color(black) calc(100% - var(--tray-fade-end)),
+        transparent
+      );
+      animation: bench-tray-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
   }
 
   &__player {
     flex: none;
+    scroll-snap-align: start;
     min-width: spacer(11) + spacer(6);
     min-height: spacer(10);
     color: color(dim);
@@ -976,6 +1003,39 @@ $gaffer-tail: spacer(2);
       background-color: color(kit);
       border-color: color(kit-edge);
     }
+  }
+}
+
+// Registered so the fade widths can be animated. They start at 0px, which is what a tray that fits
+// the screen keeps.
+@property --tray-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --tray-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+// Over the first tenth of the scroll the start edge fades in; over the last tenth the end edge clears.
+@keyframes bench-tray-fade {
+  from {
+    --tray-fade-start: 0px;
+    --tray-fade-end: #{$tray-fade};
+  }
+
+  10%,
+  90% {
+    --tray-fade-start: #{$tray-fade};
+    --tray-fade-end: #{$tray-fade};
+  }
+
+  to {
+    --tray-fade-start: #{$tray-fade};
+    --tray-fade-end: 0px;
   }
 }
 

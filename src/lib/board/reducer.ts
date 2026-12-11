@@ -79,6 +79,8 @@ export type Action =
   | { type: "drop"; pid: string; target: DropTarget }
   | { type: "dragOver"; target: DropTarget | null }
   | { type: "tapPlayer"; pid: string }
+  | { type: "selectPlayer"; pid: string }
+  | { type: "clearSelected" }
   | { type: "tapSlot"; slotId: string }
   | { type: "tapZone"; zone: "bench" | "pool" }
   | { type: "closePicker" }
@@ -412,6 +414,7 @@ function numberOrder(a: Player, b: Player): number {
 const UNDOABLE: ReadonlySet<Action["type"]> = new Set([
   "drop",
   "tapPlayer",
+  "selectPlayer",
   "tapSlot",
   "tapZone",
   "pickerPick",
@@ -730,6 +733,27 @@ function reduce(state: BoardState, action: StampedAction): BoardState {
       } else {
         ui.selected = ui.selected === action.pid ? null : action.pid;
       }
+      return next;
+
+    // A name tapped in the squad list. With a position picked, they go there. Otherwise they are
+    // picked up, and the pitch shows where they fit; tapping another name picks that one instead.
+    case "selectPlayer": {
+      if (ui.pickerSlot) {
+        const sid = ui.pickerSlot;
+        closePicker();
+        drop(d, action.pid, { kind: "slot", id: sid }, now, note);
+        ui.selected = null;
+        return next;
+      }
+      const p = player(action.pid);
+      if (!p || p.out || ui.posMode || ui.step === "match") return state;
+      ui.selected = ui.selected === action.pid ? null : action.pid;
+      return next;
+    }
+
+    case "clearSelected":
+      if (!state.ui.selected) return state;
+      ui.selected = null;
       return next;
 
     case "tapSlot": {

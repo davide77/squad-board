@@ -145,6 +145,19 @@ $pitch-tight: 300px;
     box-shadow: 0 0 0 4px tint(kit, 25%);
   }
 
+  // A player picked from the squad list: where they play is ringed in the kit colour, where they
+  // could cover at a push in a fainter dashed ring. Everywhere else stays as it is.
+  // Drawn just outside the shirt, so the ring reads on a shirt in the kit colour as well as an empty spot.
+  &--fit-there &__disc {
+    outline: 3px solid color(kit);
+    outline-offset: 3px;
+  }
+
+  &--fit-push &__disc {
+    outline: 2px dashed color(chalk);
+    outline-offset: 3px;
+  }
+
   // Narrow pitch, smaller labels. Viewport query: the pitch is page chrome here.
   @include max(bp(pitch-sm)) {
     &__name {

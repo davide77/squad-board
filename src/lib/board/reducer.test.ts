@@ -70,6 +70,46 @@ describe("picking the team", () => {
   });
 });
 
+describe("picking a player from the squad list", () => {
+  it("selects the player tapped, and a second name selects that one instead of swapping", () => {
+    const s0 = board();
+    const a = idOf(s0, "Sub Striker");
+    const b = idOf(s0, "Sub Centre");
+    const s1 = play(s0, [{ type: "selectPlayer", pid: a }, 0]);
+    expect(s1.ui.selected).toBe(a);
+    const s2 = play(s1, [{ type: "selectPlayer", pid: b }, 0]);
+    expect(s2.ui.selected).toBe(b);
+    expect(s2.data.bench).toEqual(s0.data.bench);
+    expect(play(s2, [{ type: "selectPlayer", pid: b }, 0]).ui.selected).toBeNull();
+  });
+
+  it("puts the selected player in the position tapped next, the player there going to the bench", () => {
+    const s0 = board();
+    const sub = idOf(s0, "Sub Striker");
+    const target = slotFor(s0, "Striker");
+    const s = play(s0, [{ type: "selectPlayer", pid: sub }, 0], [{ type: "tapSlot", slotId: target }, 0]);
+    expect(s.data.xi[target]).toBe(sub);
+    expect(s.data.bench).toContain(idOf(s, "Striker"));
+    expect(s.ui.selected).toBeNull();
+  });
+
+  it("puts the player tapped into a position already picked", () => {
+    const s0 = board();
+    const sub = idOf(s0, "Sub Centre");
+    const target = slotFor(s0, "Centre One");
+    const s = play(s0, [{ type: "tapSlot", slotId: target }, 0], [{ type: "selectPlayer", pid: sub }, 0]);
+    expect(s.data.xi[target]).toBe(sub);
+    expect(s.ui.pickerSlot).toBeNull();
+  });
+
+  it("does not select a player who is not called up", () => {
+    const s0 = board();
+    const sub = idOf(s0, "Sub Centre");
+    const s1 = play(s0, [{ type: "setCalledUp", id: sub, called: false }, 0]);
+    expect(play(s1, [{ type: "selectPlayer", pid: sub }, 0]).ui.selected).toBeNull();
+  });
+});
+
 describe("matchday changes", () => {
   it("logs a change with its minute and keeps each player's time", () => {
     const s0 = board();

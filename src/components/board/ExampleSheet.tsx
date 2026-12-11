@@ -25,8 +25,8 @@ interface ExampleBarProps {
 /** Stays at the top of the sheet while the coach scrolls the example, with the way back out. */
 function ExampleBar({ titleId, onClose, onGrab }: ExampleBarProps) {
   const { state } = useBoard();
-  // Escape closes the picker first, when it is open over the example.
-  useEscapeKey(!state.ui.pickerSlot, onClose);
+  // Escape closes the picker, or puts down a picked player, before it closes the example.
+  useEscapeKey(!state.ui.pickerSlot && !state.ui.selected, onClose);
 
   return (
     <div className="example-sheet__bar is-flex is-flex-wrap is-align-center is-justify-between has-gap-3 has-py-3 has-mb-4">

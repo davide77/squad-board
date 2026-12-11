@@ -50,6 +50,9 @@ function PitchSlot({ slot, now, dupes, onNudge }: PitchSlotProps) {
   const isDrop = ui.dropTarget?.kind === "slot" && ui.dropTarget.id === slot.id;
   // On Matchday a tap picks the player coming off, and each shirt shows its minutes.
   const matchday = ui.step === "match";
+  // A player picked from the squad list: each other position says how well they fit it.
+  const picked = !matchday && ui.selected && ui.selected !== p?.id ? byId(data, ui.selected) : undefined;
+  const fit = picked && picked.pos.length > 0 ? fitLevel(picked, slot.role) : 0;
 
   // Moving positions works from the keyboard as well as by dragging: arrows move the marker, Shift moves it further.
   const index = data.formation === CUSTOM_FORMATION ? Number(slot.id.split("#")[1]) : -1;
@@ -76,11 +79,16 @@ function PitchSlot({ slot, now, dupes, onNudge }: PitchSlotProps) {
         "pitch-slot--movable": ui.posMode,
         "pitch-slot--drop": isDrop,
         "pitch-slot--clash": !!p?.num && dupes.has(p.num),
+        "pitch-slot--fit-there": fit === 2,
+        "pitch-slot--fit-push": fit === 1,
       })}
       style={position}
       data-slot={slot.id}
       data-player={p?.id}
-      aria-label={p ? SHAPE.slotFilled(p.num || NO_NUMBER, shirtName(p, data.nameStyle, data.players), slot.role, p.id === data.captain) : SHAPE.slotEmpty(slot.role)}
+      aria-label={
+        (p ? SHAPE.slotFilled(p.num || NO_NUMBER, shirtName(p, data.nameStyle, data.players), slot.role, p.id === data.captain) : SHAPE.slotEmpty(slot.role)) +
+        (SHAPE.fitNote[fit] ?? "")
+      }
       aria-pressed={matchday && p ? ui.offSlot === slot.id : undefined}
       onClick={() => act(matchday ? { type: "selectOff", slotId: slot.id } : { type: "tapSlot", slotId: slot.id })}
       onKeyDown={onKeyDown}

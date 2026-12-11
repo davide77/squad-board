@@ -34,6 +34,8 @@ export function RosterRow({ player: p, moves, dupe, place, grouped = false }: Ro
   const isBlocked = blocked(p);
   const now = useNow(data.clock.running, BOARD_CONFIG.minutesTickMs);
   const minutes = started(data) && !p.out ? SQUAD.minutes(playedMinutes(data, p.id, now)) : "";
+  const selectable = !p.out && !isBlocked && !ui.posMode && ui.step !== "match";
+  const selected = ui.selected === p.id;
 
   const body = (
     <>
@@ -74,6 +76,7 @@ export function RosterRow({ player: p, moves, dupe, place, grouped = false }: Ro
       className={cx("roster-row is-flex is-align-center has-gap-2 has-py-2", `roster-row--${isBlocked || p.out ? "out" : status}`, {
         "roster-row--dragging": ui.draggingRow === p.id,
         "roster-row--fit": place?.fit === 2,
+        "roster-row--selected": selected,
       })}
     >
       <button
@@ -109,14 +112,25 @@ export function RosterRow({ player: p, moves, dupe, place, grouped = false }: Ro
           if (e.key === "Enter") e.currentTarget.blur();
         }}
       />
-      {/* With a position picked, the name is the way to put them in. */}
+      {/* The name is a button. With a position picked it puts the player in; otherwise it picks them
+          up, and the pitch shows where they fit. Not on Matchday, where changes go through the bench. */}
       {place ? (
         <button
           type="button"
           className="roster-row__place is-flex-1 is-min-w-0 text-left"
           data-place
           aria-label={SQUAD.putIn(p.name, place.role)}
-          onClick={() => act({ type: "tapPlayer", pid: p.id })}
+          onClick={() => act({ type: "selectPlayer", pid: p.id })}
+        >
+          {body}
+        </button>
+      ) : selectable ? (
+        <button
+          type="button"
+          className="roster-row__place is-flex-1 is-min-w-0 text-left"
+          aria-pressed={selected}
+          aria-label={SQUAD.select(p.name)}
+          onClick={() => act({ type: "selectPlayer", pid: p.id })}
         >
           {body}
         </button>
