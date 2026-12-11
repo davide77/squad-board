@@ -700,7 +700,8 @@ export const PICKER = {
   unavailable: "Unavailable",
   /** The first thing a tapped player offers, by name: "Bench Toby". */
   toBench: (first: string) => `Bench ${first}`,
-  toPool: "Take out of the squad list",
+  /** Into the rest of the squad: not called up this week. */
+  toPool: (first: string) => `Leave ${first} out`,
   close: "Close",
   badgeBench: "Bench",
   badgeOn: "On",

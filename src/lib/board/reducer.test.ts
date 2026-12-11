@@ -280,3 +280,33 @@ describe("plans from another coach", () => {
     expect(readSynced(storedJSON(s.data), 0).lineups[0]?.note).toBe("Full-backs stay home.");
   });
 });
+
+describe("called up means starting or on the bench", () => {
+  const benchOrPitch = (s: BoardState, id: string) => slotOf(s.data, id) !== null || s.data.bench.includes(id);
+
+  it("puts a player on the bench when they are called up", () => {
+    const s0 = play(board(), [{ type: "setCalledUp", id: "p12", called: false }, 0]);
+    expect(benchOrPitch(s0, "p12")).toBe(false);
+    const s1 = play(s0, [{ type: "setCalledUp", id: "p12", called: true }, 0]);
+    expect(s1.data.bench).toContain("p12");
+  });
+
+  it("benches everyone left over when the whole squad is called up", () => {
+    const s = play(board(), [{ type: "toggleCallUps" }, 0], [{ type: "toggleCallUps" }, 0]);
+    for (const p of s.data.players) expect(benchOrPitch(s, p.id)).toBe(true);
+  });
+
+  it("leaves a player out when they go to the rest of the squad", () => {
+    const s = play(board(), [{ type: "drop", pid: "p13", target: { kind: "pool" } }, 0]);
+    const p = s.data.players.find((x) => x.id === "p13");
+    expect(p?.out).toBe(true);
+    expect(benchOrPitch(s, "p13")).toBe(false);
+  });
+
+  it("tidies a saved board where called-up players were left in the rest of the squad", () => {
+    const s0 = board();
+    const stale = { ...s0.data, bench: [] };
+    const s = play(s0, [{ type: "load", data: stale }, 0]);
+    for (const p of s.data.players) expect(benchOrPitch(s, p.id)).toBe(true);
+  });
+});

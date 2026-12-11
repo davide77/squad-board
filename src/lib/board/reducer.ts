@@ -29,6 +29,7 @@ import {
   slotsFor,
   started,
   teamSize,
+  where,
 } from "./queries";
 import { placeStarters } from "./start";
 import { emptyData, emptyMatch, loadStored } from "./storage";
@@ -275,6 +276,26 @@ function toSlot(d: BoardData, pid: string, slotId: string, now: number, note: No
   d.xi[slotId] = pid;
 }
 
+/**
+ * Called up means on the pitch or on the bench. Anyone called up and not on the pitch sits on the bench,
+ * in squad order, so the rest of the squad only ever holds the players left out this week.
+ */
+function benchCalledUp(d: BoardData) {
+  for (const p of d.players) {
+    if (!p.out && !blocked(p) && where(d, p.id) === "pool") d.bench.push(p.id);
+  }
+}
+
+/** Into the rest of the squad: left out this week, so no longer called up. */
+function leaveOut(d: BoardData, pid: string, note: Note) {
+  const p = byId(d, pid);
+  if (!p) return;
+  detach(d, pid);
+  if (p.out) return;
+  p.out = true;
+  note(GAFFER[d.voice].notCalledUp(firstName(p.name)));
+}
+
 function toBench(d: BoardData, pid: string, note: Note) {
   const why = refusal(d, byId(d, pid));
   if (why) return note(why);
@@ -287,7 +308,7 @@ function toBench(d: BoardData, pid: string, note: Note) {
 function drop(d: BoardData, pid: string, target: DropTarget, now: number, note: Note): boolean {
   if (target.kind === "slot") toSlot(d, pid, target.id, now, note);
   else if (target.kind === "bench") toBench(d, pid, note);
-  else if (target.kind === "pool") detach(d, pid);
+  else if (target.kind === "pool") leaveOut(d, pid, note);
   else if (target.kind === "chip") {
     const other = target.id;
     if (other === pid) return false;
@@ -437,6 +458,7 @@ export function boardReducer(state: BoardState, action: StampedAction): BoardSta
     return { data: back, ui: { ...state.ui, undo: null, notice, step: undo.step, selected: null, pickerSlot: null, offSlot: null } };
   }
   const next = reduce(state, action);
+  if (next !== state && next.data !== state.data) benchCalledUp(next.data);
   // A change to the team can be undone for a moment. Any other change to the board ends that chance,
   // so an undo never takes back something the coach did after it.
   if (next !== state && next.data !== state.data) {
@@ -752,7 +774,7 @@ function reduce(state: BoardState, action: StampedAction): BoardState {
           toBench(d, cur, note);
           const p = byId(d, cur);
           if (p && onBench(d, cur)) note(say.benched(firstName(p.name)));
-        } else detach(d, cur);
+        } else leaveOut(d, cur, note);
       }
       return next;
     }

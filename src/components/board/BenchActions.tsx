@@ -11,7 +11,7 @@ interface BenchActionsProps {
   readonly player: Player;
 }
 
-/** The first thing a tapped player offers, before any list: "Bench Toby", or out of the squad list. */
+/** The first thing a tapped player offers, before any list: "Bench Toby", or leave them out this week. */
 export function BenchActions({ player }: BenchActionsProps) {
   const { act } = useBoard();
   return (
@@ -20,7 +20,7 @@ export function BenchActions({ player }: BenchActionsProps) {
         {PICKER.toBench(firstName(player.name))}
       </Button>
       <Button variant="quiet" className="has-py-3" onClick={() => act({ type: "pickerOff", to: "pool" })}>
-        {PICKER.toPool}
+        {PICKER.toPool(firstName(player.name))}
       </Button>
     </div>
   );
