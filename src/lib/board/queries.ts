@@ -14,6 +14,7 @@ import {
   type Role,
   type Side,
 } from "@/constants/football";
+import { BOARD_CONFIG } from "@/constants/config";
 import type { BoardData, Lineup, Player, Point, Slot } from "./types";
 
 /** A shape this format can use: one of its own, or the custom shape. */
@@ -80,6 +81,20 @@ export function nudgePoint(p: Point, dx: number, dy: number): Point {
 
 export function slots(d: BoardData): Slot[] {
   return slotsFor(d.formation, d.custom);
+}
+
+/**
+ * The shortest a phone pitch can be with every row of this shape clear of the next: the closest pair of
+ * outfield rows must be at least a shirt and a name apart once the keeper's room is taken off the length.
+ * Never more than a short pitch, since a longer one has room for any shape (a custom one can put two rows
+ * almost on top of each other).
+ */
+export function pitchFitPx(list: readonly Slot[]): number {
+  const rows = [...new Set(list.filter((s) => s.role !== "GK").map((s) => s.y))].sort((a, b) => a - b);
+  let closest = Infinity;
+  for (let i = 1; i < rows.length; i++) closest = Math.min(closest, rows[i] - rows[i - 1]);
+  if (!Number.isFinite(closest) || closest <= 0) return 0;
+  return Math.min(BOARD_CONFIG.pitchShortPx, Math.ceil((BOARD_CONFIG.pitchRowPx * 100) / closest + BOARD_CONFIG.keeperRoomPx));
 }
 
 export function slotById(d: BoardData, id: string): Slot | null {

@@ -45,6 +45,11 @@ export const BOARD_CONFIG = {
   stickyGapPx: 16,
   /** A pitch this short or shorter hides bench cover names, and the toggle with them. Matches $pitch-short in _pitch.scss. */
   pitchShortPx: 400,
+  /** A phone pitch is never so short that two rows of a shape need closer than this: a small shirt and the
+   *  name under it, with a little air. Read by pitchFitPx in lib/board/queries. */
+  pitchRowPx: 60,
+  /** What a short pitch gives up at the foot so the keeper has a row to itself. Matches $keeper-room in _pitch.scss. */
+  keeperRoomPx: 32,
 } as const;
 
 // The club badge a coach can add. It is shrunk to a small square PNG in the browser,

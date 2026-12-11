@@ -140,7 +140,9 @@ $pitch-min-width: 440px;
   // turns a little squarer on a short screen rather than narrowing, and the names keep room either side.
   @include max(bp(md)) {
     &--pick &__centre .pitch {
-      max-height: max(#{$pitch-phone-min-height}, var(--pitch-room, 100dvh - #{$phone-pitch-headroom}));
+      // A shape with rows close together sets --pitch-fit (Pitch.tsx), and the page scrolls a little
+      // rather than letting a name sit on the shirt behind it.
+      max-height: max(#{$pitch-phone-min-height}, var(--pitch-fit, 0px), var(--pitch-room, 100dvh - #{$phone-pitch-headroom}));
     }
   }
 

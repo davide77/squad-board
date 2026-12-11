@@ -6,6 +6,8 @@ $pitch-long: 4;
 
 // How far in from each end the goal lines are drawn: 10 of the 400 in PitchMarkings.
 $pitch-line-inset: 2.5cqb;
+// On a short pitch, the height the outfield rows give up at the foot so the keeper has a row to itself.
+$keeper-room: spacer(8); // Matches BOARD_CONFIG.keeperRoomPx.
 
 // Below this width the rows of a shape sit closer than a full size marker is tall.
 $pitch-tight: 300px;
@@ -209,8 +211,18 @@ $pitch-short: 400px; // Matches BOARD_CONFIG.pitchShortPx, which hides the bench
     display: none;
   }
 
+  // Every outfield row draws a little nearer the halfway line, the back line most and the strikers least,
+  // which leaves a clear band above the keeper for the shirt and name without crowding one pair of rows.
+  // A shape with a central defender would otherwise put that player's name right on the keeper's shirt.
+  // Movable markers keep their place, so a drag lands where the finger is.
+  .pitch-slot:not(.pitch-slot--keeper, .pitch-slot--movable) {
+    translate:
+      calc(var(--x) * 1cqi - 50% + var(--pull-x, 0px))
+      calc(clamp(#{$pitch-line-inset}, var(--y) * (1cqb - #{$keeper-room} / 100) - 50%, 100cqb - #{$pitch-line-inset} - 100%) + var(--pull-y, 0px));
+  }
+
   // The keeper stands on the goal line with the name tucked up against the shirt, so the whole stack is
-  // a little shorter and the shirt sits clear of the back four's names.
+  // a little shorter and the shirt sits clear of the back line's names.
   .pitch-slot--keeper {
     gap: 0;
     translate:

@@ -5,7 +5,7 @@ import { MATCH, NO_NUMBER, SHAPE } from "@/constants/content/board";
 import { BOARD_CONFIG, PHONE_QUERY } from "@/constants/config";
 import { CUSTOM_FORMATION } from "@/constants/football";
 import { firstName, monogram, shirtName } from "@/lib/board/names";
-import { byId, coverFor, dupeNumbers, fitLevel, nudgePoint, playedMinutes, slots } from "@/lib/board/queries";
+import { byId, coverFor, dupeNumbers, fitLevel, nudgePoint, pitchFitPx, playedMinutes, slots } from "@/lib/board/queries";
 import { useMediaQuery, useNow } from "@/lib/hooks";
 import type { Slot } from "@/lib/board/types";
 import { cx } from "../cx";
@@ -185,9 +185,11 @@ export function Pitch() {
   useFocusFollows(state.ui.pickerSlot, "[data-pick]", false);
   useFocusFollows(state.ui.offSlot, "[data-on]", true);
   const settled = useSettled();
+  // The shortest this shape's pitch can be on a phone with every row clear of the next (_board.scss).
+  const fit = { "--pitch-fit": `${pitchFitPx(list)}px` } as CSSProperties;
   return (
     // tabIndex -1: Skip to pitch lands here, and the next Tab goes to the first position.
-    <div id={PITCH_ID} tabIndex={-1} className="pitch is-w-full has-radius-panel" data-pitch data-settled={settled || undefined}>
+    <div id={PITCH_ID} tabIndex={-1} className="pitch is-w-full has-radius-panel" style={fit} data-pitch data-settled={settled || undefined}>
       <PitchMarkings />
       {/* Keyed by the player, so a player's marker glides to their spot in a new shape rather than being redrawn. */}
       {list.map((s) => (

@@ -226,7 +226,7 @@ const SMALL_SIDED: Readonly<Record<string, readonly SlotSpec[]>> = {
   ],
   "3-1-2": [...GK, ...line(1, 26, X3, ["LCB", "CB", "RCB"]), ...line(3, 50, [50], ["CM"]), ...line(5, 76, X2, ["ST", "ST"])],
   // 9v9
-  "3-2-3": [...GK, ...line(1, 24, X3, ["LCB", "CB", "RCB"]), ...line(3, 46, X2, ["LCM", "RCM"]), ...line(5, 74, [20, 50, 80], ["LW", "ST", "RW"])],
+  "3-2-3": [...GK, ...line(1, 24, X3, ["LCB", "CB", "RCB"]), ...line(3, 48, X2, ["LCM", "RCM"]), ...line(5, 74, [20, 50, 80], ["LW", "ST", "RW"])],
   "2-3-2-1": [
     ...GK,
     ...line(1, 24, [33, 67], ["LCB", "RCB"]),
