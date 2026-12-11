@@ -129,21 +129,14 @@ export const PLAN_LINK_CONFIG = {
  * carries only that code.
  */
 export const PLAN_BADGE_CONFIG = {
-  endpoint: "/api/plan-badge",
-  /** Redrawn at each size in turn until it fits in maxChars. Shown at 72px on the preview. */
+  /** The sizes a badge was drawn at. The largest is the most a kept badge may be. Shown at 72px. */
   sizes: [128, 96, 64],
   maxChars: 80_000,
   /** Characters of the badge's SHA-256, in base64url, that name it. */
   idChars: 22,
   storeKey: "plan-badge",
-  /** Kept this long after the last plan sent with it: about six months. */
+  /** Kept this long after the last plan sent with it: about six months. Nothing new is kept. */
   ttlS: 60 * 60 * 24 * 182,
-  /** New badges one connection can leave per window. A badge already kept does not count. */
-  rateKey: "plan-badge-rate",
-  perWindow: 20,
-  windowS: 60 * 60,
-  /** The link goes without the badge if the server has not answered by then. */
-  timeoutMs: 4000,
 } as const;
 
 export const PICTURE_CONFIG = {

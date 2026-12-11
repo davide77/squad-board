@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PLAN_BADGE_CONFIG } from "@/constants/config";
 import { memoryBadgeStore } from "@/lib/server/badge-store";
-import { keepPlanBadge, readPlanBadge } from "@/lib/server/plan-badges";
+import { badgeKey, readPlanBadge } from "@/lib/server/plan-badges";
 import { isPlanBadge, isPlanBadgeId, planBadgeId } from "./plan-badge";
 
 const PREFIX = "data:image/png;base64,";
@@ -34,24 +34,13 @@ describe("plan badges", () => {
     expect(isPlanBadgeId("../../etc")).toBe(false);
   });
 
-  it("keeps a badge and hands it back by its code", async () => {
+  it("hands back a kept badge by its code, and nothing that is not a badge", async () => {
     const store = memoryBadgeStore();
-    const kept = await keepPlanBadge(store, PREFIX + DOT, "who");
-    expect(kept.ok).toBe(true);
-    if (!kept.ok) return;
-    expect(await readPlanBadge(store, kept.id)).toBe(PREFIX + DOT);
+    const id = await planBadgeId(PREFIX + DOT);
+    await store.put(badgeKey(id), PREFIX + DOT, PLAN_BADGE_CONFIG.ttlS);
+    expect(await readPlanBadge(store, id)).toBe(PREFIX + DOT);
     expect(await readPlanBadge(store, "x".repeat(PLAN_BADGE_CONFIG.idChars))).toBeNull();
-  });
-
-  it("refuses what is not a badge", async () => {
-    expect(await keepPlanBadge(memoryBadgeStore(), "hello", "who")).toEqual({ ok: false, status: 400 });
-  });
-
-  it("limits new badges from one connection, but not sending the same one again", async () => {
-    const store = memoryBadgeStore();
-    for (let i = 1; i <= PLAN_BADGE_CONFIG.perWindow; i++) expect((await keepPlanBadge(store, claiming(i), "who")).ok).toBe(true);
-    expect(await keepPlanBadge(store, claiming(PLAN_BADGE_CONFIG.perWindow + 1), "who")).toEqual({ ok: false, status: 429 });
-    expect((await keepPlanBadge(store, claiming(1), "who")).ok).toBe(true);
-    expect((await keepPlanBadge(store, claiming(100), "someone else")).ok).toBe(true);
+    await store.put(badgeKey("y".repeat(PLAN_BADGE_CONFIG.idChars)), "hello", PLAN_BADGE_CONFIG.ttlS);
+    expect(await readPlanBadge(store, "y".repeat(PLAN_BADGE_CONFIG.idChars))).toBeNull();
   });
 });

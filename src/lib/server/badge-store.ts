@@ -1,20 +1,10 @@
-// Where the club badges on plan link previews are kept: one small PNG per key, which expires on its
-// own, and a count per connection so nobody can fill the store. Never a squad. Server only.
+// Where the club badges on old plan link previews are kept: one small PNG per key, which expires on
+// its own. Read only now: `put` is for the tests. Never a squad. Server only.
 
 export interface BadgeStore {
   read(key: string): Promise<string | null>;
-  /** Keeps a badge already there for another `ttlS`. False when there is none. */
-  refresh(key: string, ttlS: number): Promise<boolean>;
   put(key: string, badge: string, ttlS: number): Promise<void>;
-  /** Adds one to a count that starts over every `windowS`, and returns it. */
-  count(key: string, windowS: number): Promise<number>;
 }
-
-const COUNT_SCRIPT = `
-local n = redis.call('INCR', KEYS[1])
-if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
-return n
-`;
 
 export function upstashBadgeStore(url: string, token: string): BadgeStore {
   async function run(command: readonly (string | number)[]): Promise<unknown> {
@@ -32,11 +22,9 @@ export function upstashBadgeStore(url: string, token: string): BadgeStore {
       const v = await run(["GET", key]);
       return typeof v === "string" ? v : null;
     },
-    refresh: async (key, ttlS) => Number(await run(["EXPIRE", key, ttlS])) === 1,
     put: async (key, badge, ttlS) => {
       await run(["SET", key, badge, "EX", ttlS]);
     },
-    count: async (key, windowS) => Number(await run(["EVAL", COUNT_SCRIPT, 1, key, windowS])),
   };
 }
 
@@ -50,26 +38,13 @@ export function memoryBadgeStore(): BadgeStore {
   };
   return {
     read: async (key) => live(key)?.value ?? null,
-    refresh: async (key, ttlS) => {
-      const hit = live(key);
-      if (!hit) return false;
-      hit.until = Date.now() + ttlS * 1000;
-      return true;
-    },
     put: async (key, badge, ttlS) => {
       keys.set(key, { value: badge, until: Date.now() + ttlS * 1000 });
-    },
-    count: async (key, windowS) => {
-      const hit = live(key);
-      const n = Number(hit?.value ?? 0) + 1;
-      keys.set(key, { value: String(n), until: hit?.until ?? Date.now() + windowS * 1000 });
-      return n;
     },
   };
 }
 
-// Next bundles the upload route and the preview picture apart, so in local work the memory store sits
-// on the global object, where both find the same one.
+// In local work the memory store sits on the global object, so every bundle that reads it finds the same one.
 const shared = globalThis as typeof globalThis & { planBadgeStore?: BadgeStore };
 
 /** The same Upstash database sign-in uses, or a memory store locally. In production with neither, null. */

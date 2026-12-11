@@ -1,10 +1,9 @@
 import { PLAN_BADGE_CONFIG } from "@/constants/config";
-import { pngBadge } from "./badge";
 import { toBase64Url } from "./handoff";
 
 // The club badge on a plan link's preview: a small PNG kept on the server under a code made from the
-// picture itself, so the same badge always gets the same code and nobody can write over another's.
-// Checked the same way where it is sent, kept and drawn.
+// picture itself. Plan links sent before 11 December 2026 carry that code. Nothing new is kept any
+// more: the server only reads the badges already there, checked again before they are drawn.
 
 const PNG_PREFIX = "data:image/png;base64,";
 const PNG_MAGIC = [137, 80, 78, 71, 13, 10, 26, 10];
@@ -37,25 +36,3 @@ export async function planBadgeId(badge: string): Promise<string> {
   return toBase64Url(new Uint8Array(hash)).slice(0, PLAN_BADGE_CONFIG.idChars);
 }
 
-/**
- * Leaves a small copy of the board's badge on the server for the plan link's preview, and returns its
- * code. "" when there is no badge, or it could not be kept in time: the link then goes without it.
- */
-export async function sendPlanBadge(badge: string): Promise<string> {
-  if (!badge) return "";
-  try {
-    const small = await pngBadge(badge, PLAN_BADGE_CONFIG.sizes, PLAN_BADGE_CONFIG.maxChars);
-    if (!isPlanBadge(small)) return "";
-    const res = await fetch(PLAN_BADGE_CONFIG.endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ badge: small }),
-      signal: AbortSignal.timeout(PLAN_BADGE_CONFIG.timeoutMs),
-    });
-    if (!res.ok) return "";
-    const { id } = (await res.json()) as { id?: unknown };
-    return isPlanBadgeId(id) ? id : "";
-  } catch {
-    return "";
-  }
-}
