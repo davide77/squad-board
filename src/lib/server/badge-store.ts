@@ -24,7 +24,7 @@ export function upstashBadgeStore(url: string, token: string): BadgeStore {
       body: JSON.stringify(command),
       cache: "no-store",
     });
-    if (!res.ok) throw new Error(`Badge store answered ${res.status}`);
+    if (!res.ok) throw new Error(`Badge store answered ${res.status} to ${command[0]}: ${(await res.text()).slice(0, 200)}`);
     return ((await res.json()) as { result?: unknown }).result ?? null;
   }
   return {

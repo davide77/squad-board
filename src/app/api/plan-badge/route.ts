@@ -27,7 +27,9 @@ export async function POST(request: Request) {
   try {
     const kept = await keepPlanBadge(store, badge, await connectionId(request));
     return kept.ok ? reply(200, { id: kept.id }) : reply(kept.status);
-  } catch {
+  } catch (error) {
+    // Only the store's own answer: never the badge or who sent it.
+    console.error("Plan badge store failed:", error instanceof Error ? error.message : error);
     return reply(503);
   }
 }
