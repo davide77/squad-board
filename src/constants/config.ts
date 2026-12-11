@@ -86,6 +86,8 @@ export const PICKER_CONFIG = {
   gapPx: 12,
   /** Kept clear of the window's edges. */
   edgePx: 16,
+  /** How long a panel beside the pitch follows it every frame once shown: longer than MOTION.sheet. */
+  settleMs: 800,
 } as const;
 
 // The squad message for the parents' group.

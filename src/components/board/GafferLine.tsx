@@ -54,7 +54,8 @@ export function useGafferReaction(): { readonly id: number; readonly text: strin
     return () => clearTimeout(timer);
   }, [notice]);
 
-  return notice && notice.id !== quietId ? notice : null;
+  // A position open answers "tap a position", so he goes quiet while the coach picks.
+  return notice && notice.id !== quietId && !state.ui.pickerSlot ? notice : null;
 }
 
 /**

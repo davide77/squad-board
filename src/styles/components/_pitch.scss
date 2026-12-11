@@ -57,9 +57,10 @@ $pitch-short: 400px; // Matches BOARD_CONFIG.pitchShortPx, which hides the bench
   // The length is clamped so the whole marker, cover name included, stays inside the lines: 100% is the
   // marker's own height, so the keeper's stack stops at the goal line rather than running over it. The
   // lines sit $pitch-line-inset in from each end (PitchMarkings draws them 10 in from a 400 long box).
+  // --foot-inset lets the keeper's name sit on the goal line on a short pitch, for room above it.
   translate:
     calc(var(--x) * 1cqi - 50% + var(--pull-x, 0px))
-    calc(clamp(#{$pitch-line-inset}, var(--y) * 1cqb - 50%, 100cqb - #{$pitch-line-inset} - 100%) + var(--pull-y, 0px));
+    calc(clamp(#{$pitch-line-inset}, var(--y) * 1cqb - 50%, 100cqb - var(--foot-inset, #{$pitch-line-inset}) - 100%) + var(--pull-y, 0px));
   touch-action: none;
 
   &__disc {
@@ -208,19 +209,10 @@ $pitch-short: 400px; // Matches BOARD_CONFIG.pitchShortPx, which hides the bench
     display: none;
   }
 
-  // The keeper has the row to themself, so the name hangs beside the shirt. The marker is then only the
-  // shirt, which stays on its spot in the goal area, clear of the back line.
-  .pitch-slot--keeper .pitch-slot__label {
-    position: absolute;
-    top: 50%;
-    left: 100%;
-    margin-left: spacer(1);
-    translate: 0 -50%;
-  }
-
-  .pitch-slot--keeper .pitch-slot__name {
-    max-width: none;
-    white-space: nowrap;
+  // The keeper's name goes under the shirt like everyone's, down on the goal line, so the shirt stays
+  // clear of the back four's names.
+  .pitch-slot--keeper {
+    --foot-inset: 0px;
   }
 }
 

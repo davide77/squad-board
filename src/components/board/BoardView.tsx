@@ -20,7 +20,7 @@ import { ClubSheet } from "./ClubSheet";
 import { ExampleBanner } from "./ExampleBanner";
 import { KeepSafe } from "./KeepSafe";
 import { GafferLine } from "./GafferLine";
-import { Picker } from "./Picker";
+import { BenchRest, Picker } from "./Picker";
 import { PlayerDrawer } from "./PlayerDrawer";
 import { UndoBar } from "./UndoBar";
 import { ShapePanel } from "./ShapePanel";
@@ -202,6 +202,7 @@ export function BoardView({ top }: BoardViewProps) {
       )}
       {!sandbox && <BoardTopBar />}
       <Picker />
+      {step === "pick" && <BenchRest />}
       {squadInSheet && (
         <SquadSheet open={squadOpen} onClose={() => setSquadOpen(false)} />
       )}

@@ -32,10 +32,13 @@
   color: color(kit-ink);
   font-weight: font-weight(semibold);
 
-  // The colour is restated so a link keeps its ink over the global a:hover.
-  &:hover:not(:disabled) {
-    color: color(kit-ink);
-    filter: brightness(1.15);
+  // The colour is restated so a link keeps its ink over the global a:hover. Only where the pointer hovers:
+  // a tap on a phone would otherwise leave the kit colour lighter than brand.md sets it.
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      color: color(kit-ink);
+      filter: brightness(1.15);
+    }
   }
 }
 

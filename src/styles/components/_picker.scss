@@ -86,6 +86,28 @@
   }
 }
 
+// The bench beside the pitch while no position is open, in the picker's place: dockBeside in Picker.tsx
+// writes the same custom properties, and leaves it hidden where the window has no room for it.
+.bench-rest {
+  position: fixed;
+  top: var(--pick-top);
+  left: var(--pick-left);
+  z-index: z(raised);
+  width: var(--pick-w, 320px);
+  height: var(--pick-max-h);
+  padding-bottom: spacer(4);
+  border: 1px solid $edge;
+  border-radius: $radius-sheet;
+
+  &:not([data-docked='true']) {
+    display: none;
+  }
+
+  .picker-option {
+    cursor: default;
+  }
+}
+
 .picker-group {
   position: sticky;
   top: 0;
@@ -112,9 +134,14 @@
   cursor: pointer;
 
   // A row lights up under the thumb rather than shrinking: a full-width row that shrank would look broken.
-  &:hover:not(:disabled),
   &:active:not(:disabled) {
     background-color: color(board-3);
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: color(board-3);
+    }
   }
 
   &:disabled {

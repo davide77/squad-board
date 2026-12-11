@@ -37,13 +37,19 @@
   }
 
   // Stays in view while the example scrolls, so the way out is never lost.
+  // Above the squad list's own pinned parts as they scroll under it.
   &__bar {
     position: sticky;
     top: 0;
-    z-index: z(raised);
+    z-index: z(dock);
     background-color: color(board);
     // Flat over the top of the example, lifted once the coach scrolls it under the bar.
     @include edge-lift-scroll(bottom);
+  }
+
+  // The picker opens as its own sheet over this one on a phone, with its own grabber: one is enough.
+  &:has(.picker) &__bar .sheet-grabber {
+    visibility: hidden;
   }
 
   // The sheet scrolls, not the page, and its bar would cover a pinned pitch. Here the centre

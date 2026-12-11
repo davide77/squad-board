@@ -747,6 +747,13 @@ export const PICKER = {
   close: "Close",
 } as const;
 
+/** Beside the pitch on a laptop while no position is open: the bench, where the picker opens. */
+export const REST = {
+  title: "Bench",
+  count: (n: number) => `${n} ${n === 1 ? "sub" : "subs"}`,
+  hint: "Tap a position on the pitch to put one of them in.",
+} as const;
+
 export const CONFIRM = {
   deleteForGood: (name: string) => `Delete ${name} for good? This cannot be undone.`,
   replaceSquad: "Replace the squad on this board with the one in the file?",

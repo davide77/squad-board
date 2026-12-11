@@ -9,7 +9,7 @@ import {
   type RefObject,
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { PICKER } from "@/constants/content/board";
+import { PICKER, REST } from "@/constants/content/board";
 import { GAFFER } from "@/constants/content/gaffer";
 import { MOTION } from "@/constants/motion";
 import { PHONE_QUERY, PICKER_CONFIG } from "@/constants/config";
@@ -188,26 +188,24 @@ function PickerBody({
       <div className="picker__list">
         <Group title={PICKER.playsThere} choices={there} />
         <Group title={PICKER.atAPush} choices={push} />
-        {showRest ? (
-          <Group title={PICKER.anyoneElse} choices={rest} />
-        ) : (
-          rest.length > 0 && (
-            <button
-              type="button"
-              className="picker-more is-flex is-align-center has-gap-2 is-w-full text-left text-base is-dim has-py-3"
-              onClick={() => setEveryone(true)}
-            >
-              <Icon name="chevronDown" size="small" />
-              {PICKER.showEveryone(rest.length)}
-            </button>
-          )
-        )}
+        {showRest && <Group title={PICKER.anyoneElse} choices={rest} />}
         {!there.length && !push.length && !rest.length && (
           <p className="text-base is-dim has-py-2">
             {GAFFER[data.voice].nobody}
           </p>
         )}
       </div>
+      {/* Under the list rather than at its end, so it is in reach however long the list runs. */}
+      {!showRest && rest.length > 0 && (
+        <button
+          type="button"
+          className="picker-more is-flex is-align-center has-gap-2 is-w-full text-left text-base is-dim has-py-2"
+          onClick={() => setEveryone(true)}
+        >
+          <Icon name="chevronDown" size="small" />
+          {PICKER.showEveryone(rest.length)}
+        </button>
+      )}
       {/* The player there now: bench them, or leave them out this week. */}
       {current && (
         <div className="picker__actions is-flex has-gap-2 has-pt-3">
@@ -231,70 +229,183 @@ function PickerBody({
 }
 
 /**
- * On a wider screen the picker is a panel docked to the right of the pitch, from the top of the shape
- * toolbar down to the bar along the foot, so the whole list has the height there is and the pitch stays
- * in full view. Where the window has no room beside the pitch it sits beside the tapped position instead,
+ * Docks a panel to the right of the pitch: level with the toolbar above it, down to the pitch's foot or
+ * the bar along the foot if that comes first, and never over a bar that stays at the top while the page
+ * scrolls, such as the example team's. Written to custom properties on the panel. `originY`, in the
+ * window, is where it grows from: the tapped position. Returns false where the window has no room.
+ */
+function dockBeside(panel: HTMLElement, pitchEl: HTMLElement | null, originY: number | null): boolean {
+  const { widthPx: w, dockedMinPx, gapPx: gap, edgePx: edge } = PICKER_CONFIG;
+  const pitch = pitchEl?.getBoundingClientRect();
+  if (!pitchEl || !pitch) {
+    panel.dataset.docked = "false";
+    return false;
+  }
+  // The board's own right edge, so a docked panel never runs past the board's frame.
+  const boardRight = Math.min(
+    window.innerWidth - edge,
+    pitchEl.closest("[data-step]")?.getBoundingClientRect().right ?? window.innerWidth - edge,
+  );
+  // The toolbar above the pitch can be a little wider than it, so the panel docks clear of both.
+  const toolbar = pitchEl.closest("[data-shape-panel]")?.getBoundingClientRect();
+  const nearEdge = Math.max(pitch.right, toolbar?.right ?? pitch.right);
+  const width = Math.min(w, boardRight - nearEdge - gap);
+  const top = Math.max(toolbar?.top ?? pitch.top, ceilingFor(pitchEl));
+  const bottom = Math.min(floorFor(), pitch.bottom);
+  // As tall as it is wide at the least, or it would show one row: then it sits beside the position instead.
+  const docked = width >= dockedMinPx && bottom - top >= dockedMinPx;
+  panel.dataset.docked = String(docked);
+  if (!docked) return false;
+  panel.style.setProperty("--pick-w", `${width}px`);
+  panel.style.setProperty("--pick-max-h", `${bottom - top}px`);
+  panel.style.setProperty("--pick-left", `${nearEdge + gap}px`);
+  panel.style.setProperty("--pick-top", `${top}px`);
+  if (originY !== null) {
+    panel.style.setProperty("--pick-origin-y", `${Math.min(Math.max(0, originY - top), bottom - top)}px`);
+  }
+  return true;
+}
+
+/** The highest a panel beside the pitch goes: under the window's edge, and under a bar pinned at the top. */
+function ceilingFor(pitchEl: HTMLElement | null) {
+  const { gapPx: gap, edgePx: edge } = PICKER_CONFIG;
+  const head = pitchEl?.closest("[data-scroller]")?.querySelector("[data-sticky-head]")?.getBoundingClientRect();
+  return Math.max(edge, head ? head.bottom + gap : edge);
+}
+
+/** The lowest: above the bar along the foot, so the send buttons stay in view. */
+function floorFor() {
+  const { gapPx: gap, edgePx: edge } = PICKER_CONFIG;
+  const foot = document.querySelector("[data-foot]")?.getBoundingClientRect();
+  return Math.min(window.innerHeight - edge, (foot?.top ?? window.innerHeight) - gap);
+}
+
+/** Placed again as the window resizes or scrolls, and as anything `watch` returns changes size. */
+function usePlaced(place: () => void, watch: () => readonly (Element | null | undefined)[], on: boolean, key: unknown) {
+  useLayoutEffect(() => {
+    if (!on) return;
+    // A sheet sliding in, such as the example team's, moves the pitch without resizing anything, so for
+    // its first moments the panel follows it every frame.
+    const until = performance.now() + PICKER_CONFIG.settleMs;
+    let frame = 0;
+    const follow = () => {
+      place();
+      if (performance.now() < until) frame = requestAnimationFrame(follow);
+    };
+    follow();
+    const observer = new ResizeObserver(place);
+    for (const el of watch()) if (el) observer.observe(el);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+    // place is rebuilt each render; key and on say when it needs running again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on, key]);
+}
+
+/**
+ * On a wider screen the picker is a panel docked to the right of the pitch, growing out of the tapped
+ * position. Where the window has no room beside the pitch it sits beside the tapped position instead,
  * over the pitch. Written to custom properties on the panel, as the pitch sits still while the picker is
- * open but the window may be resized.
+ * open but the window may be resized or scrolled.
  */
 function usePlaceBeside(slotId: string | null, panelRef: RefObject<HTMLDivElement | null>, on: boolean) {
-  useLayoutEffect(() => {
-    const panel = panelRef.current;
-    if (!on || !slotId || !panel) return;
-    const place = () => {
-      const target = document.querySelector(`[data-slot="${CSS.escape(slotId)}"]`);
-      if (!target) return;
+  usePlaced(
+    () => {
+      const panel = panelRef.current;
+      const target = slotId ? document.querySelector(`[data-slot="${CSS.escape(slotId)}"]`) : null;
+      if (!panel || !target) return;
       const r = target.getBoundingClientRect();
-      const { widthPx: w, dockedMinPx, gapPx: gap, edgePx: edge } = PICKER_CONFIG;
       const pitchEl = target.closest<HTMLElement>("[data-pitch]");
-      const pitch = pitchEl?.getBoundingClientRect();
-      const foot = document.querySelector("[data-foot]")?.getBoundingClientRect();
-      const floor = Math.min(window.innerHeight - edge, (foot?.top ?? window.innerHeight) - gap);
-      // The board's own right edge, so a docked panel never runs past the board's frame.
-      const boardRight = Math.min(
-        window.innerWidth - edge,
-        pitchEl?.closest("[data-step]")?.getBoundingClientRect().right ?? window.innerWidth - edge,
-      );
-      // The toolbar above the pitch can be a little wider than it, so the panel docks clear of both.
-      const toolbar = pitchEl?.closest("[data-shape-panel]")?.getBoundingClientRect();
-      const nearEdge = pitch ? Math.max(pitch.right, toolbar?.right ?? pitch.right) : 0;
-      const dockWidth = pitch ? Math.min(w, boardRight - nearEdge - gap) : 0;
-      const docked = !!pitch && dockWidth >= dockedMinPx;
-      panel.dataset.docked = String(docked);
-      if (docked && pitch) {
-        panel.style.setProperty("--pick-w", `${dockWidth}px`);
-        // Level with the toolbar above the pitch, and down to the bar: the panel takes the column's height.
-        const top = Math.max(edge, toolbar?.top ?? pitch.top);
-        panel.style.setProperty("--pick-max-h", `${Math.max(0, floor - top)}px`);
-        panel.style.setProperty("--pick-left", `${nearEdge + gap}px`);
-        // It opens out of the tapped player and closes back into them.
-        panel.style.setProperty("--pick-origin-y", `${r.top + r.height / 2 - top}px`);
-        panel.style.setProperty("--pick-top", `${top}px`);
-        return;
-      }
+      if (dockBeside(panel, pitchEl, r.top + r.height / 2)) return;
+      const { widthPx: w, gapPx: gap, edgePx: edge } = PICKER_CONFIG;
       const right = r.right + gap;
       const left = right + w <= window.innerWidth - edge ? right : Math.max(edge, r.left - gap - w);
-      // It stays over the pitch: no higher than the pitch's top, no lower than the bar along the foot, so the
-      // toolbar and the send buttons stay in view. A longer list scrolls inside it.
-      const ceiling = Math.max(edge, pitch?.top ?? edge);
+      // It stays over the pitch: no higher than the pitch's top or a bar pinned at the top, no lower than
+      // the bar along the foot. A longer list scrolls inside it.
+      const floor = floorFor();
+      const ceiling = Math.max(ceilingFor(pitchEl), pitchEl?.getBoundingClientRect().top ?? 0);
       panel.style.setProperty("--pick-max-h", `${Math.max(0, floor - ceiling)}px`);
       const h = panel.offsetHeight;
       const top = Math.min(Math.max(ceiling, r.top + r.height / 2 - h / 2), Math.max(ceiling, floor - h));
       panel.style.setProperty("--pick-left", `${left}px`);
       panel.style.setProperty("--pick-top", `${top}px`);
-    };
-    place();
+    },
     // Show everyone else makes it taller, so it is placed again as it grows.
-    const observer = new ResizeObserver(place);
-    observer.observe(panel);
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
-    };
-  }, [slotId, panelRef, on]);
+    () => [panelRef.current],
+    on && !!slotId,
+    slotId,
+  );
+}
+
+/** Its own board's pitch: the example team opens over the coach's board, which has one too. */
+function pitchOf(panel: HTMLElement) {
+  return panel.parentElement?.querySelector<HTMLElement>("[data-pitch]") ?? null;
+}
+
+/**
+ * Beside the pitch while no position is open: the bench, in the panel the picker opens in, so the room
+ * there is never empty and a tap swaps one for the other in place. Only where the window has room for
+ * it; elsewhere the squad list beside the pitch already shows the bench.
+ */
+export function BenchRest() {
+  const { state } = useBoard();
+  const phone = useMediaQuery(PHONE_QUERY);
+  const panelRef = useRef<HTMLElement>(null);
+  const on = !phone && !state.ui.pickerSlot;
+  usePlaced(
+    () => {
+      const panel = panelRef.current;
+      if (panel) dockBeside(panel, pitchOf(panel), null);
+    },
+    // The pitch settles its size after the board opens, so the panel follows it.
+    () => [panelRef.current && pitchOf(panelRef.current)],
+    on,
+    state.data.bench.length,
+  );
+  if (!on) return null;
+  const bench = state.data.bench.map((id) => byId(state.data, id)).filter((p): p is Player => !!p);
+
+  return (
+    <aside
+      ref={panelRef}
+      aria-label={REST.title}
+      className="bench-rest is-flex is-flex-column has-gap-2 bg-board-2 has-pt-4 has-px-4"
+    >
+      <div className="is-flex is-align-baseline is-justify-between has-gap-2">
+        <h3 className="text-2xl leading-tight">{REST.title}</h3>
+        <span className="text-sm is-dim is-tabular">{REST.count(bench.length)}</span>
+      </div>
+      <p className="text-sm is-dim">{REST.hint}</p>
+      {bench.length ? (
+        <ul className="picker__list">
+          {bench.map((p) => (
+            <li key={p.id} className="picker-option is-flex is-align-center has-gap-3 has-py-2 has-px-2">
+              <span
+                className="picker-option__chip is-flex is-align-center is-justify-center is-shrink-0 has-radius-pill has-font-headline has-font-bold text-md is-tabular"
+                aria-hidden="true"
+              >
+                {p.num || monogram(p.name)}
+              </span>
+              <span className="is-flex is-flex-column is-flex-1 is-min-w-0">
+                <span className="has-font-medium is-truncate">{p.name}</span>
+                {p.pos.length > 0 && (
+                  <span className="has-font-headline text-xs tracking-tag is-dim">{positionCodes(p).join(" · ")}</span>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-base is-dim has-py-2">{GAFFER[state.data.voice].benchEmpty}</p>
+      )}
+    </aside>
+  );
 }
 
 /** Who can play in a position: beside it on a wider screen, a bottom sheet on a phone. */

@@ -393,14 +393,6 @@ $pitch-min-width: 440px;
   }
 }
 
-// On a laptop the controls keep their own width, so Start over sits the same gap from Bench cover as
-// the others sit from each other, rather than out at the pitch's edge.
-.shape-tools {
-  @include min(bp(md)) {
-    flex: 0 1 auto;
-  }
-}
-
 // A pitch too short to show bench cover names (see $pitch-short in _pitch.scss) drops the toggle too, so
 // it never switches on and changes nothing. usePitchRoom sets data-pitch-short.
 [data-pitch-short='true'] .cover-toggle {
@@ -1020,6 +1012,19 @@ $preview-fade: spacer(8);
         --edge-lift: 1;
       }
     }
+  }
+
+  // What runs on under the bar, the pitch and the squad list, fades into it rather than being cut off,
+  // so it reads as more to scroll to.
+  &::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: spacer(6);
+    background: linear-gradient(to top, color(board), transparent);
+    pointer-events: none;
   }
 
   &__check {
