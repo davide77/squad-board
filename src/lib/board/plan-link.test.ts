@@ -48,6 +48,7 @@ describe("plan links", () => {
       team: "Ayat U10",
       format: "9v9",
       colour: 2,
+      badge: "",
     });
   });
 
@@ -71,6 +72,14 @@ describe("plan links", () => {
     const code = codeIn(link);
     expect(code).toMatch(/^[A-Za-z0-9_-]+$/);
     expect(readPlanParam(boardWithPlan(code).split("#")[1])).toBe(code);
+  });
+
+  it("carries the badge's code, and only a well-formed one", async () => {
+    const id = "A".repeat(22);
+    const got = await readPlanCode(new URL(await planLink(board(), plan(), "", ORIGIN, id)).pathname.split("/").pop() ?? "");
+    expect(got?.badge).toBe(id);
+    const wire = { v: 1, n: "Plan A", f: "3-2-3", t: "", k: "", m: "9v9", c: [], b: "../x" };
+    expect((await readPlanCode(await codeOf(wire)))?.badge).toBe("");
   });
 
   it("falls back to the first club colour for an old or doctored link", async () => {

@@ -96,7 +96,7 @@ export const PRIVACY = {
         "The board keeps your team name, fixture, players' names, shirt numbers, positions, injuries, saved line-ups and substitutions. All of it is saved in this browser on this device.",
         "The messages to the parents and the line-up picture are made on your device too. They only go where you send them.",
         "Send the squad, under Customise your club, makes a link with the board inside it so you can open it on your phone. The squad sits in the part of the link after the #, which browsers never send to a website, so it goes only where you send the link.",
-        "Send to a coach makes a link to one plan: its name, the shape, the format, your team's name and the line you write for the other coach. No player is in it. So that WhatsApp can show the plan as a picture, this link does reach gafferboard.com when it is opened. We draw the picture from it there and keep nothing.",
+        "Send to a coach makes a link to one plan: its name, the shape, the format, your team's name and the line you write for the other coach. No player is in it. So that WhatsApp can show the plan as a picture, this link does reach gafferboard.com when it is opened, and we draw the picture from it there. If your club has a badge, a small copy of it is kept on gafferboard.com so the picture can show it. It is only the badge, nothing about you or your team, and it goes six months after the last plan sent with it.",
       ],
     },
     {

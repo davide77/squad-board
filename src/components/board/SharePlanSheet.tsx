@@ -9,6 +9,7 @@ import { copyText } from "@/lib/clipboard";
 import { canHandOff } from "@/lib/board/handoff";
 import { teamSlug } from "@/lib/board/names";
 import { planPicture, sharePicture } from "@/lib/board/picture";
+import { sendPlanBadge } from "@/lib/board/plan-badge";
 import { planLink, planMessage } from "@/lib/board/plan-link";
 import { captureLineup } from "@/lib/board/queries";
 import type { BoardData, NamedLineup } from "@/lib/board/types";
@@ -74,10 +75,16 @@ function usePreview(d: BoardData, c: Choices | null): string | null {
   );
 }
 
-/** The plan link, ready before the coach taps, so WhatsApp opens straight from the tap. */
+/**
+ * The plan link, ready before the coach taps, so WhatsApp opens straight from the tap. With a badge on
+ * the board, a copy goes to the server first so the preview can show it; the link waits for that.
+ */
 function useLink(d: BoardData, c: Choices | null): string | null {
-  const make = c && canHandOff() ? () => planLink(d, c.plan, c.note, window.location.origin) : null;
-  return useSettled(c ? `${c.which}|${c.note}|${d.updatedAt}` : "", make);
+  const sending = Boolean(c && d.badge && canHandOff());
+  const sent = useSettled(sending ? d.badge : "", sending ? () => sendPlanBadge(d.badge) : null);
+  const badge = d.badge ? sent : "";
+  const make = c && canHandOff() && badge !== null ? () => planLink(d, c.plan, c.note, window.location.origin, badge) : null;
+  return useSettled(c && badge !== null ? `${c.which}|${c.note}|${d.updatedAt}|${badge}` : "", make);
 }
 
 /** The preview, what goes on the markers and the note. */

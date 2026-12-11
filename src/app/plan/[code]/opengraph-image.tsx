@@ -10,9 +10,11 @@ import { PITCH_BOX, PITCH_LINES, pitchLineColour, pitchPoint } from "@/lib/board
 import { readPlanCode } from "@/lib/board/plan-link";
 import { slotsFor } from "@/lib/board/queries";
 import { headlineFont } from "@/lib/og-font";
+import { badgeStore } from "@/lib/server/badge-store";
+import { readPlanBadge } from "@/lib/server/plan-badges";
 
 // The preview a plan link shows in WhatsApp, in the sender's club colour: the shape on a pitch, with positions on the markers,
-// the plan's name, who sent it and the coach's note. Never a player, because the link carries none.
+// the plan's name, who sent it with their club badge, and the coach's note. Never a player, because the link carries none.
 //
 // ImageResponse renders with Satori, which reads inline `style` only: no stylesheet, no classes.
 // That is why this file uses style props, against the house rule for JSX.
@@ -34,6 +36,8 @@ const MARK_PX = 56;
 const LOCKUP_PX = 34;
 const LOCKUP_GAP = 14;
 const FROM_PX = 26;
+const BADGE_PX = 72;
+const BADGE_GAP = 16;
 const NAME_PX = 84;
 /** A long plan name drops to this size so it still fits on two lines. */
 const NAME_LONG_PX = 60;
@@ -54,6 +58,17 @@ async function mark(): Promise<string | null> {
   try {
     const logo = await readFile(join(process.cwd(), "public", VISOR_MARK.src));
     return `data:image/svg+xml;base64,${logo.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
+/** The sender's club badge, or nothing when the plan came without one or it is no longer kept. */
+async function clubBadge(id: string | undefined): Promise<string | null> {
+  const store = badgeStore();
+  if (!id || !store) return null;
+  try {
+    return await readPlanBadge(store, id);
   } catch {
     return null;
   }
@@ -87,6 +102,7 @@ export default async function PlanImage({ params }: Props) {
   const [incoming, logo, fonts] = await Promise.all([readPlanCode(code), mark(), headlineFont()]);
   const kit = KIT_COLOURS[incoming?.colour ?? 0] ?? KIT_COLOURS[0];
   const head = fonts.length ? OG_IMAGE.fontName : undefined;
+  const badge = await clubBadge(incoming?.badge);
 
   // A broken link still gets a card: the plain Gafferboard one, with the name and the domain.
   const plan = incoming?.plan;
@@ -161,8 +177,11 @@ export default async function PlanImage({ params }: Props) {
 
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {from ? (
-              <div style={{ fontFamily: head, fontSize: FROM_PX, fontWeight: 700, color: kit.kit, textTransform: "uppercase" }}>
-                {from}
+              <div style={{ display: "flex", alignItems: "center", gap: BADGE_GAP }}>
+                {badge ? <img src={badge} width={BADGE_PX} height={BADGE_PX} alt="" /> : null}
+                <div style={{ fontFamily: head, fontSize: FROM_PX, fontWeight: 700, color: kit.kit, textTransform: "uppercase" }}>
+                  {from}
+                </div>
               </div>
             ) : null}
             <div

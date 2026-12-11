@@ -123,6 +123,29 @@ export const PLAN_LINK_CONFIG = {
   previewDelayMs: 300,
 } as const;
 
+/**
+ * The club badge on a plan link's preview picture. The board keeps the badge on the phone, so when a plan
+ * is sent a small PNG copy is kept on the server, under a code made from the picture itself, and the link
+ * carries only that code.
+ */
+export const PLAN_BADGE_CONFIG = {
+  endpoint: "/api/plan-badge",
+  /** Redrawn at each size in turn until it fits in maxChars. Shown at 72px on the preview. */
+  sizes: [128, 96, 64],
+  maxChars: 80_000,
+  /** Characters of the badge's SHA-256, in base64url, that name it. */
+  idChars: 22,
+  storeKey: "plan-badge",
+  /** Kept this long after the last plan sent with it: about six months. */
+  ttlS: 60 * 60 * 24 * 182,
+  /** New badges one connection can leave per window. A badge already kept does not count. */
+  rateKey: "plan-badge-rate",
+  perWindow: 20,
+  windowS: 60 * 60,
+  /** The link goes without the badge if the server has not answered by then. */
+  timeoutMs: 4000,
+} as const;
+
 export const PICTURE_CONFIG = {
   width: 1080,
   height: 1350,

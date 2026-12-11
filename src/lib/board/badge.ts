@@ -44,6 +44,25 @@ export async function travelBadge(badge: string, maxChars: number): Promise<stri
   return "";
 }
 
+/** The badge as a square PNG at the largest of `sizes` that fits in `maxChars`, or "" when none does. */
+export async function pngBadge(badge: string, sizes: readonly number[], maxChars: number): Promise<string> {
+  const img = await loadImage(badge).catch(() => null);
+  if (!img) return "";
+  for (const size of sizes) {
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return "";
+    const box = containIn(img, size);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, box.x, box.y, box.w, box.h);
+    const url = canvas.toDataURL("image/png");
+    if (url.length <= maxChars) return url;
+  }
+  return "";
+}
+
 /** Shrinks a picked image to a small square PNG with a clear background. Throws when it will not load. */
 export async function readBadge(file: File): Promise<string> {
   const url = URL.createObjectURL(file);

@@ -4,6 +4,7 @@ import { CUSTOM_FORMATION, FORMATS, FORMATIONS, type FormatKey } from "@/constan
 import { SHARE_PLAN, SHEET } from "@/constants/content/board";
 import { ROUTES, planPath } from "@/constants/routes";
 import { fromBase64Url, toBase64Url } from "./handoff";
+import { isPlanBadgeId } from "./plan-badge";
 import type { BoardData, NamedLineup, Point } from "./types";
 
 /*
@@ -20,6 +21,8 @@ export interface IncomingPlan {
   readonly format: FormatKey;
   /** The sender's club colour, as a place in KIT_COLOURS, for the preview picture. */
   readonly colour: number;
+  /** The code the sender's badge is kept under on the server, or "" when the plan came without one. */
+  readonly badge: string;
 }
 
 /** The plan as it travels. Short keys keep the link short. */
@@ -35,17 +38,19 @@ interface Wire {
   readonly c: readonly (readonly [number, number])[];
   /** The club colour. Links made before it was added have none, and show the first colour. */
   readonly o?: number;
+  /** The badge's code, from sendPlanBadge. */
+  readonly b?: string;
 }
 
 const cut = (text: string, max: number) => text.trim().slice(0, max);
 
 /** The address that brings this plan onto another coach's board. */
-export async function planLink(d: BoardData, plan: NamedLineup, note: string, origin: string): Promise<string> {
-  return `${origin}${planPath(await planCode(d, plan, note))}`;
+export async function planLink(d: BoardData, plan: NamedLineup, note: string, origin: string, badge = ""): Promise<string> {
+  return `${origin}${planPath(await planCode(d, plan, note, badge))}`;
 }
 
 /** The plan, packed into a code for an address. */
-export async function planCode(d: BoardData, plan: NamedLineup, note: string): Promise<string> {
+export async function planCode(d: BoardData, plan: NamedLineup, note: string, badge = ""): Promise<string> {
   const wire: Wire = {
     v: 1,
     n: cut(plan.name, PLAN_LINK_CONFIG.nameMax),
@@ -55,6 +60,7 @@ export async function planCode(d: BoardData, plan: NamedLineup, note: string): P
     m: d.format,
     c: plan.formation === CUSTOM_FORMATION ? plan.custom.map((p) => [Math.round(p.x), Math.round(p.y)] as const) : [],
     o: d.colour,
+    ...(isPlanBadgeId(badge) ? { b: badge } : {}),
   };
   const squeezed = new Blob([JSON.stringify(wire)]).stream().pipeThrough(new CompressionStream(HANDOFF_CONFIG.compression));
   const bytes = new Uint8Array(await new Response(squeezed).arrayBuffer());
@@ -101,7 +107,7 @@ function readWire(raw: unknown): IncomingPlan | null {
   const note = text(w.t, PLAN_LINK_CONFIG.noteMax);
   const plan: NamedLineup = { formation: w.f, custom: w.f === CUSTOM_FORMATION ? custom : [], xi: {}, bench: [], name };
   const colour = isColour(w.o) ? w.o : 0;
-  return { plan: note ? { ...plan, note } : plan, team: text(w.k, PLAN_LINK_CONFIG.teamMax), format, colour };
+  return { plan: note ? { ...plan, note } : plan, team: text(w.k, PLAN_LINK_CONFIG.teamMax), format, colour, badge: isPlanBadgeId(w.b) ? w.b : "" };
 }
 
 /** The plan a code carries, or null when the link was cut short or is not one of ours. */
