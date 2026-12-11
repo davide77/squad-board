@@ -482,12 +482,15 @@ $pitch-min-width: 440px;
   }
 }
 
+// The picture keeps its own shape: it grows taller for the note, the bench and the subs, so a fixed
+// ratio here would squash it. Only the stand-in, shown while it is drawn, has a set shape, near the
+// picture's usual 9:16.
 .send-preview__picture {
   max-width: 420px;
-  aspect-ratio: 4 / 5;
   border: 1px solid $edge;
 
   &--making {
+    aspect-ratio: 9 / 16;
     background-color: color(board-2);
   }
 }
