@@ -235,38 +235,37 @@ function PickerBody({
  * with it and kept inside the window. Written to custom properties on the panel, as the pitch sits still
  * while the picker is open but the window may be resized.
  */
-function usePlaceBeside(
-  slotId: string | null,
-  panelRef: RefObject<HTMLDivElement | null>,
-  on: boolean,
-) {
+function usePlaceBeside(slotId: string | null, panelRef: RefObject<HTMLDivElement | null>, on: boolean) {
   useLayoutEffect(() => {
     const panel = panelRef.current;
     if (!on || !slotId || !panel) return;
     const place = () => {
-      const target = document.querySelector(
-        `[data-slot="${CSS.escape(slotId)}"]`,
-      );
+      const target = document.querySelector(`[data-slot="${CSS.escape(slotId)}"]`);
       if (!target) return;
       const r = target.getBoundingClientRect();
       const { widthPx: w, gapPx: gap, edgePx: edge } = PICKER_CONFIG;
       const right = r.right + gap;
-      const left =
-        right + w <= window.innerWidth - edge
-          ? right
-          : Math.max(edge, r.left - gap - w);
+      const left = right + w <= window.innerWidth - edge ? right : Math.max(edge, r.left - gap - w);
+      // It stays over the pitch: no higher than the pitch's top, no lower than the bar along the foot, so the
+      // toolbar and the send buttons stay in view. A longer list scrolls inside it.
+      const pitch = target.closest("[data-pitch]")?.getBoundingClientRect();
+      const foot = document.querySelector("[data-foot]")?.getBoundingClientRect();
+      const ceiling = Math.max(edge, pitch?.top ?? edge);
+      const floor = Math.min(window.innerHeight - edge, (foot?.top ?? window.innerHeight) - gap);
+      panel.style.setProperty("--pick-max-h", `${Math.max(0, floor - ceiling)}px`);
       const h = panel.offsetHeight;
-      const top = Math.min(
-        Math.max(edge, r.top + r.height / 2 - h / 2),
-        Math.max(edge, window.innerHeight - edge - h),
-      );
+      const top = Math.min(Math.max(ceiling, r.top + r.height / 2 - h / 2), Math.max(ceiling, floor - h));
       panel.style.setProperty("--pick-left", `${left}px`);
       panel.style.setProperty("--pick-top", `${top}px`);
     };
     place();
+    // Show everyone else makes it taller, so it is placed again as it grows.
+    const observer = new ResizeObserver(place);
+    observer.observe(panel);
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
     return () => {
+      observer.disconnect();
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };

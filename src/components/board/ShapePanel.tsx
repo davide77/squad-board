@@ -25,7 +25,7 @@ export function ShapePanel() {
 
   return (
     // No heading: the toolbar says what this is, and the bar along the foot counts who is on.
-    <section aria-label={SHAPE.label} className="shape-panel has-pt-3 has-pt-md-0">
+    <section aria-label={SHAPE.label} className="shape-panel">
       {/* One row. Start over stays at the far end, on the pitch's edge. */}
       <div className="is-flex is-align-start has-gap-2 has-mb-3">
         <div className="is-flex is-flex-wrap is-align-stretch has-gap-2 is-flex-1 is-min-w-0">

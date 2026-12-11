@@ -40,7 +40,7 @@ export function BoardHeader() {
             />
           </div>
           {/* On a phone the site header gives the board its room, so the menu sits at the end of the name row. */}
-          {!sandbox && <BoardMenu phone className="is-md-hidden is-shrink-0" />}
+          <BoardMenu phone className="is-md-hidden is-shrink-0" />
         </div>
         <div className="is-flex is-align-center has-gap-3 has-mt-1">
           {/* The whole line is the button, with a pencil, so it reads as the way in to the match details and the call-up. */}
@@ -51,20 +51,34 @@ export function BoardHeader() {
             aria-label={summary ? HEADER.matchLabel(summary) : HEADER.addMatch}
             onClick={() => act({ type: "openCallUp" })}
           >
-            <span className={summary ? "is-min-w-0 is-truncate is-dim" : "is-min-w-0 is-truncate is-kit has-font-semibold"}>
+            <span
+              className={
+                summary
+                  ? "is-min-w-0 is-truncate is-dim"
+                  : "is-min-w-0 is-truncate is-kit has-font-semibold"
+              }
+            >
               {summary || HEADER.addMatch}
             </span>
-            <Icon name={summary ? "edit" : "add"} size="small" className="is-shrink-0 is-dim" />
+            <Icon
+              name={summary ? "edit" : "add"}
+              size="small"
+              className="is-shrink-0 is-dim"
+            />
           </button>
-          {/* The example team's sheet covers the site header, so it keeps Club settings here. */}
-          {sandbox && <ClubButton />}
+          {/* The example team's sheet covers the site header, so on a laptop it keeps Club settings here.
+              On a phone Club settings is in the menu, so the match line keeps the row. */}
+          {sandbox && (
+            <ClubButton className="is-hidden is-md-inline-flex is-shrink-0" />
+          )}
         </div>
       </div>
       <div className="board-header__steps">
         <StepTabs />
       </div>
       {/* On Matchday the big clock takes over. Before kick-off, Start the match is the one way to start it. */}
-      {state.ui.step !== "match" && (state.ui.step !== "pick" || started(state.data)) && <MatchClock />}
+      {state.ui.step !== "match" &&
+        (state.ui.step !== "pick" || started(state.data)) && <MatchClock />}
     </header>
   );
 }

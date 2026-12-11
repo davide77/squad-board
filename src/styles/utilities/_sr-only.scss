@@ -29,7 +29,7 @@
   border-radius: 0 0 $radius-sm 0;
   transform: translateY(-120%);
 
-  &:focus,
+  // Only for the keyboard. A sheet that opens from a tap moves focus to it too, and then it stays hidden.
   &:focus-visible {
     transform: translateY(0);
     outline: none;

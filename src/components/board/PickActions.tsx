@@ -232,6 +232,7 @@ export function PickBar({ ref, squadOpen, onOpenSquad }: PickBarProps) {
   return (
     <div
       ref={ref}
+      data-foot
       className="pick-bar is-flex is-flex-wrap is-align-center is-justify-between has-gap-2 has-py-2 has-py-md-3"
       role="region"
       aria-label={PICK_BAR.label}
@@ -241,8 +242,9 @@ export function PickBar({ ref, squadOpen, onOpenSquad }: PickBarProps) {
         <SquadBar open={squadOpen} onOpen={onOpenSquad} />
       </div>
       {/* The Gaffer, reacting to what the coach just did, right beside the buttons. Once he goes quiet he
-          steps out and the counts take his place. On a phone the counts are on the squad bar above. */}
-      <div className="pick-bar__gaffer is-flex is-align-center is-min-w-0">
+          steps out and the counts take his place. On a phone the pitch needs the row: the counts are on the
+          squad bar above, and the undo note says what changed. */}
+      <div className="pick-bar__gaffer is-hidden is-md-flex is-align-center is-min-w-0">
         {reaction ? (
           <>
             <GafferAvatar />

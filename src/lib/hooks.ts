@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from "react";
 import { VIDEO_CONFIG } from "@/constants/config";
 import { parseStored, readStoredRaw } from "@/lib/board/storage";
 import type { BoardData } from "@/lib/board/types";
@@ -56,11 +64,13 @@ export function useEscapeKey(active: boolean, onEscape: () => void) {
     if (!active) return;
     const layer = () => handler.current();
     escapeLayers.push(layer);
-    if (escapeLayers.length === 1) document.addEventListener("keydown", onEscapeKey);
+    if (escapeLayers.length === 1)
+      document.addEventListener("keydown", onEscapeKey);
     return () => {
       const at = escapeLayers.lastIndexOf(layer);
       if (at >= 0) escapeLayers.splice(at, 1);
-      if (!escapeLayers.length) document.removeEventListener("keydown", onEscapeKey);
+      if (!escapeLayers.length)
+        document.removeEventListener("keydown", onEscapeKey);
     };
   }, [active]);
 }
@@ -83,13 +93,22 @@ const SCROLL_LOCK_CLASS = "is-scroll-locked";
  * bottom of the screen, whose height the column keeps clear of. `layout` is whatever swaps the column's
  * content or mounts the bar, such as the step, so the measuring starts again with it.
  */
-export function useStickyTop(ref: RefObject<HTMLElement | null>, footRef: RefObject<HTMLElement | null>, gap: number, layout: unknown) {
+export function useStickyTop(
+  ref: RefObject<HTMLElement | null>,
+  footRef: RefObject<HTMLElement | null>,
+  gap: number,
+  layout: unknown,
+) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const place = () => {
-      const room = window.innerHeight - (footRef.current?.offsetHeight ?? 0) - gap;
-      el.style.setProperty("--sticky-top", `${Math.min(gap, room - el.offsetHeight)}px`);
+      const room =
+        window.innerHeight - (footRef.current?.offsetHeight ?? 0) - gap;
+      el.style.setProperty(
+        "--sticky-top",
+        `${Math.min(gap, room - el.offsetHeight)}px`,
+      );
     };
     place();
     const observer = new ResizeObserver(place);
@@ -101,6 +120,59 @@ export function useStickyTop(ref: RefObject<HTMLElement | null>, footRef: RefObj
       window.removeEventListener("resize", place);
     };
   }, [ref, footRef, gap, layout]);
+}
+
+/**
+ * The height a pinned pitch can take and still show whole when the board opens: from where it starts, with
+ * the page at the top, down to the bar along the foot (and a phone's docked tabs). Written to `--pitch-room`
+ * on the board, which the stylesheet turns into the pitch's width. Measured rather than guessed, so a banner,
+ * a card or the example sheet's own bar above the board all count. The pitch's own size never moves its top,
+ * so the value settles at once.
+ */
+export function usePitchRoom(
+  rootRef: RefObject<HTMLElement | null>,
+  footRef: RefObject<HTMLElement | null>,
+  gap: number,
+  active: boolean,
+) {
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!active || !root) return;
+    const place = () => {
+      const step = root.querySelector<HTMLElement>("[data-step]");
+      const centre = root.querySelector<HTMLElement>("[data-centre]");
+      const pitch = root.querySelector<HTMLElement>("[data-pitch]");
+      if (!step || !centre || !pitch) return;
+      const scroller = root.closest<HTMLElement>("[data-scroller]");
+      const viewTop = scroller ? scroller.getBoundingClientRect().top : 0;
+      const viewHeight = scroller ? scroller.clientHeight : window.innerHeight;
+      const scrolled = scroller ? scroller.scrollTop : window.scrollY;
+      // The centre column may be pinned part way down, so measure from the step, which never moves, plus
+      // how far the pitch sits inside the column.
+      const top =
+        step.getBoundingClientRect().top -
+        viewTop +
+        scrolled +
+        (pitch.getBoundingClientRect().top -
+          centre.getBoundingClientRect().top);
+      const dock =
+        parseFloat(getComputedStyle(root).getPropertyValue("--dock-height")) ||
+        0;
+      const room = `${Math.max(0, Math.floor(viewHeight - top - (footRef.current?.offsetHeight ?? 0) - dock - gap))}px`;
+      if (root.style.getPropertyValue("--pitch-room") !== room)
+        root.style.setProperty("--pitch-room", room);
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(root);
+    if (footRef.current) observer.observe(footRef.current);
+    window.addEventListener("resize", place);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", place);
+      root.style.removeProperty("--pitch-room");
+    };
+  }, [rootRef, footRef, gap, active]);
 }
 
 let scrollLocks = 0;
@@ -154,11 +226,17 @@ const FOCUSABLE = [
 /** The focus traps open now, oldest first. */
 const trapLayers: object[] = [];
 
-export function useFocusTrap(active: boolean, containerRef: RefObject<HTMLElement | null>) {
+export function useFocusTrap(
+  active: boolean,
+  containerRef: RefObject<HTMLElement | null>,
+) {
   useEffect(() => {
     if (!active) return;
     const container = containerRef.current;
-    const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const returnTo =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     // Newest last. A layer opened over another (the player panel over the phone's squad sheet) has Tab to
     // itself, and the one under it waits until it closes.
     const layer = {};
@@ -166,7 +244,12 @@ export function useFocusTrap(active: boolean, containerRef: RefObject<HTMLElemen
     container?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Tab" || !container || trapLayers[trapLayers.length - 1] !== layer) return;
+      if (
+        event.key !== "Tab" ||
+        !container ||
+        trapLayers[trapLayers.length - 1] !== layer
+      )
+        return;
 
       const focusable = [...container.querySelectorAll<HTMLElement>(FOCUSABLE)];
       const first = focusable[0];
@@ -211,7 +294,9 @@ function subscribeToStandalone(onChange: () => void) {
 export function useIsInstalled(): boolean {
   return useSyncExternalStore(
     subscribeToStandalone,
-    () => window.matchMedia(STANDALONE).matches || ("standalone" in navigator && navigator.standalone === true),
+    () =>
+      window.matchMedia(STANDALONE).matches ||
+      ("standalone" in navigator && navigator.standalone === true),
     () => false,
   );
 }
@@ -239,7 +324,11 @@ export function useMediaQuery(query: string): boolean {
 
 /** Whether the main pointer is a finger, as on a phone or tablet. */
 export function useIsTouch(): boolean {
-  return useSyncExternalStore(subscribeToPointer, () => window.matchMedia(COARSE_POINTER).matches, () => false);
+  return useSyncExternalStore(
+    subscribeToPointer,
+    () => window.matchMedia(COARSE_POINTER).matches,
+    () => false,
+  );
 }
 
 /** The install event Chrome and Edge fire when a site can go on the home screen. Not in the DOM types yet. */
@@ -269,7 +358,11 @@ function subscribeToInstall(onChange: () => void) {
 
 /** The browser's own install prompt, when it offers one. */
 export function useInstallPrompt(): InstallPromptEvent | null {
-  return useSyncExternalStore(subscribeToInstall, () => installPrompt, () => null);
+  return useSyncExternalStore(
+    subscribeToInstall,
+    () => installPrompt,
+    () => null,
+  );
 }
 
 const FLAG_EVENT = "gafferboard:flag";
@@ -293,7 +386,11 @@ function readFlag(key: string): boolean {
 
 /** A yes or no remembered on this device, such as a card the coach closed. */
 export function useStoredFlag(key: string): readonly [boolean, () => void] {
-  const value = useSyncExternalStore(subscribeToFlags, () => readFlag(key), () => false);
+  const value = useSyncExternalStore(
+    subscribeToFlags,
+    () => readFlag(key),
+    () => false,
+  );
   const set = () => {
     try {
       localStorage.setItem(key, "1");
@@ -318,9 +415,14 @@ interface NetworkInformation {
 export function useVideoAllowed(): boolean {
   const [allowed, setAllowed] = useState(false);
   useEffect(() => {
-    const conn = (navigator as Navigator & { connection?: NetworkInformation }).connection;
+    const conn = (navigator as Navigator & { connection?: NetworkInformation })
+      .connection;
     const slow: readonly string[] = VIDEO_CONFIG.slowConnections;
-    if (conn?.saveData || (conn?.effectiveType && slow.includes(conn.effectiveType))) return;
+    if (
+      conn?.saveData ||
+      (conn?.effectiveType && slow.includes(conn.effectiveType))
+    )
+      return;
     let timer: ReturnType<typeof setTimeout>;
     const wait = () => {
       timer = setTimeout(() => setAllowed(true), VIDEO_CONFIG.afterLoadMs);
@@ -375,7 +477,9 @@ export function useFilmPlayer(
   function play() {
     const video = videoRef.current;
     if (!video) return;
-    video.src = window.matchMedia(VIDEO_CONFIG.phoneQuery).matches ? film.phone : film.src;
+    video.src = window.matchMedia(VIDEO_CONFIG.phoneQuery).matches
+      ? film.phone
+      : film.src;
     video.loop = false;
     video.muted = false;
     video.play().catch(() => {});
@@ -407,7 +511,11 @@ function subscribeToStorage(onChange: () => void) {
 
 /** The coach's saved board in this browser. Null on the server and when there is none. */
 export function useStoredBoard(): BoardData | null {
-  const raw = useSyncExternalStore(subscribeToStorage, readStoredRaw, () => null);
+  const raw = useSyncExternalStore(
+    subscribeToStorage,
+    readStoredRaw,
+    () => null,
+  );
   // The snapshot is the raw string, so the board is only parsed again when it changes.
   return useMemo(() => parseStored(raw), [raw]);
 }

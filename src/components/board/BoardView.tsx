@@ -12,7 +12,7 @@ import { cx } from "../cx";
 import { CLUB, SHAPE } from "@/constants/content/board";
 import { BOARD_CONFIG, PHONE_QUERY } from "@/constants/config";
 import { kitColours } from "@/lib/board/kit";
-import { useMediaQuery, useStickyTop } from "@/lib/hooks";
+import { useMediaQuery, usePitchRoom, useStickyTop } from "@/lib/hooks";
 import { BoardHeader } from "./BoardHeader";
 import { useBoard } from "./BoardProvider";
 import { BoardTopBar } from "./BoardTopBar";
@@ -107,6 +107,8 @@ export function BoardView({ top }: BoardViewProps) {
   const centreRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   useStickyTop(centreRef, barRef, BOARD_CONFIG.stickyGapPx, step);
+  // Pick the team sizes its pitch to show whole when the board opens, above the bar along the foot.
+  usePitchRoom(rootRef, barRef, BOARD_CONFIG.stickyGapPx, step === "pick");
 
   // Each step remembers where the coach was in it. Back on Pick the team from Matchday, the squad list
   // is where they left it. A step not visited yet starts at the top of the board, not wherever the last
@@ -157,12 +159,18 @@ export function BoardView({ top }: BoardViewProps) {
         </a>
       )}
       {/* On a phone, Pick the team gives its screen to the pitch: the keep-safe cards wait for Matchday or Full time. */}
-      {top ?? (state.data.example ? <ExampleBanner /> : !squadInSheet && <KeepSafe />)}
+      {top ??
+        (state.data.example ? (
+          <ExampleBanner />
+        ) : (
+          !squadInSheet && <KeepSafe />
+        ))}
       <BoardHeader />
       <div
         id={STEP_PANEL_ID}
         role="tabpanel"
         aria-labelledby={stepTabId(step)}
+        data-step
         className={cx(
           "board-step",
           `board-step--${step}`,
@@ -171,7 +179,7 @@ export function BoardView({ top }: BoardViewProps) {
         )}
       >
         {columns.left && <div className="board-step__left">{columns.left}</div>}
-        <div ref={centreRef} className="board-step__centre">
+        <div ref={centreRef} className="board-step__centre" data-centre>
           {/* On Pick the team the Gaffer speaks from the bar along the foot, beside the buttons. */}
           {step !== "pick" && <GafferLine />}
           {columns.centre}

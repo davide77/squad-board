@@ -17,7 +17,8 @@ import { useOpenTeams } from "./TeamsSheet";
 
 const noSubscribe = () => () => {};
 
-const MENU_ITEM = "button button--quiet is-flex is-align-center has-gap-3 is-w-full has-py-3 has-px-3 text-md text-left has-radius-field";
+const MENU_ITEM =
+  "button button--quiet is-flex is-align-center has-gap-3 is-w-full has-py-3 has-px-3 text-md text-left has-radius-field";
 
 interface BoardMenuProps {
   /** On a phone the menu also holds Club settings and the export, which have no room in the header there. */
@@ -30,7 +31,7 @@ interface BoardMenuProps {
  * too. A dot on the button says a fresh squad file is due.
  */
 export function BoardMenu({ phone = false, className }: BoardMenuProps) {
-  const { state, act } = useBoard();
+  const { state, act, sandbox } = useBoard();
   const openTeams = useOpenTeams("header");
   const backup = useBackupDue();
   const handoff = useSquadLink();
@@ -42,7 +43,10 @@ export function BoardMenu({ phone = false, className }: BoardMenuProps) {
       <Popover
         label={BOARD_MENU.heading}
         align="end"
-        triggerClassName={cx("board-menu__button is-flex is-align-center is-justify-center has-radius-field", className)}
+        triggerClassName={cx(
+          "board-menu__button is-flex is-align-center is-justify-center has-radius-field",
+          className,
+        )}
         triggerLabel={dot ? BOARD_MENU.labelDue : BOARD_MENU.label}
         trigger={
           <>
@@ -52,7 +56,10 @@ export function BoardMenu({ phone = false, className }: BoardMenuProps) {
         }
       >
         {(close) => (
-          <nav aria-label={BOARD_MENU.heading} className="is-flex is-flex-column has-gap-1">
+          <nav
+            aria-label={BOARD_MENU.heading}
+            className="is-flex is-flex-column has-gap-1"
+          >
             {phone && (
               <button
                 type="button"
@@ -63,7 +70,11 @@ export function BoardMenu({ phone = false, className }: BoardMenuProps) {
                   act({ type: "openClub" });
                 }}
               >
-                <Crest className="crest--sm" team={state.data.team} badge={state.data.badge} />
+                <Crest
+                  className="crest--sm"
+                  team={state.data.team}
+                  badge={state.data.badge}
+                />
                 {HEADER.club}
               </button>
             )}
@@ -76,7 +87,10 @@ export function BoardMenu({ phone = false, className }: BoardMenuProps) {
                   backup.save();
                 }}
               >
-                <span className="board-menu__dot board-menu__dot--inline" aria-hidden="true" />
+                <span
+                  className="board-menu__dot board-menu__dot--inline"
+                  aria-hidden="true"
+                />
                 {CLUB.export}
               </button>
             )}
@@ -96,18 +110,21 @@ export function BoardMenu({ phone = false, className }: BoardMenuProps) {
                 {HANDOFF.toPhone}
               </button>
             )}
-            <button
-              type="button"
-              className={MENU_ITEM}
-              aria-haspopup="dialog"
-              onClick={() => {
-                close();
-                openTeams();
-              }}
-            >
-              <Icon name="add" size="button" className="is-kit" />
-              {MORE_TEAMS.button}
-            </button>
+            {/* The example team is a try-out: no second team to add. */}
+            {!sandbox && (
+              <button
+                type="button"
+                className={MENU_ITEM}
+                aria-haspopup="dialog"
+                onClick={() => {
+                  close();
+                  openTeams();
+                }}
+              >
+                <Icon name="add" size="button" className="is-kit" />
+                {MORE_TEAMS.button}
+              </button>
+            )}
           </nav>
         )}
       </Popover>
@@ -141,7 +158,10 @@ export function BoardTopBar() {
 
   return createPortal(
     // The header sits outside the board, so it carries the club colour itself.
-    <div className="is-flex is-align-center has-gap-2" style={kitColours(state.data.colour)}>
+    <div
+      className="is-flex is-align-center has-gap-2"
+      style={kitColours(state.data.colour)}
+    >
       {backup.due && (
         <button
           type="button"
@@ -149,9 +169,15 @@ export function BoardTopBar() {
           aria-label={BOARD_MENU.statusLabel}
           onClick={backup.save}
         >
-          <span className="board-menu__dot board-menu__dot--inline" aria-hidden="true" />
+          <span
+            className="board-menu__dot board-menu__dot--inline"
+            aria-hidden="true"
+          />
           <span>
-            {BOARD_MENU.notBackedUp} · <span className="is-kit has-font-semibold">{BOARD_MENU.exportSquad}</span>
+            {BOARD_MENU.notBackedUp} ·{" "}
+            <span className="is-kit has-font-semibold">
+              {BOARD_MENU.exportSquad}
+            </span>
           </span>
         </button>
       )}
@@ -161,7 +187,11 @@ export function BoardTopBar() {
         aria-haspopup="dialog"
         onClick={() => act({ type: "openClub" })}
       >
-        <Crest className="crest--sm" team={state.data.team} badge={state.data.badge} />
+        <Crest
+          className="crest--sm"
+          team={state.data.team}
+          badge={state.data.badge}
+        />
         {HEADER.club}
       </button>
       <BoardMenu />

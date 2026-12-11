@@ -29,13 +29,14 @@ function ExampleBar({ titleId, onClose, onGrab }: ExampleBarProps) {
   useEscapeKey(!state.ui.pickerSlot && !state.ui.selected, onClose);
 
   return (
-    <div className="example-sheet__bar is-flex is-flex-wrap is-align-center is-justify-between has-gap-3 has-py-3 has-mb-4">
+    <div className="example-sheet__bar is-flex is-flex-wrap is-align-center is-justify-between has-gap-3 has-py-3 has-mb-2 has-mb-md-4">
       <div className="sheet-grabber sheet-grabber--phone is-flex is-align-center is-justify-center is-w-full" aria-hidden="true" onPointerDown={onGrab} />
       <div className="is-flex-1 is-min-w-0">
         <p id={titleId} className="has-font-headline has-font-bold text-base tracking-caps uppercase is-kit">
           {EXAMPLE.sheetTag}
         </p>
-        <p className="text-base is-dim measure-62ch">{EXAMPLE.sheetNote}</p>
+        {/* On a phone the pitch needs the room: the tag and the close button say enough. */}
+        <p className="is-hidden is-md-block text-base is-dim measure-62ch">{EXAMPLE.sheetNote}</p>
       </div>
       <Button variant="primary" onClick={onClose}>
         {EXAMPLE.close}
