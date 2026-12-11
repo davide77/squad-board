@@ -409,7 +409,8 @@ export async function sharePicture(blob: Blob, fileName: string, title: string, 
   const file = new File([blob], fileName, { type: PICTURE_CONFIG.type });
   if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share(text ? { files: [file], title, text } : { files: [file], title });
+      // With a caption the title is left off: Messages and others put it above the text as a line of its own.
+      await navigator.share(text ? { files: [file], text } : { files: [file], title });
       return "shared";
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return "cancelled";

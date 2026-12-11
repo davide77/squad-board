@@ -38,7 +38,7 @@ interface Wire {
   readonly c: readonly (readonly [number, number])[];
   /** The club colour. Links made before it was added have none, and show the first colour. */
   readonly o?: number;
-  /** The badge's code, from sendPlanBadge. */
+  /** The badge's code, on links sent before 11 December 2026. */
   readonly b?: string;
 }
 
@@ -126,8 +126,11 @@ export async function readPlanCode(code: string): Promise<IncomingPlan | null> {
  */
 export function planCaption(d: BoardData, plan: NamedLineup): string {
   const team = d.team.trim();
+  const name = plan.name.trim() || plan.formation;
+  // A plan named after its shape, such as "4-4-2 line-up", does not say the shape twice.
+  const shape = name.includes(plan.formation) ? [] : [plan.formation];
   return [
-    `*${plan.name.trim() || plan.formation}*${SHEET.pictureJoin}${plan.formation}${SHEET.pictureJoin}${FORMATS[d.format].label}`,
+    [`*${name}*`, ...shape, FORMATS[d.format].label].join(SHEET.pictureJoin),
     "",
     team ? SHARE_PLAN.captionBy(team) : SHARE_PLAN.captionPlain,
     SHARE_PLAN.captionSite,

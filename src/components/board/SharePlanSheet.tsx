@@ -1,17 +1,20 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { ANALYTICS_EVENTS, PLAN_LINK_CONFIG, SENT_HOW } from "@/constants/config";
+import { ANALYTICS_EVENTS, MESSAGE_CONFIG, PLAN_LINK_CONFIG, SENT_HOW } from "@/constants/config";
 import { CLUB, PLAN_LABELS, SAVED, SHARE_PLAN, SHEET, type PlanLabels } from "@/constants/content/board";
 import { GAFFER } from "@/constants/content/gaffer";
 import { trackSend } from "@/lib/analytics";
-import { copyText } from "@/lib/clipboard";
+import { copyPicture, copyText } from "@/lib/clipboard";
+import { downloadBlob } from "@/lib/board/files";
+import { useIsTouch } from "@/lib/hooks";
 import { teamSlug } from "@/lib/board/names";
 import { planPicture, sharePicture } from "@/lib/board/picture";
 import { planCaption } from "@/lib/board/plan-link";
 import { captureLineup } from "@/lib/board/queries";
 import type { BoardData, NamedLineup } from "@/lib/board/types";
 import { Button } from "../Button";
+import { Icon } from "../Icon";
 import { useBoard } from "./BoardProvider";
 import { SideSheet } from "./SideSheet";
 
@@ -144,28 +147,45 @@ function Fields({ choices, preview, onLabels, onNote }: {
 }
 
 /**
- * Send on WhatsApp hands the plan picture to the phone's share sheet with a short line under it; on a
- * laptop it downloads the picture. Copy has the same line, for when WhatsApp leaves it off.
+ * Send on WhatsApp and Copy. On a phone, Send hands the plan picture to the share sheet with a short line
+ * under it. On a laptop, whose share sheet has no WhatsApp, it copies the picture and opens WhatsApp with
+ * the line typed in, ready to paste. Copy puts the picture and the line on the clipboard.
  */
 function SendButtons({ choices, picture }: { readonly choices: Choices; readonly picture: Picture | null }) {
   const { state, act } = useBoard();
   const { data } = state;
   const say = GAFFER[data.voice];
+  const touch = useIsTouch();
   const caption = planCaption(data, choices.plan);
+  const fileName = teamSlug(`${data.team} ${choices.plan.name}`, CLUB.fileFallback) + SHARE_PLAN.fileSuffix;
 
-  async function copy() {
-    const ok = await copyText(caption);
-    act({ type: "notify", text: ok ? say.copied : say.copyFailed });
+  /** The picture as a download, with the line copied, where the clipboard will not take a picture. */
+  function saveInstead(blob: Blob) {
+    downloadBlob(blob, fileName);
+    void copyText(caption);
+    trackSend(ANALYTICS_EVENTS.planShared, data, SENT_HOW.downloaded);
+    act({ type: "notify", text: say.planPictureSaved });
   }
 
-  async function send() {
+  async function copy() {
+    if (!picture) {
+      const ok = await copyText(caption);
+      act({ type: "notify", text: ok ? say.copied : say.copyFailed });
+      return;
+    }
+    const ok = await copyPicture(picture.blob, caption);
+    if (!ok) return saveInstead(picture.blob);
+    trackSend(ANALYTICS_EVENTS.planShared, data, SENT_HOW.copy);
+    act({ type: "notify", text: say.planCopied });
+  }
+
+  async function share() {
     if (!picture) return;
     // The line goes to the clipboard as well, since some phones drop the text that comes with a picture.
     // Not waited for: the share sheet has to open while the tap still counts.
     void copyText(caption);
     try {
-      const file = teamSlug(`${data.team} ${choices.plan.name}`, CLUB.fileFallback) + SHARE_PLAN.fileSuffix;
-      const result = await sharePicture(picture.blob, file, choices.plan.name || SHEET.fallbackTitle, caption);
+      const result = await sharePicture(picture.blob, fileName, choices.plan.name || SHEET.fallbackTitle, caption);
       if (result === "cancelled") return;
       trackSend(ANALYTICS_EVENTS.planShared, data, result === "downloaded" ? SENT_HOW.downloaded : SENT_HOW.shared);
       if (result === "downloaded") act({ type: "notify", text: say.planPictureSaved });
@@ -174,24 +194,45 @@ function SendButtons({ choices, picture }: { readonly choices: Choices; readonly
     }
   }
 
+  // On a laptop the link opens WhatsApp itself; the click copies the picture while the page still has focus.
+  // Only the picture: the line is already typed in, so a paste must not bring it in again.
+  async function copyForWhatsApp() {
+    if (!picture) return;
+    const ok = await copyPicture(picture.blob);
+    if (!ok) return saveInstead(picture.blob);
+    trackSend(ANALYTICS_EVENTS.planShared, data, SENT_HOW.whatsapp);
+    act({ type: "notify", text: say.planPaste });
+  }
+
+  const sendClass = "is-flex-1 has-py-3 text-md";
   return (
     <div className="is-flex is-flex-column has-gap-2">
       <div className="is-flex has-gap-2">
-        <Button
-          variant="primary"
-          icon="send"
-          className="is-flex-1 has-py-3 text-md"
-          onClick={send}
-          disabled={!picture}
-          aria-busy={!picture}
-        >
-          {picture ? SHARE_PLAN.whatsapp : SHARE_PLAN.making}
-        </Button>
+        {!picture ? (
+          <Button variant="primary" className={sendClass} disabled aria-busy>
+            {SHARE_PLAN.making}
+          </Button>
+        ) : touch ? (
+          <Button variant="primary" icon="send" className={sendClass} onClick={share}>
+            {SHARE_PLAN.whatsapp}
+          </Button>
+        ) : (
+          <a
+            href={MESSAGE_CONFIG.whatsappUrl + encodeURIComponent(caption)}
+            target="_blank"
+            rel="noopener"
+            onClick={copyForWhatsApp}
+            className="button button--primary is-flex is-flex-1 is-align-center is-justify-center has-gap-2 has-py-3 text-md has-radius-field has-font-bold"
+          >
+            <Icon name="send" size="button" />
+            {SHARE_PLAN.whatsapp}
+          </a>
+        )}
         <Button className="has-py-3 has-px-5" icon="copy" onClick={copy}>
           {SHARE_PLAN.copy}
         </Button>
       </div>
-      <p className="text-sm is-dim">{SHARE_PLAN.captionHint}</p>
+      <p className="text-sm is-dim">{touch ? SHARE_PLAN.captionHint : SHARE_PLAN.pasteHint}</p>
     </div>
   );
 }

@@ -429,7 +429,10 @@ export const SHARE_PLAN = {
   making: "Drawing the picture",
   whatsapp: "Send on WhatsApp",
   copy: "Copy",
-  captionHint: "The picture goes with a short line under it. Copy has the same line, in case WhatsApp leaves it off.",
+  /** Under the buttons on a phone, where Send opens the share sheet. */
+  captionHint: "The picture goes with a short line under it. The line is copied too, in case WhatsApp leaves it off.",
+  /** Under the buttons on a laptop, where Send copies the picture and opens WhatsApp. */
+  pasteHint: "WhatsApp opens with the line typed in. The picture is copied: paste it into the chat.",
   /** The line under the picture: the plan in bold with its shape and format, then who made it. */
   captionBy: (team: string) => `Made with Gafferboard by ${team}`,
   captionPlain: "Made with Gafferboard",

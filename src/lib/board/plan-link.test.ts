@@ -117,8 +117,12 @@ describe("plan captions", () => {
 
   it("falls back to the shape and plain words when names are empty", () => {
     expect(planCaption({ ...board(), team: "" }, plan({ name: "" }))).toBe(
-      ["*3-2-3* · 3-2-3 · 9-a-side", "", "Made with Gafferboard", "gafferboard.com"].join("\n"),
+      ["*3-2-3* · 9-a-side", "", "Made with Gafferboard", "gafferboard.com"].join("\n"),
     );
+  });
+
+  it("does not say the shape twice when the plan is named after it", () => {
+    expect(planCaption(board(), plan({ name: "3-2-3 line-up" })).split("\n")[0]).toBe("*3-2-3 line-up* · 9-a-side");
   });
 
   it("never names a player", () => {
