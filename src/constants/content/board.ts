@@ -453,6 +453,19 @@ export const INCOMING_PLAN = {
   ok: "OK",
 } as const;
 
+/** The page a plan link lands on, and what WhatsApp shows when the link is sent. */
+export const PLAN_PAGE = {
+  /** The preview's title: the plan's name and its shape. */
+  title: (name: string, formation: string) => `${name} \u00b7 ${formation}`,
+  /** The preview's line under the title: who sent it (INCOMING_PLAN.from), the format, then the coach's note. */
+  description: (from: string, format: string, note: string) => [`${from} \u00b7 ${format}.`, note].filter(Boolean).join(" "),
+  imageAlt: "A plan from another coach: the shape, drawn on a pitch",
+  opening: "Opening the plan on your board",
+  open: "Open the plan",
+  /** In place of the team when the sender's board had no name. */
+  anotherCoach: "another coach",
+} as const;
+
 export const SHEET = {
   /** The last line of the copied sheet, when the coach leaves it on. How other coaches find Gafferboard. */
   credit: "Made with gafferboard.com",

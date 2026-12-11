@@ -6,6 +6,7 @@ import { containIn, loadImage } from "./badge";
 import { downloadBlob } from "./files";
 import { fixtureVersus, matchDate } from "./message";
 import { monogram, shirtName } from "./names";
+import { PITCH_BOX, PITCH_LINES, hexAlpha, pitchPoint } from "./pitch-lines";
 import { byId, slots, slotsFor } from "./queries";
 import type { BoardData, NamedLineup, Slot } from "./types";
 
@@ -25,9 +26,6 @@ const L = {
   roleSize: 30,
   notePad: 24,
   noteRadius: 14,
-  /** Players sit in this share of the pitch height, from this offset, so the keeper's name stays on it. */
-  playerSpan: 0.88,
-  playerOffset: 0.03,
   pitchRadius: 24,
   lineWidth: 2.5,
   discR: 40,
@@ -47,28 +45,11 @@ const L = {
 
 const ELLIPSIS = "\u2026";
 
-// The pitch lines of PitchMarkings, in the same 300 x 400 box.
-const BOX = { w: 300, h: 400 } as const;
-const LINES = {
-  rects: [
-    [10, 10, 280, 380],
-    [66, 10, 168, 62],
-    [112, 10, 76, 24],
-    [66, 328, 168, 62],
-    [112, 366, 76, 24],
-  ],
-  halfway: [10, 200, 290, 200],
-  circle: [150, 200, 42],
-  spot: [150, 200, 2.5],
-} as const;
+const BOX = PITCH_BOX;
+const LINES = PITCH_LINES;
 
 function cssFont(variable: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(variable).trim() || "sans-serif";
-}
-
-function hexAlpha(hex: string, alpha: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
 /** Shortens text with an ellipsis until it fits the width. */
@@ -220,7 +201,8 @@ function drawPitch({ ctx, kit }: Paint, { px, py, pw, ph }: PitchBox) {
 
 /** Where a slot sits on the drawn pitch. */
 function slotPoint(s: Slot, { px, py, pw, ph }: PitchBox) {
-  return { x: px + (s.x / 100) * pw, y: py + ph * (L.playerOffset + L.playerSpan * ((100 - s.y) / 100)) };
+  const at = pitchPoint(s, pw, ph);
+  return { x: px + at.x, y: py + at.y };
 }
 
 /** An empty position: a dashed ring with the role under it. */

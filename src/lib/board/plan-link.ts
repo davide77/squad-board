@@ -1,13 +1,15 @@
 import { HANDOFF_CONFIG, PLAN_LINK_CONFIG } from "@/constants/config";
 import { CUSTOM_FORMATION, FORMATS, FORMATIONS, type FormatKey } from "@/constants/football";
 import { SHARE_PLAN, SHEET } from "@/constants/content/board";
-import { ROUTES } from "@/constants/routes";
+import { ROUTES, planPath } from "@/constants/routes";
 import { fromBase64Url, toBase64Url } from "./handoff";
 import type { BoardData, NamedLineup, Point } from "./types";
 
 /*
  * A plan sent to another coach: the shape, the plan's name, the coach's note, the team and the format.
- * Never a player. It rides after the # like the squad link, so it never reaches a server.
+ * Never a player. The link is /plan/<code>, so the server can read it and draw the preview WhatsApp
+ * shows. That is why nothing about the squad goes in it. Older links carried it as /board#plan=<code>,
+ * and the board still reads those.
  */
 
 /** A plan as it arrives: the line-up to save, who sent it and what format it was made for. */
@@ -34,6 +36,11 @@ const cut = (text: string, max: number) => text.trim().slice(0, max);
 
 /** The address that brings this plan onto another coach's board. */
 export async function planLink(d: BoardData, plan: NamedLineup, note: string, origin: string): Promise<string> {
+  return `${origin}${planPath(await planCode(d, plan, note))}`;
+}
+
+/** The plan, packed into a code for an address. */
+export async function planCode(d: BoardData, plan: NamedLineup, note: string): Promise<string> {
   const wire: Wire = {
     v: 1,
     n: cut(plan.name, PLAN_LINK_CONFIG.nameMax),
@@ -45,8 +52,12 @@ export async function planLink(d: BoardData, plan: NamedLineup, note: string, or
   };
   const squeezed = new Blob([JSON.stringify(wire)]).stream().pipeThrough(new CompressionStream(HANDOFF_CONFIG.compression));
   const bytes = new Uint8Array(await new Response(squeezed).arrayBuffer());
-  const params = new URLSearchParams({ [PLAN_LINK_CONFIG.param]: toBase64Url(bytes) });
-  return `${origin}${ROUTES.board}#${params.toString()}`;
+  return toBase64Url(bytes);
+}
+
+/** The board's address with a plan in its #, where the plan page sends the coach. */
+export function boardWithPlan(code: string): string {
+  return `${ROUTES.board}#${new URLSearchParams({ [PLAN_LINK_CONFIG.param]: code }).toString()}`;
 }
 
 /** The plan code in an address's #, or null when there is none. */

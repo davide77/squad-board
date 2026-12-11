@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CUSTOM_FORMATION } from "@/constants/football";
 import { toBase64Url } from "./handoff";
-import { planLink, planMessage, readPlanCode, readPlanParam } from "./plan-link";
+import { boardWithPlan, planLink, planMessage, readPlanCode, readPlanParam } from "./plan-link";
 import { emptyData } from "./storage";
 import type { BoardData, NamedLineup } from "./types";
 
@@ -27,10 +27,11 @@ const plan = (over: Partial<NamedLineup> = {}): NamedLineup => ({
   ...over,
 });
 
+/** The code at the end of a /plan/<code> link. */
+const codeIn = (link: string) => new URL(link).pathname.split("/").pop() ?? "";
+
 async function roundTrip(d: BoardData, p: NamedLineup, note = "") {
-  const code = readPlanParam(new URL(await planLink(d, p, note, ORIGIN)).hash);
-  expect(code).not.toBeNull();
-  return readPlanCode(code ?? "");
+  return readPlanCode(codeIn(await planLink(d, p, note, ORIGIN)));
 }
 
 async function codeOf(wire: unknown): Promise<string> {
@@ -50,7 +51,7 @@ describe("plan links", () => {
 
   it("never carries a player", async () => {
     const link = await planLink(board(), plan(), "", ORIGIN);
-    const got = await readPlanCode(readPlanParam(new URL(link).hash) ?? "");
+    const got = await readPlanCode(codeIn(link));
     expect(JSON.stringify(got)).not.toContain("p1");
     expect(JSON.stringify(got)).not.toContain("Luca");
   });
@@ -60,6 +61,14 @@ describe("plan links", () => {
     const got = await roundTrip(board(), plan({ formation: CUSTOM_FORMATION, custom }));
     expect(got?.plan.formation).toBe(CUSTOM_FORMATION);
     expect(got?.plan.custom).toEqual(custom);
+  });
+
+  it("links to the plan page, which hands the code to the board", async () => {
+    const link = await planLink(board(), plan(), "", ORIGIN);
+    expect(link.startsWith(`${ORIGIN}/plan/`)).toBe(true);
+    const code = codeIn(link);
+    expect(code).toMatch(/^[A-Za-z0-9_-]+$/);
+    expect(readPlanParam(boardWithPlan(code).split("#")[1])).toBe(code);
   });
 
   it("finds nothing in an address without a plan", () => {

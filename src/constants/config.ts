@@ -110,10 +110,10 @@ export const KEEP_CONFIG = {
 // WhatsApp and Instagram show without cropping.
 /**
  * A plan sent to another coach in a link: the shape, the plan's name, the note and the team. No players.
- * Like the squad link it rides after the #, so it never reaches a server.
+ * The link is /plan/<code>, which the server reads to draw the preview WhatsApp shows, so it never holds a player.
  */
 export const PLAN_LINK_CONFIG = {
-  /** The name in the address: /board#plan=... */
+  /** The name in the board's address, /board#plan=..., which a plan link at /plan/<code> opens. */
   param: "plan",
   /** The coach's note and the plan's name are cut to these lengths, on the way out and on the way in. */
   noteMax: 120,

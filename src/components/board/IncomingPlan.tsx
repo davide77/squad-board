@@ -12,7 +12,7 @@ import { Button } from "../Button";
 import { useBoard } from "./BoardProvider";
 
 /**
- * Opens a plan sent by another coach: /board#plan=... It never touches the squad. It asks before adding
+ * Opens a plan sent by another coach: /board#plan=..., where a /plan/<code> link sends the coach. It never touches the squad. It asks before adding
  * the plan to Line-ups. On a board with no squad yet it waits, and asks once the squad is in.
  */
 export function IncomingPlan() {

@@ -22,6 +22,8 @@ const MEDIA_PATHS = ["/film/:path*", "/story/:path*", "/brand/:path*"];
 const nextConfig: NextConfig = {
   // No need to tell every visitor what the site is built with.
   poweredByHeader: false,
+  // A plan link's preview picture is drawn on request and puts the logo from public/ on it.
+  outputFileTracingIncludes: { "/plan/**": ["./public/brand/Logo.svg"] },
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },

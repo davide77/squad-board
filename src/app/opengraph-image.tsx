@@ -4,6 +4,7 @@ import { ImageResponse } from "next/og";
 import { BOARD_PALETTE, KIT_COLOURS, VISOR_MARK } from "@/constants/brand";
 import { SITE } from "@/constants/site";
 import { OG_IMAGE } from "@/constants/seo";
+import { headlineFont } from "@/lib/og-font";
 
 // The share card every page inherits: what WhatsApp, iMessage and social networks show
 // when a Gafferboard link is sent. Drawn once at build time.
@@ -23,20 +24,6 @@ const PAD = 80;
 const HEADLINE_PX = 112;
 const SUB_PX = 36;
 const DOMAIN_PX = 32;
-const TTF_URL = /src: url\((.+?)\) format\('truetype'\)/;
-
-/** Saira Condensed Bold as TTF, which Satori can read. Falls back to the built-in font offline. */
-async function headlineFont() {
-  try {
-    const css = await (await fetch(OG_IMAGE.fontCss)).text();
-    const url = TTF_URL.exec(css)?.[1];
-    if (!url) return [];
-    const data = await (await fetch(url)).arrayBuffer();
-    return [{ name: OG_IMAGE.fontName, data, weight: 700 as const, style: "normal" as const }];
-  } catch {
-    return [];
-  }
-}
 
 export default async function OpengraphImage() {
   const [logo, fonts] = await Promise.all([
