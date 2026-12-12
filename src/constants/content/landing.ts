@@ -246,7 +246,7 @@ export const STORY: readonly StoryChapter[] = [
     tab: "Parents",
     kicker: "Parents",
     title: "Send it to the parents.",
-    body: "Who's in goes to the WhatsApp group or by email, and the result after the whistle. Never the shape or who's injured. It goes out plain, in your name.",
+    body: "The call-up goes to the WhatsApp group or by email, and the result after the whistle. Never the shape or who's injured. It goes out plain, in your name.",
     media: {
       webm: "/story/gafferboard-story-share.webm",
       mp4: "/story/gafferboard-story-share.mp4",
@@ -306,7 +306,7 @@ export const WEEK_BODIES: readonly [string, string, string, string] = [
 ];
 
 export const SHEET_SECTION = {
-  body: "This is the squad from the board above, as the parents get it: who's in, by shirt number. No shape, no bench, no injuries. Send it to the WhatsApp group, email it, or copy it.",
+  body: "This is the call-up for the board above, as the parents get it: who's in, by shirt number. No shape, no bench, no injuries. Send it to the WhatsApp group, email it, or copy it.",
   whatsapp: "WhatsApp",
   /** Read out after the WhatsApp link, which opens in a new tab. */
   newTab: "(opens in a new tab)",
@@ -314,7 +314,7 @@ export const SHEET_SECTION = {
   copy: "Copy",
   copied: "Copied",
   /** Read out when the copy lands. The button's own label change is not announced. */
-  copiedSpoken: "Message copied",
+  copiedSpoken: "Call-up copied",
   copyFailed: "This browser won't copy. Select the message and copy it yourself.",
   initials: "Initials only, for groups with people outside the club",
   chat: "Under 14s parents",
@@ -382,7 +382,7 @@ export const FAQ = {
       a: "Log every sub on the board as it happens. It records the minute, and Minutes played shows each player's total for the match. You see who's short before the second half, not on the drive home.",
     },
     {
-      q: "Can I send the team to the parents' WhatsApp group?",
+      q: "Can I send the call-up to the parents' WhatsApp group?",
       a: "Yes. The call-up says who's in, when, where and what to wear, by shirt number. No shape, no bench, no injuries. Send it on WhatsApp, by email, or copy it. Use initials if the group has people outside the club.",
     },
     {
